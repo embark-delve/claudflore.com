@@ -24,3 +24,11 @@ Current branch is `main`, tracked as `origin/main`.
 - `git push` to ship to `origin/main`
 - Check Vercel dashboard deployment for latest production URL
 - This repo intentionally does not include a deployment workflow.
+
+## 1-minute release checklist
+1. `git add <changed files>`
+2. `git commit -m "..."
+3. `git push`
+4. Confirm push landed: `git log -1 --oneline --decorate`
+5. Confirm GitHub status: `gh api repos/embark-delve/claudflore.com/commits/HEAD/status --jq '.state'`
+6. Optional sanity check: open the Vercel target URL from that status entry and verify the koan count updates.
