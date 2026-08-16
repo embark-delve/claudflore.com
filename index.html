@@ -6,7 +6,30 @@
   <title>claudflore</title>
   <meta name="description" content="A small page of koans. Meaning blooms on the client." />
   <style>
-    :root { color-scheme: light dark; }
+    :root {
+      color-scheme: light dark;
+      --page-bg: #111111;
+      --text: #f2f2f2;
+      --muted: rgba(255, 255, 255, 0.66);
+      --koan-transition-ms: 240ms;
+    }
+
+    html[data-theme="light"] {
+      --page-bg: #ffffff;
+      --text: #111111;
+      --muted: rgba(0, 0, 0, 0.65);
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      --page-bg: #111111;
+      --text: #f2f2f2;
+      --muted: rgba(255, 255, 255, 0.66);
+      color-scheme: dark;
+    }
+
+    
+
     html, body { height: 100%; }
     body {
       margin: 0;
@@ -14,44 +37,111 @@
       place-items: center;
       font: 16px/1.6 ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
       letter-spacing: 0.2px;
+      background: var(--page-bg);
+      color: var(--text);
     }
+
     main {
       max-width: 72ch;
       padding: 6vh 6vw;
     }
+
     .koan {
       font-size: clamp(1.1rem, 1.8vw, 1.6rem);
       white-space: pre-wrap;
+      transition: opacity var(--koan-transition-ms) ease, transform var(--koan-transition-ms) ease;
     }
+
+    .koan.transitioning {
+      opacity: 0.2;
+      transform: translateY(2px);
+    }
+
     footer {
       margin-top: 3rem;
       opacity: 0.7;
       font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
+
     a { color: inherit; }
+
     button {
       all: unset;
       cursor: pointer;
       border-bottom: 1px dashed currentColor;
       opacity: 0.9;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      padding: 0.1rem 0.2rem;
     }
-    button:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+
+    button:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+      border-bottom-color: transparent;
+      border-radius: 0.08rem;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 0.65rem;
+      right: 0.9rem;
+      z-index: 5;
+      font-size: 1.08rem;
+      line-height: 1;
+      border: 1px solid currentColor;
+      border-radius: 0.45rem;
+      padding: 0.34rem 0.52rem;
+      opacity: 0.85;
+      transition: opacity 120ms ease;
+    }
+
+    .theme-toggle:focus-visible {
+      border-bottom-color: currentColor;
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+      opacity: 1;
+    }
+
+    .theme-toggle:hover {
+      opacity: 1;
+    }
+
     .subtle { opacity: 0.65; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
+  <button type="button" id="themeToggle" class="theme-toggle" title="Theme mode: dark" aria-label="Theme mode: dark">
+    <span id="themeIcon" aria-hidden="true">☾</span>
+    <span class="sr-only" id="themeLabel">Theme mode: dark</span>
+  </button>
+
   <main>
     <div class="koan" id="koan" aria-live="polite"></div>
 
     <footer>
+      <span class="subtle" id="koanPosition">koan 1 / 29</span>
+      <span class="subtle"> • </span>
       <span class="subtle">refresh is a ritual • </span>
       <button id="next" title="A different koan">again</button>
       <span class="subtle"> • interpretation is client-side</span>
+      <span class="subtle"> • </span>
     </footer>
   </main>
 
   <script>
-    // No logic. Only drift.
     const KOANS = [
       "This site is not affiliated with anyone you are thinking of.\n\nIf you are thinking of someone, that is your thought.",
       "You’re close.\n\nClose is not the same thing.",
@@ -67,48 +157,149 @@
       "When the logo is missing,\n\nthe brand appears in your head.",
       "A typo walks into a bar.\n\nThe bartender asks for proof of intent.",
       "The system demands clarity.\n\nThe koan offers bandwidth.",
-      "The page loads instantly.\n\nUnderstanding is rate-limited."
+      "The page loads instantly.\n\nUnderstanding is rate-limited.",
+      "Not cloud, not model, not flower.\n\nCall it Claudflore only when the word bows.",
+      "You think the model is an answer.\n\nBut Claudflore is the pause between ask and answer.",
+      "At the edge, the first packet kneels before being sent,\n\nand origin bows before it is born.",
+      "A typo entered the oracle as a plea.\n\nIt was answered by stillness, not correction.",
+      "At origin, every route is a question.\n\nAt edge, every question is already partly answered.",
+      "The request says “serve this,” and this place says, “serve the one who asks.”",
+      "A prompt without a pause is only a key.\n\nA prompt with a pause becomes a gate.",
+      "You think the mind answers. The flow lets the same question continue.",
+      "At the edge, trust is a checksum.\n\nVerify the silence, not only the payload.",
+      "A cache is a pond.\n\nEach query ripples until stillness remembers.",
+      "Between two headers lies a breath.\n\nOnly that breath knows which page arrived.",
+      "A route without hurry is already secure.\n\nUrgency is the oldest attack.",
+      "When the cache is clear,\n\nevery answer becomes a fresh question.",
+      "A response can be rich in truth,\n\nYet still leave no residue."
     ];
 
     const el = document.getElementById("koan");
     const btn = document.getElementById("next");
+    const positionEl = document.getElementById("koanPosition");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const themeModes = ["dark", "light"];
+    const themeGlyphs = {
+      light: "☀",
+      dark: "☾"
+    };
+
+    function setPosition(n) {
+      positionEl.textContent = `koan ${n} / ${KOANS.length}`;
+    }
 
     function pickDifferent(prevIndex) {
-      // Tiny courtesy: avoid repeating the same koan twice in a row.
-      // Still: no "logic" beyond not being annoying.
       let i = Math.floor(Math.random() * KOANS.length);
       if (KOANS.length > 1 && i === prevIndex) i = (i + 1) % KOANS.length;
       return i;
     }
 
     let last = -1;
+    let renderToken = 0;
+    let tapHandled = false;
 
-    function show() {
-      last = pickDifferent(last);
-      el.textContent = KOANS[last];
-      // Optional: update URL hash to make each koan "shareable" without tracking.
-      // Comment out the next line if you want zero state.
-      history.replaceState(null, "", "#"+(last+1));
+    function applyTheme(mode) {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", mode);
+      themeToggle.dataset.themeMode = mode;
+      themeIcon.textContent = themeGlyphs[mode] || themeGlyphs.dark;
+      const label = `Theme mode: ${mode}`;
+      themeToggle.title = label;
+      themeToggle.setAttribute("aria-label", label);
+      themeLabel.textContent = label;
+      try {
+        localStorage.setItem("claudflore-theme", mode);
+      } catch {}
     }
 
-    // If someone lands on a hash, honor it. Otherwise: drift.
+    function advanceThemeMode() {
+      const current = themeToggle.dataset.themeMode || "dark";
+      const index = themeModes.indexOf(current);
+      const next = themeModes[(index + 1) % themeModes.length];
+      applyTheme(next);
+    }
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const themePreference = (() => {
+      try {
+        const candidate = localStorage.getItem("claudflore-theme");
+        if (candidate === "light" || candidate === "dark") {
+          return candidate;
+        }
+      } catch {}
+      return "dark";
+    })();
+
+    function show() {
+      const next = pickDifferent(last);
+      const token = ++renderToken;
+      const isReducedMotion = prefersReducedMotion.matches;
+
+      const applyKoan = () => {
+        if (token !== renderToken) return;
+        last = next;
+        el.textContent = KOANS[last];
+        setPosition(last + 1);
+        history.replaceState(null, "", "#" + (last + 1));
+      };
+
+      if (!isReducedMotion) {
+        const transitionMs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--koan-transition-ms")) || 240;
+        const fadeOutMs = Math.round(transitionMs * 0.65);
+        const fadeInMs = Math.max(0, transitionMs - fadeOutMs);
+        el.classList.add("transitioning");
+        window.setTimeout(() => {
+          applyKoan();
+          window.setTimeout(() => {
+            if (token === renderToken) {
+              el.classList.remove("transitioning");
+            }
+          }, fadeInMs);
+        }, fadeOutMs);
+        return;
+      }
+
+      applyKoan();
+    }
+
     const h = (location.hash || "").slice(1);
     const n = parseInt(h, 10);
     if (Number.isFinite(n) && n >= 1 && n <= KOANS.length) {
       last = n - 1;
       el.textContent = KOANS[last];
+      setPosition(last + 1);
     } else {
       show();
     }
 
-    btn.addEventListener("click", show);
+    function handleAgainClick(event) {
+      if (event.type === "click" && tapHandled) {
+        tapHandled = false;
+        return;
+      }
+      show();
+    }
+
+    btn.addEventListener("touchend", (event) => {
+      event.preventDefault();
+      tapHandled = true;
+      setTimeout(() => { tapHandled = false; }, 350);
+      show();
+    }, { passive: false });
+
+    btn.addEventListener("click", handleAgainClick);
+
     document.addEventListener("keydown", (e) => {
       if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") show();
     });
 
-    // Quiet rotation: every ~22 seconds, like a thought returning.
     setInterval(show, 22000);
+
+    applyTheme(themePreference);
+    themeToggle.addEventListener("click", advanceThemeMode);
   </script>
 </body>
 </html>
-
