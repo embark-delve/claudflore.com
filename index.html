@@ -28,8 +28,6 @@
       color-scheme: dark;
     }
 
-    
-
     html, body { height: 100%; }
     body {
       margin: 0;
@@ -109,6 +107,19 @@
 
     .subtle { opacity: 0.65; }
 
+    .theme-bloom {
+      --page-bg: radial-gradient(circle at 20% 12%, rgba(255, 255, 255, 0.09), var(--page-bg) 45%);
+    }
+
+    body.theme-bloom {
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
+    }
+
+    .touch-stillness {
+      --koan-transition-ms: 0ms;
+      cursor: none;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -174,6 +185,46 @@
       "A response can be rich in truth,\n\nYet still leave no residue."
     ];
 
+    const ROUTE_KOANS = {
+      cache: "A cache is not a chamber of certainty.\n\nIt is where repeated intent settles and quiets.",
+      origin: "Origin is where the route remembers\nit did not begin with certainty.",
+      edge: "At the edge, certainty does not decide.\n\nIt only asks whether the question is fully seated.",
+      gate: "A gate exists before the traffic.\n\nIt waits, then becomes permission.",
+      bloom: "If the page blooms, it is not louder.\n\nOnly more breathable."
+    };
+
+    const EASTER_KOANS = {
+      longPress: [
+        "The hold itself became the invocation.\n\nThe invocation became the answer.",
+        "You pressed longer than impulse.\n\nNow the stillness can answer.",
+        "A long pause is a small ceremony.\n\nIt completes what urgency could not."
+      ],
+      multiClick: [
+        "Seven taps made a circle.\n\nThe circle was not yours to close.",
+        "You are not the unlocker.\n\nThe koan simply let itself be found."
+      ],
+      konami: "The old sequence remembered itself.\n\nNow the pattern lives in the ribs rather than the fingers.",
+      typo: "The path had a misspelling.\n\nThat was enough to change the listener.",
+      bloom: "A small rhythm drew a second moon into the page.\n\nThe glyph became a hush.",
+      stillness: "You summoned no cursor and found one already waiting.\n\nThe page moved less, not less meaning.",
+      unlock: "Some doors are only signatures in another medium.\n\nConsole is not a weakness."
+    };
+
+    const KONAMI_SEQUENCE = [
+      "ArrowUp",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowLeft",
+      "ArrowRight",
+      "b",
+      "a"
+    ];
+
+    const WHISPER_TEXT = "The line after midnight is already a form of answer.";
+
     const el = document.getElementById("koan");
     const btn = document.getElementById("next");
     const positionEl = document.getElementById("koanPosition");
@@ -186,43 +237,7 @@
       dark: "☾"
     };
 
-    function setPosition(n) {
-      positionEl.textContent = `koan ${n} / ${KOANS.length}`;
-    }
-
-    function pickDifferent(prevIndex) {
-      let i = Math.floor(Math.random() * KOANS.length);
-      if (KOANS.length > 1 && i === prevIndex) i = (i + 1) % KOANS.length;
-      return i;
-    }
-
-    let last = -1;
-    let renderToken = 0;
-    let tapHandled = false;
-
-    function applyTheme(mode) {
-      const root = document.documentElement;
-      root.setAttribute("data-theme", mode);
-      themeToggle.dataset.themeMode = mode;
-      themeIcon.textContent = themeGlyphs[mode] || themeGlyphs.dark;
-      const label = `Theme mode: ${mode}`;
-      themeToggle.title = label;
-      themeToggle.setAttribute("aria-label", label);
-      themeLabel.textContent = label;
-      try {
-        localStorage.setItem("claudflore-theme", mode);
-      } catch {}
-    }
-
-    function advanceThemeMode() {
-      const current = themeToggle.dataset.themeMode || "dark";
-      const index = themeModes.indexOf(current);
-      const next = themeModes[(index + 1) % themeModes.length];
-      applyTheme(next);
-    }
-
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
     const themePreference = (() => {
       try {
         const candidate = localStorage.getItem("claudflore-theme");
@@ -233,17 +248,74 @@
       return "dark";
     })();
 
-    function show() {
-      const next = pickDifferent(last);
+    let last = -1;
+    let renderToken = 0;
+    let unlockTapTimes = [];
+    let themeTapBuffer = [];
+    let konamiBuffer = [];
+    let holdTimer = null;
+    let holdUsed = false;
+    let ignoreNextClick = false;
+    let twoFingerStart = null;
+    let twoFingerMoved = false;
+
+    function normalizeRoute(value) {
+      return (value || "").toLowerCase().trim().replace(/[^a-z0-9]/g, "");
+    }
+
+    function editDistance(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+
+      const row = Array(b.length + 1).fill(0).map((_, i) => i);
+      for (let i = 0; i < a.length; i++) {
+        let prev = row[0];
+        row[0] = i + 1;
+
+        for (let j = 0; j < b.length; j++) {
+          const temp = row[j + 1];
+          const cost = a[i] === b[j] ? 0 : 1;
+          row[j + 1] = Math.min(
+            row[j] + 1,
+            row[j + 1] + 1,
+            prev + cost
+          );
+          prev = temp;
+        }
+      }
+
+      return row[b.length];
+    }
+
+    function closestRoute(input) {
+      const keys = Object.keys(ROUTE_KOANS);
+      let best = null;
+      let bestDistance = Number.POSITIVE_INFINITY;
+
+      for (const key of keys) {
+        const score = editDistance(input, key);
+        if (score < bestDistance) {
+          bestDistance = score;
+          best = key;
+        }
+      }
+
+      return bestDistance <= 1 ? best : null;
+    }
+
+    function setKoan(text, label, hash, includeWhisper = true) {
       const token = ++renderToken;
       const isReducedMotion = prefersReducedMotion.matches;
+      const message = includeWhisper ? addWhisper(text) : text;
 
       const applyKoan = () => {
         if (token !== renderToken) return;
-        last = next;
-        el.textContent = KOANS[last];
-        setPosition(last + 1);
-        history.replaceState(null, "", "#" + (last + 1));
+        el.textContent = message;
+        positionEl.textContent = label;
+        if (hash) {
+          history.replaceState(null, "", hash);
+        }
       };
 
       if (!isReducedMotion) {
@@ -265,41 +337,247 @@
       applyKoan();
     }
 
-    const h = (location.hash || "").slice(1);
-    const n = parseInt(h, 10);
-    if (Number.isFinite(n) && n >= 1 && n <= KOANS.length) {
-      last = n - 1;
-      el.textContent = KOANS[last];
-      setPosition(last + 1);
-    } else {
-      show();
+    function formatLabel(index) {
+      return `koan ${index} / ${KOANS.length}`;
     }
 
-    function handleAgainClick(event) {
-      if (event.type === "click" && tapHandled) {
-        tapHandled = false;
+    function addWhisper(text) {
+      const now = new Date();
+      if (now.getHours() !== 0 || now.getMinutes() > 45) return text;
+      try {
+        const today = now.toDateString();
+        const seen = localStorage.getItem("claudflore-whisper");
+        if (seen === today) return text;
+        localStorage.setItem("claudflore-whisper", today);
+      } catch {}
+      return `${text}\n\n${WHISPER_TEXT}`;
+    }
+
+    function pickOne(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function pickDifferent(prevIndex) {
+      let i = Math.floor(Math.random() * KOANS.length);
+      if (KOANS.length > 1 && i === prevIndex) i = (i + 1) % KOANS.length;
+      return i;
+    }
+
+    function setThemeMode(mode) {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", mode);
+      themeToggle.dataset.themeMode = mode;
+      themeIcon.textContent = themeGlyphs[mode] || themeGlyphs.dark;
+      const label = `Theme mode: ${mode}`;
+      themeToggle.title = label;
+      themeToggle.setAttribute("aria-label", label);
+      themeLabel.textContent = label;
+      try {
+        localStorage.setItem("claudflore-theme", mode);
+      } catch {}
+    }
+
+    function advanceThemeMode() {
+      const current = themeToggle.dataset.themeMode || "dark";
+      const index = themeModes.indexOf(current);
+      const next = themeModes[(index + 1) % themeModes.length];
+      setThemeMode(next);
+    }
+
+    function show() {
+      const next = pickDifferent(last);
+      last = next;
+      const nextIndex = next + 1;
+      setKoan(KOANS[next], formatLabel(nextIndex), `#${nextIndex}`, true);
+    }
+
+    function parseStartupState() {
+      const hashToken = normalizeRoute((location.hash || "").slice(1));
+      if (/^\d+$/.test(hashToken)) {
+        const index = parseInt(hashToken, 10) - 1;
+        if (Number.isFinite(index) && index >= 0 && index < KOANS.length) {
+          return { type: "index", index };
+        }
+      }
+
+      if (ROUTE_KOANS[hashToken]) {
+        return { type: "route", text: ROUTE_KOANS[hashToken], hash: `#${hashToken}`, suffix: `route • ${hashToken}` };
+      }
+
+      const query = normalizeRoute(new URLSearchParams(location.search).get("seek"));
+      if (ROUTE_KOANS[query]) {
+        return { type: "route", text: ROUTE_KOANS[query], hash: `#${query}`, suffix: `route • ${query}` };
+      }
+
+      const typoSource = hashToken || query;
+      const typo = typoSource ? closestRoute(typoSource) : null;
+      if (typo) {
+        return { type: "typo", text: EASTER_KOANS.typo, hash: `#${typo}`, suffix: `route • ${typo}` };
+      }
+
+      return null;
+    }
+
+    function revealBloomMode() {
+      const willBloom = !document.body.classList.contains("theme-bloom");
+      document.body.classList.toggle("theme-bloom", willBloom);
+      setKoan(EASTER_KOANS.bloom, `secret bloom / ${KOANS.length}`, location.hash || "#1", false);
+    }
+
+    function revealStillnessMode() {
+      const willBeStill = !document.body.classList.contains("touch-stillness");
+      document.body.classList.toggle("touch-stillness", willBeStill);
+      setKoan(EASTER_KOANS.stillness, `secret stillness / ${KOANS.length}`, location.hash || "#1", false);
+    }
+
+    function showLongPressKoan() {
+      setKoan(pickOne(EASTER_KOANS.longPress), "secret hold / 29", location.hash || "#1", false);
+    }
+
+    function registerThemeTaps() {
+      const now = Date.now();
+      const windowMs = 1300;
+      themeTapBuffer = themeTapBuffer.filter((time) => now - time < windowMs);
+      themeTapBuffer.push(now);
+      if (themeTapBuffer.length >= 5) {
+        themeTapBuffer = [];
+        revealBloomMode();
+      }
+    }
+
+    function registerUnlock() {
+      const now = Date.now();
+      const windowMs = 1500;
+      unlockTapTimes = unlockTapTimes.filter((time) => now - time < windowMs);
+      unlockTapTimes.push(now);
+      if (unlockTapTimes.length >= 7) {
+        unlockTapTimes = [];
+        console.info("unlock: hidden grove found");
+        setKoan(pickOne(EASTER_KOANS.multiClick), "unlock / 29", location.hash || "#1", false);
+      }
+    }
+
+    function registerKonamiKey(key) {
+      const normalized = key.length === 1 ? key.toLowerCase() : key;
+      konamiBuffer.push(normalized);
+      if (konamiBuffer.length > KONAMI_SEQUENCE.length) konamiBuffer = konamiBuffer.slice(-KONAMI_SEQUENCE.length);
+      if (konamiBuffer.every((value, i) => value === KONAMI_SEQUENCE[i])) {
+        konamiBuffer = [];
+        setKoan(EASTER_KOANS.konami, "pattern / 29", location.hash || "#1", false);
+      }
+    }
+
+    function onAgainPressStart() {
+      ignoreNextClick = false;
+      holdUsed = false;
+      clearTimeout(holdTimer);
+      holdTimer = window.setTimeout(() => {
+        holdUsed = true;
+        ignoreNextClick = true;
+        showLongPressKoan();
+      }, 700);
+    }
+
+    function onAgainPressEnd() {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      holdUsed = false;
+    }
+
+    function onAgainClick() {
+      if (ignoreNextClick) {
+        ignoreNextClick = false;
         return;
       }
       show();
     }
 
-    btn.addEventListener("touchend", (event) => {
-      event.preventDefault();
-      tapHandled = true;
-      setTimeout(() => { tapHandled = false; }, 350);
+    function onTwoFingerStart(event) {
+      if (event.touches.length !== 2) return;
+      twoFingerMoved = false;
+      twoFingerStart = {
+        x: (event.touches[0].clientX + event.touches[1].clientX) / 2,
+        y: (event.touches[0].clientY + event.touches[1].clientY) / 2,
+        startedAt: Date.now()
+      };
+    }
+
+    function onTwoFingerMove(event) {
+      if (!twoFingerStart || event.touches.length !== 2) return;
+      const x = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+      const y = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+      if (Math.abs(x - twoFingerStart.x) > 12 || Math.abs(y - twoFingerStart.y) > 12) {
+        twoFingerMoved = true;
+      }
+    }
+
+    function onTwoFingerEnd(event) {
+      if (!twoFingerStart) return;
+      if (event.touches.length === 0 && !twoFingerMoved && (Date.now() - twoFingerStart.startedAt) < 650) {
+        revealStillnessMode();
+      }
+      if (event.touches.length === 0) {
+        twoFingerStart = null;
+        twoFingerMoved = false;
+      }
+    }
+
+    function initFromLocation() {
+      const state = parseStartupState();
+      if (!state) {
+        return;
+      }
+
+      if (state.type === "index") {
+        last = state.index;
+        const nextIndex = state.index + 1;
+        setKoan(KOANS[state.index], formatLabel(nextIndex), `#${nextIndex}`, false);
+        return;
+      }
+
+      setKoan(state.text, `${state.suffix} / ${KOANS.length}`, state.hash, false);
+    }
+
+    setThemeMode(themePreference);
+    initFromLocation();
+    if (last === -1) {
       show();
-    }, { passive: false });
+    }
 
-    btn.addEventListener("click", handleAgainClick);
+    btn.addEventListener("pointerdown", onAgainPressStart);
+    btn.addEventListener("pointerup", onAgainPressEnd);
+    btn.addEventListener("pointercancel", onAgainPressEnd);
+    btn.addEventListener("pointerleave", onAgainPressEnd);
+    btn.addEventListener("click", onAgainClick);
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") show();
+    themeToggle.addEventListener("click", () => {
+      registerThemeTaps();
+      advanceThemeMode();
+    });
+
+    el.addEventListener("click", registerUnlock);
+
+    document.addEventListener("keydown", (event) => {
+      registerKonamiKey(event.key);
+      if (event.key === " " || event.key === "Enter" || event.key === "ArrowRight") show();
+    });
+
+    document.addEventListener("touchstart", onTwoFingerStart, { passive: true });
+    document.addEventListener("touchmove", onTwoFingerMove, { passive: true });
+    document.addEventListener("touchend", onTwoFingerEnd);
+
+    window.addEventListener("hashchange", () => {
+      const state = parseStartupState();
+      if (!state) return;
+      if (state.type === "index") {
+        last = state.index;
+        setKoan(KOANS[state.index], formatLabel(state.index + 1), `#${state.index + 1}`, false);
+      } else {
+        setKoan(state.text, `${state.suffix} / ${KOANS.length}`, state.hash, false);
+      }
     });
 
     setInterval(show, 22000);
-
-    applyTheme(themePreference);
-    themeToggle.addEventListener("click", advanceThemeMode);
   </script>
 </body>
 </html>
