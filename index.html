@@ -225,6 +225,16 @@
 
     const WHISPER_TEXT = "The line after midnight is already a form of answer.";
 
+    const EASTER_SETTINGS = {
+      longPressMs: 820,
+      themeTapWindowMs: 1400,
+      themeTapCount: 5,
+      unlockTapWindowMs: 1800,
+      unlockTapCount: 7,
+      twoFingerTapMs: 650,
+      twoFingerMovePx: 12
+    };
+
     const el = document.getElementById("koan");
     const btn = document.getElementById("next");
     const positionEl = document.getElementById("koanPosition");
@@ -254,7 +264,6 @@
     let themeTapBuffer = [];
     let konamiBuffer = [];
     let holdTimer = null;
-    let holdUsed = false;
     let ignoreNextClick = false;
     let twoFingerStart = null;
     let twoFingerMoved = false;
@@ -431,15 +440,14 @@
     }
 
     function showLongPressKoan() {
-      setKoan(pickOne(EASTER_KOANS.longPress), "secret hold / 29", location.hash || "#1", false);
+      setKoan(pickOne(EASTER_KOANS.longPress), `secret hold / ${KOANS.length}`, location.hash || "#1", false);
     }
 
     function registerThemeTaps() {
       const now = Date.now();
-      const windowMs = 1300;
-      themeTapBuffer = themeTapBuffer.filter((time) => now - time < windowMs);
+      themeTapBuffer = themeTapBuffer.filter((time) => now - time < EASTER_SETTINGS.themeTapWindowMs);
       themeTapBuffer.push(now);
-      if (themeTapBuffer.length >= 5) {
+      if (themeTapBuffer.length >= EASTER_SETTINGS.themeTapCount) {
         themeTapBuffer = [];
         revealBloomMode();
       }
@@ -447,13 +455,12 @@
 
     function registerUnlock() {
       const now = Date.now();
-      const windowMs = 1500;
-      unlockTapTimes = unlockTapTimes.filter((time) => now - time < windowMs);
+      unlockTapTimes = unlockTapTimes.filter((time) => now - time < EASTER_SETTINGS.unlockTapWindowMs);
       unlockTapTimes.push(now);
-      if (unlockTapTimes.length >= 7) {
+      if (unlockTapTimes.length >= EASTER_SETTINGS.unlockTapCount) {
         unlockTapTimes = [];
         console.info("unlock: hidden grove found");
-        setKoan(pickOne(EASTER_KOANS.multiClick), "unlock / 29", location.hash || "#1", false);
+        setKoan(pickOne(EASTER_KOANS.multiClick), `unlock / ${KOANS.length}`, location.hash || "#1", false);
       }
     }
 
@@ -469,19 +476,16 @@
 
     function onAgainPressStart() {
       ignoreNextClick = false;
-      holdUsed = false;
       clearTimeout(holdTimer);
       holdTimer = window.setTimeout(() => {
-        holdUsed = true;
         ignoreNextClick = true;
         showLongPressKoan();
-      }, 700);
+      }, EASTER_SETTINGS.longPressMs);
     }
 
     function onAgainPressEnd() {
       clearTimeout(holdTimer);
       holdTimer = null;
-      holdUsed = false;
     }
 
     function onAgainClick() {
@@ -506,14 +510,14 @@
       if (!twoFingerStart || event.touches.length !== 2) return;
       const x = (event.touches[0].clientX + event.touches[1].clientX) / 2;
       const y = (event.touches[0].clientY + event.touches[1].clientY) / 2;
-      if (Math.abs(x - twoFingerStart.x) > 12 || Math.abs(y - twoFingerStart.y) > 12) {
+      if (Math.abs(x - twoFingerStart.x) > EASTER_SETTINGS.twoFingerMovePx || Math.abs(y - twoFingerStart.y) > EASTER_SETTINGS.twoFingerMovePx) {
         twoFingerMoved = true;
       }
     }
 
     function onTwoFingerEnd(event) {
       if (!twoFingerStart) return;
-      if (event.touches.length === 0 && !twoFingerMoved && (Date.now() - twoFingerStart.startedAt) < 650) {
+      if (event.touches.length === 0 && !twoFingerMoved && (Date.now() - twoFingerStart.startedAt) < EASTER_SETTINGS.twoFingerTapMs) {
         revealStillnessMode();
       }
       if (event.touches.length === 0) {
