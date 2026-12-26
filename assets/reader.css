@@ -173,6 +173,19 @@ article { width: 100%; min-width: 0; }
   width: 38px;
   background: var(--line);
 }
+@media screen {
+  .folio.ripples { width: fit-content; margin-inline: auto; }
+  .folio.ripples::before, .folio.ripples::after {
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--muted);
+    font-size: .8em;
+    letter-spacing: .1em;
+  }
+  .folio.ripples::before { content: "•••• ••" / "Four dots, then two."; }
+  .folio.ripples::after { content: "•• ••••" / "Two dots, then four."; }
+}
 
 .koan {
   /* Reserve space for the verse to keep the buttons still as the words change. */
