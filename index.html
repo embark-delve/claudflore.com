@@ -1,587 +1,99 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>claudflore</title>
-  <meta name="description" content="A small page of koans. Meaning blooms on the client." />
-  <style>
-    :root {
-      color-scheme: light dark;
-      --page-bg: #111111;
-      --text: #f2f2f2;
-      --muted: rgba(255, 255, 255, 0.66);
-      --koan-transition-ms: 240ms;
-    }
-
-    html[data-theme="light"] {
-      --page-bg: #ffffff;
-      --text: #111111;
-      --muted: rgba(0, 0, 0, 0.65);
-      color-scheme: light;
-    }
-
-    html[data-theme="dark"] {
-      --page-bg: #111111;
-      --text: #f2f2f2;
-      --muted: rgba(255, 255, 255, 0.66);
-      color-scheme: dark;
-    }
-
-    html, body { height: 100%; }
-    body {
-      margin: 0;
-      display: grid;
-      place-items: center;
-      font: 16px/1.6 ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-      letter-spacing: 0.2px;
-      background: var(--page-bg);
-      color: var(--text);
-    }
-
-    main {
-      max-width: 72ch;
-      padding: 6vh 6vw;
-    }
-
-    .koan {
-      font-size: clamp(1.1rem, 1.8vw, 1.6rem);
-      white-space: pre-wrap;
-      transition: opacity var(--koan-transition-ms) ease, transform var(--koan-transition-ms) ease;
-    }
-
-    .koan.transitioning {
-      opacity: 0.2;
-      transform: translateY(2px);
-    }
-
-    footer {
-      margin-top: 3rem;
-      opacity: 0.7;
-      font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    }
-
-    a { color: inherit; }
-
-    button {
-      all: unset;
-      cursor: pointer;
-      border-bottom: 1px dashed currentColor;
-      opacity: 0.9;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      padding: 0.1rem 0.2rem;
-    }
-
-    button:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 4px;
-      border-bottom-color: transparent;
-      border-radius: 0.08rem;
-    }
-
-    .theme-toggle {
-      position: fixed;
-      top: 0.65rem;
-      right: 0.9rem;
-      z-index: 5;
-      font-size: 1.08rem;
-      line-height: 1;
-      border: 1px solid currentColor;
-      border-radius: 0.45rem;
-      padding: 0.34rem 0.52rem;
-      opacity: 0.85;
-      transition: opacity 120ms ease;
-    }
-
-    .theme-toggle:focus-visible {
-      border-bottom-color: currentColor;
-      outline: 2px solid currentColor;
-      outline-offset: 2px;
-      opacity: 1;
-    }
-
-    .theme-toggle:hover {
-      opacity: 1;
-    }
-
-    .subtle { opacity: 0.65; }
-
-    .theme-bloom {
-      --page-bg: radial-gradient(circle at 20% 12%, rgba(255, 255, 255, 0.09), var(--page-bg) 45%);
-    }
-
-    body.theme-bloom {
-      text-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
-    }
-
-    .touch-stillness {
-      --koan-transition-ms: 0ms;
-      cursor: none;
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      padding: 0;
-      border: 0;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>claudflore · Internet koans</title>
+  <meta name="description" content="A small collection of illustrated internet koans. Meaning blooms on the client.">
+  <script>
+    // The catch-all route can serve this page at any depth. Keep file previews relative.
+    const base = document.createElement("base");
+    base.href = location.protocol === "file:" ? "./" : "/";
+    document.head.append(base);
+    try {
+      if (localStorage.getItem("claudflore-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      if (localStorage.getItem("claudflore-view") === "text") document.documentElement.dataset.view = "text";
+    } catch {}
+  </script>
+  <link rel="icon" href="assets/flower.svg">
+  <link rel="stylesheet" href="assets/reader.css">
+  <script defer src="assets/reader.js"></script>
 </head>
 <body>
-  <button type="button" id="themeToggle" class="theme-toggle" title="Theme mode: dark" aria-label="Theme mode: dark">
-    <span id="themeIcon" aria-hidden="true">☾</span>
-    <span class="sr-only" id="themeLabel">Theme mode: dark</span>
-  </button>
+  <header>
+    <h1><img src="assets/flower.svg" alt="" width="34" height="34">claudflore</h1>
+    <nav aria-label="Reading options">
+      <button id="browse" aria-haspopup="dialog" aria-controls="library">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/>
+        </svg>
+        Index
+      </button>
+      <span class="divider"></span>
+      <button id="view" aria-label="Text only" aria-pressed="false" title="Text only">Aa</button>
+      <button id="themeToggle" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 13.4A9.15 9.15 0 0 1 10.6 3 9.15 9.15 0 1 0 21 13.4Z"/>
+        </svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.4"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
 
   <main>
-    <div class="koan" id="koan" aria-live="polite"></div>
-
-    <footer>
-      <span class="subtle" id="koanPosition">koan 1 / 29</span>
-      <span class="subtle"> • </span>
-      <span class="subtle">refresh is a ritual • </span>
-      <button id="next" title="A different koan">again</button>
-      <span class="subtle"> • interpretation is client-side</span>
-      <span class="subtle"> • </span>
-    </footer>
+    <article aria-label="Current koan">
+      <img class="print" id="print" width="1100" height="550" alt="" draggable="false">
+      <div class="reading" aria-live="polite" aria-atomic="true">
+        <div id="koanPosition" class="folio"></div>
+        <p id="koan" class="koan"></p>
+      </div>
+    </article>
+    <div class="actions" role="group" aria-label="Change koan">
+      <button class="arrow" id="previous" aria-label="Previous koan" title="Previous koan (←)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </button>
+      <button id="next" title="A random koan (Space)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h2.5c5.2 0 7.2 12 12.5 12h3m-3.5-3.5L21 18l-3.5 3.5M3 18h2.5c1.9 0 3.4-1.7 4.8-3.7M13.7 9.7C15 7.7 16.3 6 18 6h3m-3.5-3.5L21 6l-3.5 3.5"/>
+        </svg>
+        Again
+      </button>
+      <button class="arrow" id="forward" aria-label="Next koan" title="Next koan (→)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
   </main>
 
-  <script>
-    const KOANS = [
-      "This site is not affiliated with anyone you are thinking of.\n\nIf you are thinking of someone, that is your thought.",
-      "You’re close.\n\nClose is not the same thing.",
-      "Meaning may resemble other meanings.\n\nAny resemblance is functional, accidental, intentional, or inevitable.",
-      "This project both is and is not what you suspect.\n\nObservation may collapse it.",
-      "Not Cloudflare.\nNot Claude.\nNot a flower.\n\nAlso not unrelated.",
-      "If you arrived here by mistake,\n\nthe mistake arrived first.",
-      "This domain exists.\n\nAny further conclusions are external dependencies.",
-      "Interpretation is a client-side operation.",
-      "No services are offered here that are not explicitly offered.\n\nNo affiliations exist that have not already been imagined.",
-      "The most ironic outcome is the most likely. (Elon)",
-      "A firewall dreams of flowers.\n\nA flower dreams of uptime.",
-      "When the logo is missing,\n\nthe brand appears in your head.",
-      "A typo walks into a bar.\n\nThe bartender asks for proof of intent.",
-      "The system demands clarity.\n\nThe koan offers bandwidth.",
-      "The page loads instantly.\n\nUnderstanding is rate-limited.",
-      "Not cloud, not model, not flower.\n\nCall it Claudflore only when the word bows.",
-      "You think the model is an answer.\n\nBut Claudflore is the pause between ask and answer.",
-      "At the edge, the first packet kneels before being sent,\n\nand origin bows before it is born.",
-      "A typo entered the oracle as a plea.\n\nIt was answered by stillness, not correction.",
-      "At origin, every route is a question.\n\nAt edge, every question is already partly answered.",
-      "The request says “serve this,” and this place says, “serve the one who asks.”",
-      "A prompt without a pause is only a key.\n\nA prompt with a pause becomes a gate.",
-      "You think the mind answers. The flow lets the same question continue.",
-      "At the edge, trust is a checksum.\n\nVerify the silence, not only the payload.",
-      "A cache is a pond.\n\nEach query ripples until stillness remembers.",
-      "Between two headers lies a breath.\n\nOnly that breath knows which page arrived.",
-      "A route without hurry is already secure.\n\nUrgency is the oldest attack.",
-      "When the cache is clear,\n\nevery answer becomes a fresh question.",
-      "A response can be rich in truth,\n\nYet still leave no residue."
-    ];
+  <footer>
+    <button id="autoplay" aria-pressed="false" title="Shuffle every 22 seconds">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <circle class="track" cx="14" cy="14" r="12.5"/>
+        <circle class="progress" cx="14" cy="14" r="12.5" pathLength="1"/>
+        <path class="play" d="M11.5 9.5 18.5 14l-7 4.5Z"/>
+        <path class="pause" d="M11.6 10.6v6.8m4.8-6.8v6.8"/>
+      </svg>
+      Autoplay
+    </button>
+    <span class="aside">interpretation is client-side</span>
+    <button id="copy">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m10 13.8 4-4M8.4 10.5 5.7 13.2a4.3 4.3 0 0 0 6.1 6.1l2.7-2.7M9.5 7.4l2.7-2.7a4.3 4.3 0 0 1 6.1 6.1l-2.7 2.7"/>
+      </svg>
+      <span role="status">Copy link</span>
+    </button>
+  </footer>
 
-    const ROUTE_KOANS = {
-      cache: "A cache is not a chamber of certainty.\n\nIt is where repeated intent settles and quiets.",
-      origin: "Origin is where the route remembers\nit did not begin with certainty.",
-      edge: "At the edge, certainty does not decide.\n\nIt only asks whether the question is fully seated.",
-      gate: "A gate exists before the traffic.\n\nIt waits, then becomes permission.",
-      bloom: "If the page blooms, it is not louder.\n\nOnly more breathable."
-    };
-
-    const EASTER_KOANS = {
-      longPress: [
-        "The hold itself became the invocation.\n\nThe invocation became the answer.",
-        "You pressed longer than impulse.\n\nNow the stillness can answer.",
-        "A long pause is a small ceremony.\n\nIt completes what urgency could not."
-      ],
-      multiClick: [
-        "Seven taps made a circle.\n\nThe circle was not yours to close.",
-        "You are not the unlocker.\n\nThe koan simply let itself be found."
-      ],
-      konami: "The old sequence remembered itself.\n\nNow the pattern lives in the ribs rather than the fingers.",
-      typo: "The path had a misspelling.\n\nThat was enough to change the listener.",
-      bloom: "A small rhythm drew a second moon into the page.\n\nThe glyph became a hush.",
-      stillness: "You summoned no cursor and found one already waiting.\n\nThe page moved less, not less meaning.",
-      unlock: "Some doors are only signatures in another medium.\n\nConsole is not a weakness."
-    };
-
-    const KONAMI_SEQUENCE = [
-      "ArrowUp",
-      "ArrowUp",
-      "ArrowDown",
-      "ArrowDown",
-      "ArrowLeft",
-      "ArrowRight",
-      "ArrowLeft",
-      "ArrowRight",
-      "b",
-      "a"
-    ];
-
-    const WHISPER_TEXT = "The line after midnight is already a form of answer.";
-
-    const EASTER_SETTINGS = {
-      longPressMs: 820,
-      themeTapWindowMs: 1400,
-      themeTapCount: 5,
-      unlockTapWindowMs: 1800,
-      unlockTapCount: 7,
-      twoFingerTapMs: 650,
-      twoFingerMovePx: 12
-    };
-
-    const el = document.getElementById("koan");
-    const btn = document.getElementById("next");
-    const positionEl = document.getElementById("koanPosition");
-    const themeToggle = document.getElementById("themeToggle");
-    const themeIcon = document.getElementById("themeIcon");
-    const themeLabel = document.getElementById("themeLabel");
-    const themeModes = ["dark", "light"];
-    const themeGlyphs = {
-      light: "☀",
-      dark: "☾"
-    };
-
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const themePreference = (() => {
-      try {
-        const candidate = localStorage.getItem("claudflore-theme");
-        if (candidate === "light" || candidate === "dark") {
-          return candidate;
-        }
-      } catch {}
-      return "dark";
-    })();
-
-    let last = -1;
-    let renderToken = 0;
-    let unlockTapTimes = [];
-    let themeTapBuffer = [];
-    let konamiBuffer = [];
-    let holdTimer = null;
-    let ignoreNextClick = false;
-    let twoFingerStart = null;
-    let twoFingerMoved = false;
-
-    function normalizeRoute(value) {
-      return (value || "").toLowerCase().trim().replace(/[^a-z0-9]/g, "");
-    }
-
-    function editDistance(a, b) {
-      if (a === b) return 0;
-      if (!a.length) return b.length;
-      if (!b.length) return a.length;
-
-      const row = Array(b.length + 1).fill(0).map((_, i) => i);
-      for (let i = 0; i < a.length; i++) {
-        let prev = row[0];
-        row[0] = i + 1;
-
-        for (let j = 0; j < b.length; j++) {
-          const temp = row[j + 1];
-          const cost = a[i] === b[j] ? 0 : 1;
-          row[j + 1] = Math.min(
-            row[j] + 1,
-            row[j + 1] + 1,
-            prev + cost
-          );
-          prev = temp;
-        }
-      }
-
-      return row[b.length];
-    }
-
-    function closestRoute(input) {
-      const keys = Object.keys(ROUTE_KOANS);
-      let best = null;
-      let bestDistance = Number.POSITIVE_INFINITY;
-
-      for (const key of keys) {
-        const score = editDistance(input, key);
-        if (score < bestDistance) {
-          bestDistance = score;
-          best = key;
-        }
-      }
-
-      return bestDistance <= 1 ? best : null;
-    }
-
-    function setKoan(text, label, hash, includeWhisper = true) {
-      const token = ++renderToken;
-      const isReducedMotion = prefersReducedMotion.matches;
-      const message = includeWhisper ? addWhisper(text) : text;
-
-      const applyKoan = () => {
-        if (token !== renderToken) return;
-        el.textContent = message;
-        positionEl.textContent = label;
-        if (hash) {
-          history.replaceState(null, "", hash);
-        }
-      };
-
-      if (!isReducedMotion) {
-        const transitionMs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--koan-transition-ms")) || 240;
-        const fadeOutMs = Math.round(transitionMs * 0.65);
-        const fadeInMs = Math.max(0, transitionMs - fadeOutMs);
-        el.classList.add("transitioning");
-        window.setTimeout(() => {
-          applyKoan();
-          window.setTimeout(() => {
-            if (token === renderToken) {
-              el.classList.remove("transitioning");
-            }
-          }, fadeInMs);
-        }, fadeOutMs);
-        return;
-      }
-
-      applyKoan();
-    }
-
-    function formatLabel(index) {
-      return `koan ${index} / ${KOANS.length}`;
-    }
-
-    function addWhisper(text) {
-      const now = new Date();
-      if (now.getHours() !== 0 || now.getMinutes() > 45) return text;
-      try {
-        const today = now.toDateString();
-        const seen = localStorage.getItem("claudflore-whisper");
-        if (seen === today) return text;
-        localStorage.setItem("claudflore-whisper", today);
-      } catch {}
-      return `${text}\n\n${WHISPER_TEXT}`;
-    }
-
-    function pickOne(list) {
-      return list[Math.floor(Math.random() * list.length)];
-    }
-
-    function pickDifferent(prevIndex) {
-      let i = Math.floor(Math.random() * KOANS.length);
-      if (KOANS.length > 1 && i === prevIndex) i = (i + 1) % KOANS.length;
-      return i;
-    }
-
-    function setThemeMode(mode) {
-      const root = document.documentElement;
-      root.setAttribute("data-theme", mode);
-      themeToggle.dataset.themeMode = mode;
-      themeIcon.textContent = themeGlyphs[mode] || themeGlyphs.dark;
-      const label = `Theme mode: ${mode}`;
-      themeToggle.title = label;
-      themeToggle.setAttribute("aria-label", label);
-      themeLabel.textContent = label;
-      try {
-        localStorage.setItem("claudflore-theme", mode);
-      } catch {}
-    }
-
-    function advanceThemeMode() {
-      const current = themeToggle.dataset.themeMode || "dark";
-      const index = themeModes.indexOf(current);
-      const next = themeModes[(index + 1) % themeModes.length];
-      setThemeMode(next);
-    }
-
-    function show() {
-      const next = pickDifferent(last);
-      last = next;
-      const nextIndex = next + 1;
-      setKoan(KOANS[next], formatLabel(nextIndex), `#${nextIndex}`, true);
-    }
-
-    function parseStartupState() {
-      const hashToken = normalizeRoute((location.hash || "").slice(1));
-      if (/^\d+$/.test(hashToken)) {
-        const index = parseInt(hashToken, 10) - 1;
-        if (Number.isFinite(index) && index >= 0 && index < KOANS.length) {
-          return { type: "index", index };
-        }
-      }
-
-      if (ROUTE_KOANS[hashToken]) {
-        return { type: "route", text: ROUTE_KOANS[hashToken], hash: `#${hashToken}`, suffix: `route • ${hashToken}` };
-      }
-
-      const query = normalizeRoute(new URLSearchParams(location.search).get("seek"));
-      if (ROUTE_KOANS[query]) {
-        return { type: "route", text: ROUTE_KOANS[query], hash: `#${query}`, suffix: `route • ${query}` };
-      }
-
-      const typoSource = hashToken || query;
-      const typo = typoSource ? closestRoute(typoSource) : null;
-      if (typo) {
-        return { type: "typo", text: EASTER_KOANS.typo, hash: `#${typo}`, suffix: `route • ${typo}` };
-      }
-
-      return null;
-    }
-
-    function revealBloomMode() {
-      const willBloom = !document.body.classList.contains("theme-bloom");
-      document.body.classList.toggle("theme-bloom", willBloom);
-      setKoan(EASTER_KOANS.bloom, `secret bloom / ${KOANS.length}`, location.hash || "#1", false);
-    }
-
-    function revealStillnessMode() {
-      const willBeStill = !document.body.classList.contains("touch-stillness");
-      document.body.classList.toggle("touch-stillness", willBeStill);
-      setKoan(EASTER_KOANS.stillness, `secret stillness / ${KOANS.length}`, location.hash || "#1", false);
-    }
-
-    function showLongPressKoan() {
-      setKoan(pickOne(EASTER_KOANS.longPress), `secret hold / ${KOANS.length}`, location.hash || "#1", false);
-    }
-
-    function registerThemeTaps() {
-      const now = Date.now();
-      themeTapBuffer = themeTapBuffer.filter((time) => now - time < EASTER_SETTINGS.themeTapWindowMs);
-      themeTapBuffer.push(now);
-      if (themeTapBuffer.length >= EASTER_SETTINGS.themeTapCount) {
-        themeTapBuffer = [];
-        revealBloomMode();
-      }
-    }
-
-    function registerUnlock() {
-      const now = Date.now();
-      unlockTapTimes = unlockTapTimes.filter((time) => now - time < EASTER_SETTINGS.unlockTapWindowMs);
-      unlockTapTimes.push(now);
-      if (unlockTapTimes.length >= EASTER_SETTINGS.unlockTapCount) {
-        unlockTapTimes = [];
-        console.info("unlock: hidden grove found");
-        setKoan(pickOne(EASTER_KOANS.multiClick), `unlock / ${KOANS.length}`, location.hash || "#1", false);
-      }
-    }
-
-    function registerKonamiKey(key) {
-      const normalized = key.length === 1 ? key.toLowerCase() : key;
-      konamiBuffer.push(normalized);
-      if (konamiBuffer.length > KONAMI_SEQUENCE.length) konamiBuffer = konamiBuffer.slice(-KONAMI_SEQUENCE.length);
-      if (konamiBuffer.every((value, i) => value === KONAMI_SEQUENCE[i])) {
-        konamiBuffer = [];
-        setKoan(EASTER_KOANS.konami, "pattern / 29", location.hash || "#1", false);
-      }
-    }
-
-    function onAgainPressStart() {
-      ignoreNextClick = false;
-      clearTimeout(holdTimer);
-      holdTimer = window.setTimeout(() => {
-        ignoreNextClick = true;
-        showLongPressKoan();
-      }, EASTER_SETTINGS.longPressMs);
-    }
-
-    function onAgainPressEnd() {
-      clearTimeout(holdTimer);
-      holdTimer = null;
-    }
-
-    function onAgainClick() {
-      if (ignoreNextClick) {
-        ignoreNextClick = false;
-        return;
-      }
-      show();
-    }
-
-    function onTwoFingerStart(event) {
-      if (event.touches.length !== 2) return;
-      twoFingerMoved = false;
-      twoFingerStart = {
-        x: (event.touches[0].clientX + event.touches[1].clientX) / 2,
-        y: (event.touches[0].clientY + event.touches[1].clientY) / 2,
-        startedAt: Date.now()
-      };
-    }
-
-    function onTwoFingerMove(event) {
-      if (!twoFingerStart || event.touches.length !== 2) return;
-      const x = (event.touches[0].clientX + event.touches[1].clientX) / 2;
-      const y = (event.touches[0].clientY + event.touches[1].clientY) / 2;
-      if (Math.abs(x - twoFingerStart.x) > EASTER_SETTINGS.twoFingerMovePx || Math.abs(y - twoFingerStart.y) > EASTER_SETTINGS.twoFingerMovePx) {
-        twoFingerMoved = true;
-      }
-    }
-
-    function onTwoFingerEnd(event) {
-      if (!twoFingerStart) return;
-      if (event.touches.length === 0 && !twoFingerMoved && (Date.now() - twoFingerStart.startedAt) < EASTER_SETTINGS.twoFingerTapMs) {
-        revealStillnessMode();
-      }
-      if (event.touches.length === 0) {
-        twoFingerStart = null;
-        twoFingerMoved = false;
-      }
-    }
-
-    function initFromLocation() {
-      const state = parseStartupState();
-      if (!state) {
-        return;
-      }
-
-      if (state.type === "index") {
-        last = state.index;
-        const nextIndex = state.index + 1;
-        setKoan(KOANS[state.index], formatLabel(nextIndex), `#${nextIndex}`, false);
-        return;
-      }
-
-      setKoan(state.text, `${state.suffix} / ${KOANS.length}`, state.hash, false);
-    }
-
-    setThemeMode(themePreference);
-    initFromLocation();
-    if (last === -1) {
-      show();
-    }
-
-    btn.addEventListener("pointerdown", onAgainPressStart);
-    btn.addEventListener("pointerup", onAgainPressEnd);
-    btn.addEventListener("pointercancel", onAgainPressEnd);
-    btn.addEventListener("pointerleave", onAgainPressEnd);
-    btn.addEventListener("click", onAgainClick);
-
-    themeToggle.addEventListener("click", () => {
-      registerThemeTaps();
-      advanceThemeMode();
-    });
-
-    el.addEventListener("click", registerUnlock);
-
-    document.addEventListener("keydown", (event) => {
-      registerKonamiKey(event.key);
-      if (event.key === " " || event.key === "Enter" || event.key === "ArrowRight") show();
-    });
-
-    document.addEventListener("touchstart", onTwoFingerStart, { passive: true });
-    document.addEventListener("touchmove", onTwoFingerMove, { passive: true });
-    document.addEventListener("touchend", onTwoFingerEnd);
-
-    window.addEventListener("hashchange", () => {
-      const state = parseStartupState();
-      if (!state) return;
-      if (state.type === "index") {
-        last = state.index;
-        setKoan(KOANS[state.index], formatLabel(state.index + 1), `#${state.index + 1}`, false);
-      } else {
-        setKoan(state.text, `${state.suffix} / ${KOANS.length}`, state.hash, false);
-      }
-    });
-
-    setInterval(show, 22000);
-  </script>
+  <dialog id="library" aria-labelledby="indexTitle">
+    <div class="index-heading">
+      <h2 id="indexTitle">Koan index</h2>
+      <button id="close" autofocus aria-label="Close index" title="Close index (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <ol id="entries"></ol>
+  </dialog>
 </body>
 </html>
