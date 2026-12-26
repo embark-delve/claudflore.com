@@ -216,6 +216,38 @@ function selectPage(key) {
   return preview.url;
 }
 
+// Read numbered Japanese koans as cases in a collection, e.g. 第三十一則.
+function caseNumber(n) {
+  const digits = "〇一二三四五六七八九";
+  const tens = Math.floor(n / 10);
+  const units = n % 10;
+  return "第" + (tens > 1 ? digits[tens] : "") + (tens ? "十" : "") + (units ? digits[units] : "") + "則";
+}
+
+function typesetJapanese(paragraphs) {
+  let length = 0;
+  let count = 0;
+  paragraphs.forEach((part, i) => {
+    const columns = jaColumns.get(part.textContent) || [part.textContent];
+    if (columns.length > 1) {
+      part.replaceChildren(...columns.map(text => {
+        const column = document.createElement("span");
+        column.textContent = text;
+        return column;
+      }));
+    }
+    for (const line of columns.flatMap(column => column.split("\n"))) {
+      // Allow for tracking, the indented reply and short runs of Roman type.
+      const latin = line.match(/[A-Za-z ]/g)?.length || 0;
+      length = Math.max(length, (line.length - latin * .35) * 1.08 + (i ? 1.4 : 0));
+      count++;
+    }
+  });
+  koan.style.setProperty("--cells", Math.ceil(length));
+  koan.style.setProperty("--columns", count);
+  koan.style.setProperty("--breaks", paragraphs.length - 1);
+}
+
 function render(text, label, art, key) {
   if (postcard.open) postcard.close();
   if (guide.open) guide.close();
@@ -229,12 +261,14 @@ function render(text, label, art, key) {
   copyLabel.textContent = copyAction();
   hideRippleHint();
   position.classList.toggle("ripples", atCrossing);
+  const n = pages.get(key)?.n;
+  const folio = japanese && n ? caseNumber(n) : label;
   if (atCrossing) {
-    rippleButton.textContent = label;
+    rippleButton.textContent = folio;
     position.replaceChildren(rippleButton);
     position.title = rippleButton.getAttribute("aria-description");
   } else {
-    position.textContent = label;
+    position.textContent = folio;
     position.removeAttribute("title");
   }
   artwork.src = "assets/" + art + ".webp";
@@ -242,11 +276,13 @@ function render(text, label, art, key) {
   scene.dataset.art = art;
   syncMotion();
   const lines = text.split("\n\n");
-  koan.replaceChildren(...lines.map((line, index) => {
+  const paragraphs = lines.map((line, index) => {
     const part = document.createElement(index === 0 ? "span" : "em");
     part.textContent = line;
     return part;
-  }));
+  });
+  if (japanese) typesetJapanese(paragraphs);
+  koan.replaceChildren(...paragraphs);
   const stacked = lines[0].split("\n").length > 2;
   koan.classList.toggle("long", text.length > (japanese ? 38 : 75) || stacked);
   koan.classList.toggle("stacked", stacked);
@@ -405,7 +441,7 @@ async function openPostcard() {
   clearPostcard();
   const session = {};
   cardSession = session;
-  const label = position.textContent;
+  const label = pages.get(currentKey)?.label || position.textContent;
   copyLabel.textContent = copyAction();
   cardStatus.textContent = t("Preparing postcard…", "絵はがきを準備中…");
   cardStatus.hidden = false;
