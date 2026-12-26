@@ -17,6 +17,7 @@
   </script>
   <link rel="icon" href="assets/flower.svg">
   <link rel="stylesheet" href="assets/reader.css">
+  <script defer src="assets/motion.js"></script>
   <script defer src="assets/reader.js"></script>
 </head>
 <body>
@@ -45,7 +46,10 @@
 
   <main>
     <article aria-label="Current koan">
-      <img class="print" id="print" width="1100" height="550" alt="" draggable="false">
+      <button id="scene" type="button">
+        <img class="print" id="print" width="1100" height="550" alt="" draggable="false">
+        <canvas id="ink" width="1000" height="500" aria-hidden="true"></canvas>
+      </button>
       <div class="reading" aria-live="polite" aria-atomic="true">
         <div id="koanPosition" class="folio"></div>
         <p id="koan" class="koan"></p>

@@ -8,16 +8,19 @@ An illustrated collection of internet koans. Open `index.html` directly or serve
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while the index is open or the tab is hidden.
 - **Copy link** shares the current koan. The browser's Print command makes a 4 × 6 inch art card.
+- Tap or click an illustration to play a short animation. Keyboard readers can focus it and press Enter or Space. Reduced motion and stillness mode keep the print still.
 
 ## Editing
 
-Append entries to `KOANS` in `assets/reader.js` so existing numbered links keep working. Use a blank line between the opening and the italic reply. Each `art` value names a WebP file and a description in `illustrations`.
+Append entries to `KOANS` in `assets/reader.js` so existing numbered links keep working. Use a blank line between the opening and the italic reply. Give each entry a unique `art` name and a description in `illustrations`.
 
-The five illustrations were generated with OpenAI's built-in image generator. The locally hosted Newsreader fonts are distributed under the [SIL Open Font License](assets/newsreader-OFL.txt).
+Each name has a 1100 × 550 WebP in `assets/`, a 160 × 80 WebP with the same filename in `assets/thumbs/`, and a scene in `assets/motion.js`. Animation coordinates use a 1000 × 500 canvas over the print.
+
+The 35 illustrations were generated with OpenAI's built-in image generator. The locally hosted Newsreader fonts are distributed under the [SIL Open Font License](assets/newsreader-OFL.txt).
 
 ## What is already wired
 - Vercel uses `vercel.json` at the root:
-  - `index.html` and `assets/*` are served using `@vercel/static`
+  - `index.html`, `assets/*` and `assets/thumbs/*.webp` are served using `@vercel/static`
   - unmatched routes fall back to `/index.html`
 - Vercel deployment is typically driven from the Vercel app integration + GitHub push hook.
 - In practice, this means push-to-main triggers a production build/deploy in Vercel without needing custom GitHub Actions.

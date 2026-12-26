@@ -1,40 +1,40 @@
 // Keep this order stable. Each position is a public link.
 const KOANS = [
-  { art: "cloud", text: "This site is not affiliated with anyone you are thinking of.\n\nIf you are thinking of someone, that is your thought." },
-  { art: "edge", text: "You’re close.\n\nClose is not the same thing." },
-  { art: "cache", text: "Meaning may resemble other meanings.\n\nAny resemblance is functional, accidental, intentional, or inevitable." },
-  { art: "gate", text: "This project both is and is not what you suspect.\n\nObservation may collapse it." },
-  { art: "bloom", text: "Not Cloudflare.\nNot Claude.\nNot a flower.\n\nAlso not unrelated." },
+  { art: "thought", text: "This site is not affiliated with anyone you are thinking of.\n\nIf you are thinking of someone, that is your thought." },
+  { art: "maples", text: "You’re close.\n\nClose is not the same thing." },
+  { art: "reflection", text: "Meaning may resemble other meanings.\n\nAny resemblance is functional, accidental, intentional, or inevitable." },
+  { art: "bubble", text: "This project both is and is not what you suspect.\n\nObservation may collapse it." },
+  { art: "petals", text: "Not Cloudflare.\nNot Claude.\nNot a flower.\n\nAlso not unrelated." },
   { art: "gate", text: "If you arrived here by mistake,\n\nthe mistake arrived first." },
-  { art: "edge", text: "This domain exists.\n\nAny further conclusions are external dependencies." },
-  { art: "cloud", text: "Interpretation is a client-side operation." },
-  { art: "cache", text: "No services are offered here that are not explicitly offered.\n\nNo affiliations exist that have not already been imagined." },
-  { art: "cloud", text: "The most ironic outcome is the most likely. (Elon)" },
+  { art: "lighthouse", text: "This domain exists.\n\nAny further conclusions are external dependencies." },
+  { art: "lens", text: "Interpretation is a client-side operation." },
+  { art: "teahouse", text: "No services are offered here that are not explicitly offered.\n\nNo affiliations exist that have not already been imagined." },
+  { art: "goldfish", text: "The most ironic outcome is the most likely. (Elon)" },
   { art: "bloom", text: "A firewall dreams of flowers.\n\nA flower dreams of uptime." },
-  { art: "edge", text: "When the logo is missing,\n\nthe brand appears in your head." },
-  { art: "gate", text: "A typo walks into a bar.\n\nThe bartender asks for proof of intent." },
-  { art: "cloud", text: "The system demands clarity.\n\nThe koan offers bandwidth." },
-  { art: "cache", text: "The page loads instantly.\n\nUnderstanding is rate-limited." },
-  { art: "bloom", text: "Not cloud, not model, not flower.\n\nCall it Claudflore only when the word bows." },
-  { art: "cloud", text: "You think the model is an answer.\n\nBut Claudflore is the pause between ask and answer." },
+  { art: "absence", text: "When the logo is missing,\n\nthe brand appears in your head." },
+  { art: "ink", text: "A typo walks into a bar.\n\nThe bartender asks for proof of intent." },
+  { art: "wave", text: "The system demands clarity.\n\nThe koan offers bandwidth." },
+  { art: "snail", text: "The page loads instantly.\n\nUnderstanding is rate-limited." },
+  { art: "peony", text: "Not cloud, not model, not flower.\n\nCall it Claudflore only when the word bows." },
+  { art: "chimes", text: "You think the model is an answer.\n\nBut Claudflore is the pause between ask and answer." },
   { art: "edge", text: "At the edge, the first packet kneels before being sent,\n\nand origin bows before it is born." },
-  { art: "bloom", text: "A typo entered the oracle as a plea.\n\nIt was answered by stillness, not correction." },
-  { art: "gate", text: "At origin, every route is a question.\n\nAt edge, every question is already partly answered." },
-  { art: "edge", text: "The request says “serve this,” and this place says, “serve the one who asks.”" },
-  { art: "gate", text: "A prompt without a pause is only a key.\n\nA prompt with a pause becomes a gate." },
-  { art: "cloud", text: "You think the mind answers. The flow lets the same question continue." },
-  { art: "edge", text: "At the edge, trust is a checksum.\n\nVerify the silence, not only the payload." },
+  { art: "oracle", text: "A typo entered the oracle as a plea.\n\nIt was answered by stillness, not correction." },
+  { art: "delta", text: "At origin, every route is a question.\n\nAt edge, every question is already partly answered." },
+  { art: "tea", text: "The request says “serve this,” and this place says, “serve the one who asks.”" },
+  { art: "torii", text: "A prompt without a pause is only a key.\n\nA prompt with a pause becomes a gate." },
+  { art: "infinity", text: "You think the mind answers. The flow lets the same question continue." },
+  { art: "seal", text: "At the edge, trust is a checksum.\n\nVerify the silence, not only the payload." },
   { art: "cache", text: "A cache is a pond.\n\nEach query ripples until stillness remembers." },
   { art: "cloud", text: "Between two headers lies a breath.\n\nOnly that breath knows which page arrived." },
-  { art: "gate", text: "A route without hurry is already secure.\n\nUrgency is the oldest attack." },
-  { art: "cache", text: "When the cache is clear,\n\nevery answer becomes a fresh question." },
-  { art: "edge", text: "A response can be rich in truth,\n\nYet still leave no residue." },
-  { art: "bloom", text: "The address was wrong.\n\nThe flowers were expecting you." },
-  { art: "gate", text: "One letter wandered off.\n\nYou followed it here." },
-  { art: "bloom", text: "The bee declined all cookies.\n\nIt took the pollen." },
-  { art: "edge", text: "You cleared your history.\n\nThe path through the grass remained." },
-  { art: "cloud", text: "The wind viewed source.\n\nNow there are dandelions everywhere." },
-  { art: "bloom", text: "The garden asked for my location.\n\nI said, “Here.”" }
+  { art: "tortoise", text: "A route without hurry is already secure.\n\nUrgency is the oldest attack." },
+  { art: "spring", text: "When the cache is clear,\n\nevery answer becomes a fresh question." },
+  { art: "dew", text: "A response can be rich in truth,\n\nYet still leave no residue." },
+  { art: "postbox", text: "The address was wrong.\n\nThe flowers were expecting you." },
+  { art: "letter", text: "One letter wandered off.\n\nYou followed it here." },
+  { art: "pollen", text: "The bee declined all cookies.\n\nIt took the pollen." },
+  { art: "path", text: "You cleared your history.\n\nThe path through the grass remained." },
+  { art: "dandelion", text: "The wind viewed source.\n\nNow there are dandelions everywhere." },
+  { art: "garden", text: "The garden asked for my location.\n\nI said, “Here.”" }
 ];
 
 const ROUTE_KOANS = {
@@ -147,6 +147,36 @@ function addWhisper(text) {
 }
 
 const illustrations = {
+  thought: "A traveler in red watches a face emerge from a cloud above the mountains.",
+  maples: "Two red maple leaves reach across a gorge, their tips almost touching.",
+  reflection: "A fishing boat ripples the reflection of a red mountain.",
+  bubble: "A swallow approaches a bursting bubble that holds mountains and a red sun.",
+  petals: "Petals drift from a vermilion cloud shaped like a peony.",
+  lighthouse: "A striped lighthouse stands alone on a rocky islet as three gulls glide past.",
+  lens: "A magnifying glass reveals a butterfly’s vivid red wing above plum blossoms.",
+  teahouse: "A red lantern and a blank sign hang outside a shuttered teahouse.",
+  goldfish: "A kitten sits inside a fishbowl as a goldfish swims through the air outside.",
+  absence: "Swallows and red maple leaves trace an empty circle above the mountains.",
+  ink: "A drop of red ink hangs from a brush above a sake cup.",
+  wave: "A breaking wave narrows to flow through a red hoop.",
+  snail: "A snail crosses a red maple leaf as lightning strikes distant hills.",
+  peony: "A red peony bows over a fallen petal rippling the water.",
+  chimes: "Two glass wind chimes frame a distant lake between their red paper streamers.",
+  oracle: "A stone Jizō sits beside a red paper fortune tied to a plum branch.",
+  delta: "A mountain stream branches into a delta beneath a red sun.",
+  tea: "A cast-iron teapot pours steaming tea into a red cup beside camellias.",
+  torii: "An iron key rests on the shore facing a red torii gate in a misty lake.",
+  infinity: "A waterfall feeds a river that loops endlessly around two islands.",
+  seal: "A raven guards a letter sealed with red wax on a pine branch.",
+  tortoise: "A tortoise follows a path of stepping stones beneath a red maple.",
+  spring: "A spring spills over mossy rocks into a clear pool reflecting the rising sun.",
+  dew: "A bead of water hangs from a lotus leaf above ripples in a pond.",
+  postbox: "A letter peeks out of a red postbox surrounded by wildflowers.",
+  letter: "A red paper airplane traces a loop from an open envelope over the mountains.",
+  pollen: "A bee hovers beside a cosmos blossom above a saucer of untouched biscuits.",
+  path: "A winding path cuts through tall silver grass toward the setting sun.",
+  dandelion: "Dandelion seeds drift across a red sun.",
+  garden: "A red sprout stands at the center of a raked garden beside a stone lantern.",
   bloom: "Red poppies above a lake at sunset.",
   cache: "A koi surfaces beneath a lotus blossom.",
   cloud: "A crane flies across the sun above the clouds.",
@@ -158,6 +188,8 @@ const byId = id => document.getElementById(id);
 const root = document.documentElement;
 const koan = byId("koan");
 const artwork = byId("print");
+const scene = byId("scene");
+const motion = window.createPrintMotion?.(byId("ink"));
 const position = byId("koanPosition");
 const again = byId("next");
 const theme = byId("themeToggle");
@@ -179,12 +211,19 @@ let advanceTimer;
 let progress;
 let playing = false;
 
+function syncMotion() {
+  motion?.stop();
+  scene.disabled = !motion || reducedMotion.matches || document.body.classList.contains("touch-stillness");
+  if (scene.disabled) scene.removeAttribute("aria-label");
+  else scene.setAttribute("aria-label", "Animate illustration. " + artwork.alt);
+}
+
 function resetAutoplay() {
   clearTimeout(advanceTimer);
   progress?.cancel();
   if (!playing || document.hidden || library.open) return;
   advanceTimer = setTimeout(show, delay);
-  if (!reducedMotion.matches && !document.body.classList.contains("touch-stillness")) {
+  if (!scene.disabled) {
     progress = autoplay.querySelector(".progress").animate(
       { strokeDashoffset: [1, 0] }, { duration: delay, fill: "forwards" }
     );
@@ -206,6 +245,8 @@ function render(text, label, art, hash) {
   position.textContent = label;
   artwork.src = "assets/" + art + ".webp";
   artwork.alt = illustrations[art];
+  scene.dataset.art = art;
+  syncMotion();
   const lines = text.split("\n\n");
   koan.replaceChildren(...lines.map((line, index) => {
     const part = document.createElement(index === 0 ? "span" : "em");
@@ -215,7 +256,7 @@ function render(text, label, art, hash) {
   const stacked = lines[0].split("\n").length > 2;
   koan.classList.toggle("long", text.length > 75 || stacked);
   koan.classList.toggle("stacked", stacked);
-  if (!reducedMotion.matches && !document.body.classList.contains("touch-stillness")) {
+  if (!scene.disabled) {
     for (const element of [artwork, koan]) {
       element.animate({ opacity: [0.1, 1], translate: ["0 4px", "0 0"] }, { duration: 380, easing: "ease-out" });
     }
@@ -272,13 +313,15 @@ function toggleOption(option, on, off) {
 }
 
 function openIndex() {
+  motion?.stop();
   if (!entries.children.length) {
     KOANS.forEach(({ text, art }, index) => {
       const item = document.createElement("li");
       const button = document.createElement("button");
       const thumb = document.createElement("img");
       thumb.className = "print";
-      thumb.src = "assets/" + art + ".webp";
+      thumb.loading = "lazy";
+      thumb.src = "assets/thumbs/" + art + ".webp";
       thumb.alt = "";
       const ordinal = document.createElement("span");
       ordinal.textContent = number(index + 1);
@@ -409,8 +452,17 @@ autoplay.addEventListener("click", () => {
   autoplay.title = playing ? "Pause autoplay" : "Shuffle every 22 seconds";
   resetAutoplay();
 });
-view.addEventListener("click", () => toggleOption("view", "text", "illustrated"));
+scene.addEventListener("click", () => {
+  if (!artwork.complete || !artwork.naturalWidth) return;
+  resetAutoplay();
+  motion?.play(scene.dataset.art);
+});
+view.addEventListener("click", () => {
+  motion?.stop();
+  toggleOption("view", "text", "illustrated");
+});
 theme.addEventListener("click", () => {
+  motion?.stop();
   toggleOption("theme", "dark", "light");
   if (registerTaps(themeTapBuffer, EASTER_SETTINGS.themeTapWindowMs, EASTER_SETTINGS.themeTapCount)) {
     document.body.classList.toggle("theme-bloom");
@@ -451,6 +503,12 @@ document.addEventListener("touchstart", onTwoFingerStart, { passive: true });
 document.addEventListener("touchmove", onTwoFingerMove, { passive: true });
 document.addEventListener("touchend", onTwoFingerEnd);
 document.addEventListener("touchcancel", () => { twoFingerStart = null; });
-document.addEventListener("visibilitychange", resetAutoplay);
-reducedMotion.addEventListener("change", resetAutoplay);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) motion?.stop();
+  resetAutoplay();
+});
+reducedMotion.addEventListener("change", () => {
+  syncMotion();
+  resetAutoplay();
+});
 window.addEventListener("hashchange", fromLocation);
