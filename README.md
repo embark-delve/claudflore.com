@@ -1,6 +1,6 @@
 # claudflore
 
-Claudflore is an independent art project featuring 42 illustrated internet koans. Open `index.html` directly or serve it with its `assets/` directory. No build step or external requests are needed.
+Claudflore is an independent art project featuring 42 illustrated internet koans. Open `index.html` directly or serve it with its `assets/` directory to read offline. Build the site to include individual pages and link previews.
 
 ## Trademarks
 
@@ -9,24 +9,47 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 ## Reading
 
 - **Again** shuffles. Use the arrows to step through the collection or **Index** to jump to an entry.
+- **日本語** in the footer opens the same koan in Japanese. **English** switches back. Each edition has its own postcard images and links.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
 - **Share** opens an illustrated 1200 × 1800 PNG postcard. Share or copy the image where supported, save it, or copy the public link. Hidden koans without a permalink offer **Copy text**. The browser's Print command still makes a 4 × 6 inch art card.
 - Postcards are rendered in your browser. For local image sharing, use a local web server because browsers can block image export when opening a file directly.
 - Selected illustrations respond to a tap or click with a short animation. Keyboard readers can focus those prints and press Enter or Space. Reduced motion and stillness mode keep all prints still.
 
+## Link previews
+
+**Share → Copy link** gives each koan a public address such as `/koan/31/`. Its HTML includes Open Graph and Twitter Card metadata pointing to a 1200 × 630 JPEG with the illustration and verse. Older links such as `/#31` still open the same koan in the reader. Use the new address for a koan-specific preview.
+
+To try the full site locally, run these commands from the repository root.
+
+```sh
+npm ci
+npm run build
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open [koan 31](http://127.0.0.1:8000/koan/31/), its [Japanese edition](http://127.0.0.1:8000/ja/koan/31/) and its [preview image](http://127.0.0.1:8000/previews/31.jpg). Copied links and preview metadata always use the public domain. Run `npm test` to rebuild and check both editions. The generated `dist/` directory stays out of Git.
+
 ## Editing
 
-Append entries to `KOANS` in `assets/reader.js` so existing numbered links keep working. Use a blank line between the opening and the italic reply. Give each entry a unique `art` name and a description in `illustrations`.
+Append entries to `KOANS` in `assets/koans.js` so existing numbered links keep working. Use a blank line between the opening and the italic reply. Give each entry a unique `art` name and a description in `illustrations`. Both the reader and the preview build use this file and the postcard layout in `assets/postcard.js`.
+
+Add Japanese verses and descriptions under the same art name in `assets/ja.js`. The reader uses a local subset of [Shippori Mincho Regular](https://github.com/google/fonts/tree/main/ofl/shipporimincho) under the [SIL Open Font License](assets/shippori-mincho-OFL.txt). When adding kanji, refresh the subset from the original TTF with FontTools and Brotli installed.
+
+```sh
+cat index.html assets/*.js assets/*.css scripts/*.js > /tmp/claudflore-chars.txt
+pyftsubset ShipporiMincho-Regular.ttf --output-file=assets/shippori-mincho.woff2 \
+  --flavor=woff2 --text-file=/tmp/claudflore-chars.txt \
+  --unicodes='20-7E,A0-FF,2000-206F,2190-21FF,3000-30FF,31F0-31FF,FF01-FF9F' \
+  '--name-IDs=*' '--name-languages=*'
+```
 
 Each name has a 1100 × 550 WebP in `assets/` and a 160 × 80 WebP with the same filename in `assets/thumbs/`. Add a scene in `assets/motion.js` only when motion suits the print. Animation coordinates use a 1000 × 500 canvas over the print.
 
-The 42 illustrations were generated with OpenAI's built-in image generator. The locally hosted Newsreader fonts are distributed under the [SIL Open Font License](assets/newsreader-OFL.txt).
+The 42 illustrations were generated with OpenAI's built-in image generator. The locally hosted Newsreader fonts are distributed under the [SIL Open Font License](assets/newsreader-OFL.txt). The [GitHub mark](assets/github-mark.svg) comes from [Octicons](https://github.com/primer/octicons) under the MIT license.
 
 ## What is already wired
-- Vercel uses `vercel.json` at the root:
-  - `index.html`, `assets/*` and `assets/thumbs/*.webp` are served using `@vercel/static`
-  - unmatched routes fall back to `/index.html`
+- Vercel uses `vercel.json` to run `npm run build` and serve `dist/`. Unmatched routes fall back to `/index.html`.
 - Vercel deployment is typically driven from the Vercel app integration + GitHub push hook.
 - In practice, this means push-to-main triggers a production build/deploy in Vercel without needing custom GitHub Actions.
 

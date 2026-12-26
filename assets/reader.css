@@ -13,6 +13,12 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Mincho;
+  src: url(shippori-mincho.woff2) format("woff2");
+  font-display: swap;
+}
+
 :root {
   --paper: #faf8f2;
   --ink: #26251f;
@@ -105,7 +111,35 @@ h1 {
   padding-top: .19em;
 }
 h1 img { margin-top: -.19em; }
+/* Only the empty space around the reading controls listens for a tap. */
+header { position: relative; }
+#repoCorner, #repoLink {
+  position: absolute;
+  top: 0;
+  right: 0;
+  touch-action: manipulation;
+}
+#repoCorner { width: 4rem; height: 100%; }
+#repoLink {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+  pointer-events: none;
+  outline-offset: -3px;
+}
+#repoLink.revealed, #repoLink:focus-visible { opacity: 1; pointer-events: auto; }
+#repoLink:focus-visible { outline: 2px solid var(--accent); }
+[data-theme="dark"] #repoLink img { filter: invert(1); }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.touch-stillness) #repoLink { transition: opacity .2s; }
+}
+@media (max-width: 1280px) {
+  #repoLink { right: calc(var(--gutter) - 11px); top: calc(50% + 22px); }
+}
 nav {
+  position: relative;
   display: flex;
   align-items: center;
   margin-right: -11px;
@@ -280,6 +314,21 @@ footer {
   font: .74rem/1.4 var(--mono);
   letter-spacing: .015em;
 }
+.colophon { display: flex; align-items: center; }
+.aside::after { content: "·"; margin-inline: .85rem .45rem; }
+#language {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: .4rem;
+  font: .81rem/1.4 Mincho, serif;
+  letter-spacing: .09em;
+  color: inherit;
+  text-decoration: none;
+}
+#language:lang(en) { font: italic 1rem/1.4 Newsreader, serif; letter-spacing: 0; }
+#language:hover, #language:focus-visible { color: var(--accent); }
 .fine-print {
   grid-column: 1 / -1;
   margin-top: .3rem;
@@ -545,6 +594,33 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
   button { transition: none; }
 }
 
+/* Mincho keeps the reply upright. A little space separates the two voices. */
+:root:lang(ja) {
+  --serif: Mincho, "Hiragino Mincho ProN", "Yu Mincho", serif;
+  line-break: strict;
+}
+h1:lang(ja) { font-family: Newsreader, Georgia, serif; }
+#view:lang(ja) { padding: 0; font-size: 1.12rem; }
+.folio:lang(ja) { font-family: var(--serif); }
+.ripples:lang(ja) button::after { font: .94rem/1.5 var(--serif); }
+.folio.ripples:lang(ja)::before { content: "•••• ••" / "四つの点、次に二つ。"; }
+.folio.ripples:lang(ja)::after { content: "•• ••••" / "二つの点、次に四つ。"; }
+.koan:lang(ja), li button:lang(ja), h2:lang(ja), #guide dt:lang(ja) {
+  line-height: 1.6;
+  letter-spacing: .035em;
+}
+.koan:lang(ja) { max-width: 25em; }
+.koan:lang(ja) em { font-style: normal; margin-top: .15em; opacity: .84; }
+li button:lang(ja) { font-size: 1rem; }
+h2:lang(ja) { font-size: 1.55rem; padding: 0; }
+#guide dt:lang(ja) { font-size: 1.05rem; }
+.guide-intro:lang(ja) { font: .95rem/1.6 var(--serif); }
+@media screen {
+  .koan:lang(ja) { font-size: max(1.25rem, var(--size) * .72); }
+  .koan.long:lang(ja) { font-size: max(1.125rem, var(--size) * .6); }
+  .koan.stacked:lang(ja) { font-size: max(1.125rem, var(--size) * .49); }
+}
+
 /* The browser's Print command makes a single 4 × 6 inch art card. */
 @page { size: 4in 6in; margin: .25in; }
 @media print {
@@ -558,7 +634,7 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
     -webkit-print-color-adjust: exact;
   }
   body { min-height: 5.45in; grid-template-rows: 1fr auto; background: white !important; }
-  body::after, nav, .actions, footer, #library[open], #postcard[open], #guide[open], #scene, #ink { display: none; }
+  body::after, nav, #repoCorner, #repoLink, .actions, footer, #library[open], #postcard[open], #guide[open], #scene, #ink { display: none; }
   dialog::backdrop { display: none; }
   header { grid-row: 2; justify-content: center; padding: 0 0 .08in; }
   h1 { font-size: 15pt; gap: .25rem; }
@@ -572,4 +648,6 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
   .folio { font-size: 8pt; }
   #koan { font-size: 19pt; min-height: 1in; margin-top: .2in; }
   #koan.long { font-size: 16pt; }
+  #koan:lang(ja) { font-size: 13pt; }
+  #koan.long:lang(ja) { font-size: 11pt; }
 }
