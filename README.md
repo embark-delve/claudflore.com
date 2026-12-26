@@ -1,22 +1,27 @@
 # claudflore
 
-An illustrated collection of internet koans. Open `index.html` directly or serve it with its `assets/` directory. No build step or external requests are needed.
+Claudflore is an independent art project featuring 42 illustrated internet koans. Open `index.html` directly or serve it with its `assets/` directory. No build step or external requests are needed.
+
+## Trademarks
+
+Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare, Inc. Neither company is affiliated with, sponsors, or endorses this art project.
 
 ## Reading
 
 - **Again** shuffles. Use the arrows to step through the collection or **Index** to jump to an entry.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
-- **Autoplay** shuffles every 22 seconds. It pauses while the index is open or the tab is hidden.
-- **Copy link** shares the current koan. The browser's Print command makes a 4 × 6 inch art card.
-- Tap or click an illustration to play a short animation. Keyboard readers can focus it and press Enter or Space. Reduced motion and stillness mode keep the print still.
+- **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
+- **Share** opens an illustrated 1200 × 1800 PNG postcard. Share or copy the image where supported, save it, or copy the public link. Hidden koans without a permalink offer **Copy text**. The browser's Print command still makes a 4 × 6 inch art card.
+- Postcards are rendered in your browser. For local image sharing, use a local web server because browsers can block image export when opening a file directly.
+- Selected illustrations respond to a tap or click with a short animation. Keyboard readers can focus those prints and press Enter or Space. Reduced motion and stillness mode keep all prints still.
 
 ## Editing
 
 Append entries to `KOANS` in `assets/reader.js` so existing numbered links keep working. Use a blank line between the opening and the italic reply. Give each entry a unique `art` name and a description in `illustrations`.
 
-Each name has a 1100 × 550 WebP in `assets/`, a 160 × 80 WebP with the same filename in `assets/thumbs/`, and a scene in `assets/motion.js`. Animation coordinates use a 1000 × 500 canvas over the print.
+Each name has a 1100 × 550 WebP in `assets/` and a 160 × 80 WebP with the same filename in `assets/thumbs/`. Add a scene in `assets/motion.js` only when motion suits the print. Animation coordinates use a 1000 × 500 canvas over the print.
 
-The 35 illustrations were generated with OpenAI's built-in image generator. The locally hosted Newsreader fonts are distributed under the [SIL Open Font License](assets/newsreader-OFL.txt).
+The 42 illustrations were generated with OpenAI's built-in image generator. The locally hosted Newsreader fonts are distributed under the [SIL Open Font License](assets/newsreader-OFL.txt).
 
 ## What is already wired
 - Vercel uses `vercel.json` at the root:
