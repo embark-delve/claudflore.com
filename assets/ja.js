@@ -1,5 +1,5 @@
-// A bar starts a new column in the vertical reader. Other formats get the
-// same verse without the compositor's marks, including its original newlines.
+// Bars mark vertical column breaks for the reader and cards. The index,
+// clipboard and link metadata keep the original text and newlines.
 const jaColumns = new Map();
 function verse(marked) {
   for (const paragraph of marked.split("\n\n")) {
@@ -10,6 +10,18 @@ function verse(marked) {
 
 // The artwork identifies each verse independently of its place in the index.
 const JA = {
+  // Read numbered Japanese koans as cases in a collection, e.g. 第三十一則.
+  caseNumber(n) {
+    const digits = "〇一二三四五六七八九";
+    const tens = Math.floor(n / 10);
+    const units = n % 10;
+    return "第" + (tens > 1 ? digits[tens] : "") + (tens ? "十" : "") + (units ? digits[units] : "") + "則";
+  },
+
+  columns(paragraph) {
+    return jaColumns.get(paragraph) || [paragraph];
+  },
+
   verses: {
     thought: verse("このサイトは、|心に浮かんだ誰とも|無関係です。\n\nその心は、あなたのものです。"),
     maples: "あと少し。\n\nその少しが、違いだ。",
@@ -46,12 +58,12 @@ const JA = {
     path: "履歴は消した。\n\n草むらの小道は残った。",
     dandelion: "風がソースを表示した。\n\n今ではあたり一面、たんぽぽだ。",
     garden: "庭が位置情報を求めてきた。\n\n「ここ」と答えた。",
-    snow: "Claudeに詩を短くしてと頼んだ。\n\n雪が降った。",
+    snow: verse("Claudeに|詩を短くしてと頼んだ。\n\n雪が降った。"),
     moon: verse("月はClaudeの|コンテキストウィンドウに|収まった。\n\n昨夜は収まらなかった。"),
     quill: verse("Claudeが架空の鳥を一羽、|生み出した。\n\n今朝、その鳥が帰ってきた。"),
-    ferry: verse("Claudeに千のトークンを渡した。\n\n渡し守は、|ひとつでいいと言った。"),
-    cicada: verse("Claudeは一秒で俳句を詠んだ。\n\n蝉は詠み始めるまでに|十七年かかった。"),
-    ladybird: "Claude Codeがバグを見つけた。\n\n窓を開けた。",
+    ferry: verse("Claudeに|千のトークンを渡した。\n\n渡し守は、|ひとつでいいと言った。"),
+    cicada: verse("Claudeは一秒で|俳句を詠んだ。\n\n蝉は詠み始めるまでに|十七年かかった。"),
+    ladybird: verse("Claude Codeが|バグを見つけた。\n\n窓を開けた。"),
     whale: verse("「生きる意味とは？」|とClaudeに尋ねた。\n\n「誰の？」")
   },
 

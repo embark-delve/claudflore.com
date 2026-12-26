@@ -9,7 +9,7 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 ## Reading
 
 - **Again** shuffles. Use the arrows to step through the collection or **Index** to jump to an entry.
-- **日本語** in the footer opens the same koan in Japanese. The Japanese reader uses vertical type (縦書き) in both illustrated and text-only views. Read each column from top to bottom, starting on the right. **English** switches back.
+- **日本語** in the footer opens the same koan in Japanese. The Japanese reader, postcards and link previews use vertical type (縦書き). Read each column from top to bottom, starting on the right. **English** switches back.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
 - **Share** opens an illustrated 1200 × 1800 PNG postcard. Share or copy the image where supported, save it, or copy the public link. Hidden koans without a permalink offer **Copy text**. The browser's Print command still makes a 4 × 6 inch art card.
@@ -34,7 +34,7 @@ Open [koan 31](http://127.0.0.1:8000/koan/31/), its [Japanese edition](http://12
 
 Append entries to `KOANS` in `assets/koans.js` so existing numbered links keep working. Use a blank line between the opening and the italic reply. Give each entry a unique `art` name and a description in `illustrations`. Both the reader and the preview build use this file and the postcard layout in `assets/postcard.js`.
 
-Add Japanese verses and descriptions under the same art name in `assets/ja.js`. To choose a column break, wrap the text in `verse(...)` and mark each break with `|`. The index, postcards and link previews use the original text without those marks.
+Add Japanese verses and descriptions under the same art name in `assets/ja.js`. To choose a column break for the reader, postcards and previews, wrap the text in `verse(...)` and mark each break with `|`. The index, copied text and link metadata keep the original wording without those marks.
 
 The reader uses a local subset of [Shippori Mincho Regular](https://github.com/google/fonts/tree/main/ofl/shipporimincho) under the [SIL Open Font License](assets/shippori-mincho-OFL.txt). When adding kanji, refresh the subset from the original TTF with FontTools and Brotli installed.
 
@@ -44,7 +44,10 @@ pyftsubset ShipporiMincho-Regular.ttf --output-file=assets/shippori-mincho.woff2
   --flavor=woff2 --text-file=/tmp/claudflore-chars.txt \
   --unicodes='20-7E,A0-FF,2000-206F,2190-21FF,3000-30FF,31F0-31FF,FF01-FF9F' \
   '--name-IDs=*' '--name-languages=*'
+python3 scripts/vertical-font.py assets/shippori-mincho.woff2 assets/claudflore-vertical.woff2
 ```
+
+`vertical-font.py` extracts Shippori Mincho’s vertical forms for Canvas. Both font files are bundled under the same license, so ordinary builds only need Node.js.
 
 Each name has a 1100 × 550 WebP in `assets/` and a 160 × 80 WebP with the same filename in `assets/thumbs/`. Add a scene in `assets/motion.js` only when motion suits the print. Animation coordinates use a 1000 × 500 canvas over the print.
 

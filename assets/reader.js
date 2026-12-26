@@ -216,19 +216,11 @@ function selectPage(key) {
   return preview.url;
 }
 
-// Read numbered Japanese koans as cases in a collection, e.g. 第三十一則.
-function caseNumber(n) {
-  const digits = "〇一二三四五六七八九";
-  const tens = Math.floor(n / 10);
-  const units = n % 10;
-  return "第" + (tens > 1 ? digits[tens] : "") + (tens ? "十" : "") + (units ? digits[units] : "") + "則";
-}
-
 function typesetJapanese(paragraphs) {
   let length = 0;
   let count = 0;
   paragraphs.forEach((part, i) => {
-    const columns = jaColumns.get(part.textContent) || [part.textContent];
+    const columns = JA.columns(part.textContent);
     if (columns.length > 1) {
       part.replaceChildren(...columns.map(text => {
         const column = document.createElement("span");
@@ -237,9 +229,8 @@ function typesetJapanese(paragraphs) {
       }));
     }
     for (const line of columns.flatMap(column => column.split("\n"))) {
-      // Allow for tracking, the indented reply and short runs of Roman type.
-      const latin = line.match(/[A-Za-z ]/g)?.length || 0;
-      length = Math.max(length, (line.length - latin * .35) * 1.08 + (i ? 1.4 : 0));
+      // Upright Latin letters occupy one cell each, just like kana.
+      length = Math.max(length, [...line].length * 1.08 + (i ? 1.4 : 0));
       count++;
     }
   });
@@ -262,7 +253,7 @@ function render(text, label, art, key) {
   hideRippleHint();
   position.classList.toggle("ripples", atCrossing);
   const n = pages.get(key)?.n;
-  const folio = japanese && n ? caseNumber(n) : label;
+  const folio = japanese && n ? JA.caseNumber(n) : label;
   if (atCrossing) {
     rippleButton.textContent = folio;
     position.replaceChildren(rippleButton);
@@ -441,7 +432,7 @@ async function openPostcard() {
   clearPostcard();
   const session = {};
   cardSession = session;
-  const label = pages.get(currentKey)?.label || position.textContent;
+  const label = position.textContent;
   copyLabel.textContent = copyAction();
   cardStatus.textContent = t("Preparing postcard…", "絵はがきを準備中…");
   cardStatus.hidden = false;

@@ -57,11 +57,12 @@ async function buildEdition({ lang, pages, previewFor }, flower) {
   home.url = site + prefix + "/";
   writeFileSync("dist" + prefix + "/index.html", html(home, lang));
 
-  for (const [key, { text, art, label }] of pages) {
+  for (const [key, { text, art, label, n }] of pages) {
     const preview = previewFor(key);
     const image = await loadImage("assets/" + art + ".webp");
     const paper = createCanvas(width, height);
-    drawPostcard(paper, image, flower, label, text, lang);
+    const folio = lang === "ja" && n ? JA.caseNumber(n) : label;
+    drawPostcard(paper, image, flower, folio, text, lang);
     writeFileSync("dist" + new URL(preview.image).pathname, await paper.encode("jpeg", 92));
     const folder = "dist" + koanPath(key, lang);
     mkdirSync(folder, { recursive: true });
@@ -71,7 +72,10 @@ async function buildEdition({ lang, pages, previewFor }, flower) {
 }
 
 async function build() {
-  for (const [file, family] of [["newsreader", "PrintRoman"], ["newsreader-italic", "PrintItalic"], ["shippori-mincho", "Mincho"]]) {
+  for (const [file, family] of [
+    ["newsreader", "PrintRoman"], ["newsreader-italic", "PrintItalic"],
+    ["shippori-mincho", "Mincho"], ["claudflore-vertical", "CardVertical"]
+  ]) {
     if (!GlobalFonts.registerFromPath("assets/" + file + ".woff2", family)) {
       throw new Error("Could not load " + file);
     }
