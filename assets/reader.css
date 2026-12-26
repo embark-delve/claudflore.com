@@ -637,7 +637,7 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
 }
 #koan:lang(ja) {
   writing-mode: vertical-rl;
-  text-orientation: mixed;
+  text-orientation: upright;
   display: block;
   min-height: 0;
   max-width: none;
@@ -705,20 +705,61 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
   }
   .ripples:lang(ja) button::after { font-size: .8rem; }
   @media (max-width: 700px) and (orientation: portrait), (max-width: 480px) {
-    article:lang(ja) { flex-direction: column; gap: 2.5svh; min-height: 26rem; max-height: 66svh; }
-    .illustration:lang(ja) { width: min(94cqw, 57cqh); }
-    .reading:lang(ja) {
-      --page-height: 65cqh;
+    /* Match the English print size. Let the verse descend into the sky,
+       with a little paper behind the strokes where ink meets ink. */
+    article:lang(ja) {
+      --print-width: min(96cqw, 48svh);
+      --overlap: min(var(--print-width) * .23, 17cqh);
+      --shift: 30cqw;
+      flex-direction: column-reverse;
+      gap: 0;
+      min-height: 26rem;
+      max-height: 66svh;
+    }
+    .illustration:lang(ja) { width: var(--print-width); flex: none; }
+    :root:not([data-view="text"]) .reading:lang(ja) {
+      --page-height: calc(100cqh - var(--print-width) * .5 + var(--overlap) - .6rem);
       --page-width: 96cqw;
-      --type-size: 1.45rem;
+      --type-size: 1.6rem;
+      margin-bottom: calc(-1 * var(--overlap));
+      translate: clamp(50% - 47cqw, var(--shift), 47cqw - 50%) 0;
+      z-index: 1;
+      pointer-events: none;
+      text-shadow: 0 0 .05em var(--paper), 0 0 .1em var(--paper),
+        0 0 .16em var(--paper), 0 0 .23em var(--paper), 0 0 .32em var(--paper);
+    }
+    #koan:lang(ja), .ripples:lang(ja) button { pointer-events: auto; }
+    #koan:lang(ja) em {
+      opacity: 1;
+      color: color-mix(in srgb, var(--ink) 84%, var(--paper));
+    }
+    /* Use the open side of each print. The clamp above keeps longer poems
+       inside the margins, including the extra line after midnight. */
+    article:lang(ja):has(:is([data-art="gate"], [data-art="lens"], [data-art="postbox"],
+      [data-art="bubble"], [data-art="oracle"])) { --shift: -24cqw; }
+    article:lang(ja):has(:is([data-art="letter"], [data-art="snail"], [data-art="spring"],
+      [data-art="dandelion"], [data-art="ferry"], [data-art="pollen"],
+      [data-art="ladybird"], [data-art="infinity"])) { --shift: 0cqw; }
+    article:lang(ja):has(:is([data-art="maples"], [data-art="goldfish"])) { --shift: 10cqw; }
+    article:lang(ja):has(:is([data-art="teahouse"], [data-art="maples"], [data-art="ink"],
+      [data-art="wave"], [data-art="seal"], [data-art="chimes"],
+      [data-art="delta"], [data-art="snow"], [data-art="torii"], [data-art="whale"],
+      [data-art="tortoise"], [data-art="ferry"], [data-art="pollen"])) {
+      --overlap: min(var(--print-width) * .16, 14cqh);
+    }
+    article:lang(ja):has(:is([data-art="moon"], [data-art="quill"], [data-art="tea"], [data-art="cicada"],
+      [data-art="peony"], [data-art="cloud"], [data-art="ladybird"], [data-art="goldfish"])) {
+      --overlap: calc(var(--print-width) * .11);
     }
     #koanPosition:lang(ja) { font-size: .72rem; padding: .58rem .24rem; }
     .ripples:lang(ja) button::after { font-size: .69rem; }
   }
-  @media (max-height: 680px) and (max-width: 480px) {
-    article:lang(ja) { min-height: 23rem; }
-    .illustration:lang(ja) { width: 45cqh; }
-    .reading:lang(ja) { --page-height: 73cqh; }
+  @media (max-height: 660px) and ((orientation: portrait) or (max-width: 480px)) {
+    article:lang(ja) {
+      --print-width: min(77cqw, 49svh);
+      /* Leave room for an 18-cell column above the visible part of the print. */
+      min-height: min(26rem, 18rem + 26vw);
+    }
     #koan:lang(ja) { line-height: 1.72; }
   }
   @media (min-width: 560px) and (max-height: 520px) {

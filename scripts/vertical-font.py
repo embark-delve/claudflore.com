@@ -19,7 +19,7 @@ if args.source.resolve() == args.target.resolve():
 font = TTFont(args.source, recalcTimestamp=False)
 table = font["GSUB"].table
 # Shippori's vert has Japanese alternates. vrt2 also rotates Latin characters.
-# Use vert when the renderer is already rotating Latin words as complete runs.
+# Use vert alone to keep each Latin letter upright.
 substitutions = {}
 for record in table.FeatureList.FeatureRecord:
     if record.FeatureTag == "vert":

@@ -58,12 +58,12 @@ const JA = {
     path: "履歴は消した。\n\n草むらの小道は残った。",
     dandelion: "風がソースを表示した。\n\n今ではあたり一面、たんぽぽだ。",
     garden: "庭が位置情報を求めてきた。\n\n「ここ」と答えた。",
-    snow: "Claudeに詩を短くしてと頼んだ。\n\n雪が降った。",
+    snow: verse("Claudeに|詩を短くしてと頼んだ。\n\n雪が降った。"),
     moon: verse("月はClaudeの|コンテキストウィンドウに|収まった。\n\n昨夜は収まらなかった。"),
     quill: verse("Claudeが架空の鳥を一羽、|生み出した。\n\n今朝、その鳥が帰ってきた。"),
-    ferry: verse("Claudeに千のトークンを渡した。\n\n渡し守は、|ひとつでいいと言った。"),
-    cicada: verse("Claudeは一秒で俳句を詠んだ。\n\n蝉は詠み始めるまでに|十七年かかった。"),
-    ladybird: "Claude Codeがバグを見つけた。\n\n窓を開けた。",
+    ferry: verse("Claudeに|千のトークンを渡した。\n\n渡し守は、|ひとつでいいと言った。"),
+    cicada: verse("Claudeは一秒で|俳句を詠んだ。\n\n蝉は詠み始めるまでに|十七年かかった。"),
+    ladybird: verse("Claude Codeが|バグを見つけた。\n\n窓を開けた。"),
     whale: verse("「生きる意味とは？」|とClaudeに尋ねた。\n\n「誰の？」")
   },
 

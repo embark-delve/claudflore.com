@@ -165,42 +165,25 @@ function drawEnglishVerse(ctx, wide, label, text) {
   }
 }
 
-// Canvas lays out text horizontally. Measure a column in em units first so a
-// Latin name turns as one run and kana can use their vertical forms.
-function verticalColumn(ctx, text, tracking) {
-  const cells = [];
-  let length = 0;
-  for (const token of text.match(/[ -~]+|./gu)) {
-    const sideways = /^[ -~]/.test(token);
-    const advance = sideways ? ctx.measureText(token).width / 100 : 1;
-    cells.push({ token, sideways, center: length + advance / 2 });
-    length += advance + tracking;
-  }
-  return { cells, length: length - tracking };
+// Like text-orientation: upright, reserve one cell per character, including
+// Latin letters. CardVertical supplies the vertical kana and punctuation.
+function verticalColumn(text, tracking) {
+  const cells = [...text];
+  return { cells, step: 1 + tracking, length: cells.length + (cells.length - 1) * tracking };
 }
 
 function paintColumn(ctx, column, size, x, top) {
   ctx.font = "400 " + size + "px CardVertical, Mincho";
-  for (const { token, center, sideways } of column.cells) {
-    const y = top + center * size;
-    if (sideways) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(Math.PI / 2);
-      ctx.fillText(token, 0, size * .35);
-      ctx.restore();
-    } else {
-      // Shippori Mincho's vertical origin is 880 units above the baseline
-      // in a 1000-unit em. Keep punctuation in its designed corner.
-      ctx.fillText(token, x, y + size * .38);
-    }
-  }
+  // Shippori Mincho's vertical origin is 880 units above the baseline
+  // in a 1000-unit em. Keep punctuation in its designed corner.
+  column.cells.forEach((glyph, i) => {
+    ctx.fillText(glyph, x, top + (i * column.step + .88) * size);
+  });
 }
 
 function drawJapaneseVerse(ctx, wide, label, text) {
   const ja = typeof module === "undefined" ? JA : require("./ja.js");
   ctx.save();
-  ctx.font = "400 100px Mincho";
   const columns = [];
   let extent = 0;
   let offset = 0;
@@ -208,14 +191,14 @@ function drawJapaneseVerse(ctx, wide, label, text) {
     if (i) offset += .4;
     const indent = i ? 1.4 : 0;
     for (const line of ja.columns(paragraph).flatMap(part => part.split("\n"))) {
-      const column = verticalColumn(ctx, line, .075);
+      const column = verticalColumn(line, .075);
       columns.push({ column, offset, indent });
       extent = Math.max(extent, column.length + indent);
       offset += 1.84;
     }
   });
 
-  const seal = verticalColumn(ctx, label.replace(" / ", "・"), .18);
+  const seal = verticalColumn(label.replace(" / ", "・"), .18);
   const sealSize = wide ? 21 : 31;
   const sealWidth = sealSize * 1.8;
   const sealHeight = sealSize * (seal.length + 1.36);

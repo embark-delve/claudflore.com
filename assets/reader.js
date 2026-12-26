@@ -229,9 +229,8 @@ function typesetJapanese(paragraphs) {
       }));
     }
     for (const line of columns.flatMap(column => column.split("\n"))) {
-      // Allow for tracking, the indented reply and short runs of Roman type.
-      const latin = line.match(/[A-Za-z ]/g)?.length || 0;
-      length = Math.max(length, (line.length - latin * .35) * 1.08 + (i ? 1.4 : 0));
+      // Upright Latin letters occupy one cell each, just like kana.
+      length = Math.max(length, [...line].length * 1.08 + (i ? 1.4 : 0));
       count++;
     }
   });
