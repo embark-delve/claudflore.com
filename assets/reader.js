@@ -262,7 +262,8 @@ function resetAutoplay() {
 function render(text, label, art, hash) {
   if (postcard.open) postcard.close();
   if (guide.open) guide.close();
-  guideTrail = hash === 42 ? "" : null;
+  const atCrossing = hash === 42;
+  guideTrail = atCrossing ? "" : null;
   currentText = text;
   currentLink = null;
   if (hash) {
@@ -276,6 +277,9 @@ function render(text, label, art, hash) {
   clearTimeout(copyTimer);
   copyLabel.textContent = currentLink ? "Copy link" : "Copy text";
   position.textContent = label;
+  position.classList.toggle("ripples", atCrossing);
+  if (atCrossing) position.title = "Count the ripples. Retrace your wake.";
+  else position.removeAttribute("title");
   artwork.src = "assets/" + art + ".webp";
   artwork.alt = illustrations[art];
   scene.dataset.art = art;
