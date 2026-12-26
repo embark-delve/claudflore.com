@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>claudflore · Internet koans</title>
-  <meta name="description" content="A small collection of illustrated internet koans. Meaning blooms on the client.">
+  <meta name="description" content="Claudflore is an independent art project featuring 42 illustrated internet koans. Meaning blooms on the client.">
   <script>
     // The catch-all route can serve this page at any depth. Keep file previews relative.
     const base = document.createElement("base");
@@ -18,6 +18,7 @@
   <link rel="icon" href="assets/flower.svg">
   <link rel="stylesheet" href="assets/reader.css">
   <script defer src="assets/motion.js"></script>
+  <script defer src="assets/postcard.js"></script>
   <script defer src="assets/reader.js"></script>
 </head>
 <body>
@@ -46,10 +47,11 @@
 
   <main>
     <article aria-label="Current koan">
-      <button id="scene" type="button">
+      <div class="illustration">
         <img class="print" id="print" width="1100" height="550" alt="" draggable="false">
         <canvas id="ink" width="1000" height="500" aria-hidden="true"></canvas>
-      </button>
+        <button id="scene" type="button" aria-label="Animate illustration" disabled></button>
+      </div>
       <div class="reading" aria-live="polite" aria-atomic="true">
         <div id="koanPosition" class="folio"></div>
         <p id="koan" class="koan"></p>
@@ -82,12 +84,16 @@
       Autoplay
     </button>
     <span class="aside">interpretation is client-side</span>
-    <button id="copy">
+    <button id="share" aria-haspopup="dialog" aria-controls="postcard" title="Share postcard">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m10 13.8 4-4M8.4 10.5 5.7 13.2a4.3 4.3 0 0 0 6.1 6.1l2.7-2.7M9.5 7.4l2.7-2.7a4.3 4.3 0 0 1 6.1 6.1l-2.7 2.7"/>
+        <path d="M12 14V3m-4.5 4.5L12 3l4.5 4.5M7 10H5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 19 10h-2"/>
       </svg>
-      <span role="status">Copy link</span>
+      Share
     </button>
+    <small class="fine-print">
+      Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare, Inc.
+      <span>Claudflore is an independent art project, unaffiliated with either company.</span>
+    </small>
   </footer>
 
   <dialog id="library" aria-labelledby="indexTitle">
@@ -98,6 +104,84 @@
       </button>
     </div>
     <ol id="entries"></ol>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="guide-heading">
+      <div class="folio">Page 00</div>
+      <button id="guideClose" autofocus aria-label="Close guide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <img class="print" src="assets/torii.webp" width="1100" height="550" loading="lazy" alt="">
+    <h2 id="guideTitle">The hidden index</h2>
+    <p class="guide-intro">A field guide to the Easter eggs of Claudflore</p>
+    <dl>
+      <div>
+        <dt>Moving ink</dt>
+        <dd>Tap the dandelion in koan 34 to scatter its seeds. Reduced motion keeps every print still.</dd>
+      </div>
+      <div>
+        <dt>Patience</dt>
+        <dd>Press and hold <strong>Again</strong> for a second to read one of three secret koans.</dd>
+      </div>
+      <div>
+        <dt>Seven taps</dt>
+        <dd>Tap the words of a koan seven times in quick succession. There are two possible replies.</dd>
+      </div>
+      <div>
+        <dt>Second moon</dt>
+        <dd>Switch between light and dark five times quickly. Repeat to lift the glow.</dd>
+      </div>
+      <div>
+        <dt>Stillness</dt>
+        <dd>Tap once with two fingers to quiet the page. Tap with two fingers again to wake it.</dd>
+      </div>
+      <div>
+        <dt>Old pattern</dt>
+        <dd>On a keyboard, press <kbd>↑ ↑ ↓ ↓ ← → ← → B A</kbd>.</dd>
+      </div>
+      <div>
+        <dt>Midnight</dt>
+        <dd>Open the homepage or turn a page between midnight and 12:45 a.m. local time. Once a night, an extra line appears.</dd>
+      </div>
+      <div>
+        <dt>Hidden paths</dt>
+        <dd>Choose a path below, or replace the number after <code>#</code> in the address. Try misspelling one by a single letter.
+          <div id="paths"></div>
+        </dd>
+      </div>
+    </dl>
+  </dialog>
+
+  <dialog id="postcard" aria-labelledby="postcardTitle">
+    <div class="card-heading">
+      <h2 id="postcardTitle">Share postcard</h2>
+      <button id="dismiss" aria-label="Close postcard" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <div class="card-preview">
+      <p role="status" id="cardStatus">Preparing postcard…</p>
+      <img id="cardImage" width="1200" height="1800" alt="" hidden>
+    </div>
+    <div class="card-actions">
+      <button id="send" hidden>
+        <svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7 18-3.6-7.4L3 10l18-7ZM10.4 13.6 21 3"/></svg>
+        <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></svg>
+        <span aria-live="polite">Share image</span>
+      </button>
+      <a id="save" download hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        Save image
+      </a>
+      <button id="copy">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m10 13.8 4-4M8.4 10.5 5.7 13.2a4.3 4.3 0 0 0 6.1 6.1l2.7-2.7M9.5 7.4l2.7-2.7a4.3 4.3 0 0 1 6.1 6.1l-2.7 2.7"/>
+        </svg>
+        <span aria-live="polite">Copy link</span>
+      </button>
+    </div>
   </dialog>
 </body>
 </html>

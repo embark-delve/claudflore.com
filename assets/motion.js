@@ -46,7 +46,7 @@ function createPrintMotion(canvas) {
       const r = radius * (1 - (1 - t) ** 1.6);
       ctx.globalAlpha *= .8 * (1 - t);
       ctx.lineWidth = 2.8 - 1.8 * t;
-      ctx.strokeStyle = aspect === 1 ? red : ink;
+      ctx.strokeStyle = ink;
       ctx.beginPath();
       ctx.ellipse(x, y, r, r * aspect, 0, 0, turn);
       ctx.stroke();
@@ -95,15 +95,6 @@ function createPrintMotion(canvas) {
       ctx.fillStyle = light;
       ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
     }, .5);
-  }
-
-  function spray(x, y, height) {
-    return marks(18, (t, i) => {
-      ctx.fillStyle = i % 2 ? ink : "#fff";
-      ctx.beginPath();
-      ctx.arc(x + (i % 5 - 1) * 25 * t, y - height * (1 + .35 * sin(i)) * 4 * t * (1 - t), 2 + i % 3, 0, turn);
-      ctx.fill();
-    }, .78);
   }
 
   const seeds = marks(5, (t, i) => {
@@ -156,12 +147,15 @@ function createPrintMotion(canvas) {
     ctx.stroke();
   }, .87);
 
-  const pollen = marks(12, (t, i) => {
-    ctx.fillStyle = red;
+  const snow = marks(48, (t, i) => {
+    const x = 70 + (i * 149) % 832 + 15 * sin(i + turn * t) - 24 * t;
+    const y = 18 + (i * 83) % 160 + (120 + i % 7 * 17) * t;
+    ctx.globalAlpha *= .54;
+    ctx.fillStyle = ink;
     ctx.beginPath();
-    ctx.arc(535 - 180 * t, 180 + 13 * sin(i) - (i % 4 + 1) * 15 * sin(PI * t), 2 + i % 4, 0, turn);
+    ctx.arc(x, y, 1.8 + i % 3, 0, turn);
     ctx.fill();
-  }, .58);
+  }, .64);
 
   // Trace the loop in the paper airplane print.
   const trail = new Path2D("M173 361 C276 193 361 283 470 194 C548 130 391 180 435 217 C477 265 614 194 639 178");
@@ -176,39 +170,33 @@ function createPrintMotion(canvas) {
   const scenes = {
     thought: [flock(440, 210, -300)],
     maples: [drift(467, 155, 60, 255, maple)],
-    reflection: [rings(770, 324, 157)],
     bubble: [bubbles(578, 90, 224, -55)],
     petals: [drift(650, 189, 260, -118)],
     gate: [rings(494, 406, 157)],
     lighthouse: [glow(322, 108, 98)],
-    lens: [glow(640, 112, 82), drift(230, 303, 250, 118)],
     teahouse: [glow(369, 269, 92), drift(759, 166, -108, 252, maple)],
     goldfish: [bubbles(430, 153, -76, -124)],
     bloom: [drift(600, 157, -203, 170), rings(256, 375, 109)],
     absence: [drift(567, 114, 285, 107, maple)],
-    ink: [rings(480, 361, 71, .12)],
-    wave: [spray(457, 157, 103)],
     snail: [rain],
     peony: [rings(257, 411, 150)],
-    chimes: [rings(310, 160, 109, 1), rings(744, 245, 90, 1)],
     edge: [flock(686, 174, 239)],
     oracle: [drift(350, 90, 150, 278)],
     delta: [flock(619, 127, 250)],
     tea: [steam],
     torii: [rings(300, 411, 188)],
-    infinity: [spray(211, 248, 55), rings(233, 274, 95)],
-    seal: [glow(301, 333, 69)],
     cache: [rings(434, 310, 171)],
-    cloud: [flock(901, 208, -197)],
     tortoise: [drift(597, 108, 93, 261, maple)],
     spring: [rings(409, 373, 125)],
     dew: [rings(670, 453, 153, .11)],
     postbox: [drift(540, 203, -225, 162)],
     letter: [letter],
-    pollen: [pollen],
     path: [flock(385, 134, 278)],
     dandelion: [seeds],
-    garden: [drift(438, 201, 69, 167), glow(207, 277, 76)]
+    garden: [drift(438, 201, 69, 167), glow(207, 277, 76)],
+    snow: [snow],
+    moon: [flock(337, 209, 211)],
+    ferry: [rings(753, 338, 157, .11)]
   };
 
   function stop() {
@@ -239,5 +227,5 @@ function createPrintMotion(canvas) {
     frame = requestAnimationFrame(tick);
   }
 
-  return { play, stop };
+  return { play, stop, canPlay: art => Object.hasOwn(scenes, art) };
 }

@@ -34,7 +34,14 @@ const KOANS = [
   { art: "pollen", text: "The bee declined all cookies.\n\nIt took the pollen." },
   { art: "path", text: "You cleared your history.\n\nThe path through the grass remained." },
   { art: "dandelion", text: "The wind viewed source.\n\nNow there are dandelions everywhere." },
-  { art: "garden", text: "The garden asked for my location.\n\nI said, “Here.”" }
+  { art: "garden", text: "The garden asked for my location.\n\nI said, “Here.”" },
+  { art: "snow", text: "I asked Claude to shorten the poem.\n\nIt snowed." },
+  { art: "moon", text: "The moon fit in Claude’s context window.\n\nLast night didn’t." },
+  { art: "quill", text: "Claude invented a bird.\n\nThis morning it came back." },
+  { art: "ferry", text: "I gave Claude a thousand tokens.\n\nThe ferryman asked for one." },
+  { art: "cicada", text: "Claude wrote a haiku in a second.\n\nThe cicada took seventeen years to begin." },
+  { art: "ladybird", text: "Claude Code found a bug.\n\nI opened the window." },
+  { art: "whale", text: "“What is the meaning of life?” I asked Claude.\n\n“Whose?”" }
 ];
 
 const ROUTE_KOANS = {
@@ -177,6 +184,13 @@ const illustrations = {
   path: "A winding path cuts through tall silver grass toward the setting sun.",
   dandelion: "Dandelion seeds drift across a red sun.",
   garden: "A red sprout stands at the center of a raked garden beside a stone lantern.",
+  snow: "Two red persimmons hang from a snowy branch above a distant thatched house.",
+  moon: "A red moon fills a round lattice window framed by bamboo.",
+  quill: "A songbird with a tail of red paper ribbons perches on a blank notebook.",
+  ferry: "A ferryman poles his boat toward a red sun shaped like a coin.",
+  cicada: "A cicada clings to a tree above its empty shell in the summer sun.",
+  ladybird: "A ladybird lifts off from a keyboard toward an open window.",
+  whale: "A traveler in a rowboat and a great whale look each other in the eye.",
   bloom: "Red poppies above a lake at sunset.",
   cache: "A koi surfaces beneath a lotus blossom.",
   cloud: "A crane flies across the sun above the clouds.",
@@ -196,6 +210,13 @@ const theme = byId("themeToggle");
 const view = byId("view");
 const library = byId("library");
 const entries = byId("entries");
+const guide = byId("guide");
+const postcard = byId("postcard");
+const cardImage = byId("cardImage");
+const cardStatus = byId("cardStatus");
+const save = byId("save");
+const send = byId("send");
+const sendLabel = send.querySelector("span");
 const copyLabel = byId("copy").querySelector("span");
 const autoplay = byId("autoplay");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -207,23 +228,31 @@ let current = opening;
 let currentLink;
 let currentText;
 let copyTimer;
+let cardSession;
 let advanceTimer;
 let progress;
 let playing = false;
+let guideTrail = null;
+
+function motionAllowed() {
+  return !reducedMotion.matches && !document.body.classList.contains("touch-stillness");
+}
 
 function syncMotion() {
   motion?.stop();
-  scene.disabled = !motion || reducedMotion.matches || document.body.classList.contains("touch-stillness");
-  if (scene.disabled) scene.removeAttribute("aria-label");
-  else scene.setAttribute("aria-label", "Animate illustration. " + artwork.alt);
+  scene.disabled = !motionAllowed() || !motion?.canPlay(scene.dataset.art);
+}
+
+function dialogOpen() {
+  return library.open || postcard.open || guide.open;
 }
 
 function resetAutoplay() {
   clearTimeout(advanceTimer);
   progress?.cancel();
-  if (!playing || document.hidden || library.open) return;
+  if (!playing || document.hidden || dialogOpen()) return;
   advanceTimer = setTimeout(show, delay);
-  if (!scene.disabled) {
+  if (motionAllowed()) {
     progress = autoplay.querySelector(".progress").animate(
       { strokeDashoffset: [1, 0] }, { duration: delay, fill: "forwards" }
     );
@@ -231,6 +260,9 @@ function resetAutoplay() {
 }
 
 function render(text, label, art, hash) {
+  if (postcard.open) postcard.close();
+  if (guide.open) guide.close();
+  guideTrail = hash === 42 ? "" : null;
   currentText = text;
   currentLink = null;
   if (hash) {
@@ -238,7 +270,8 @@ function render(text, label, art, hash) {
     const url = new URL(location.href);
     url.hash = hash;
     history.replaceState(null, "", url);
-    currentLink = url.href;
+    // Only share the public permalink, never a local file path or query string.
+    if (!text.endsWith(WHISPER_TEXT)) currentLink = "https://www.claudflore.com/" + url.hash;
   }
   clearTimeout(copyTimer);
   copyLabel.textContent = currentLink ? "Copy link" : "Copy text";
@@ -256,7 +289,7 @@ function render(text, label, art, hash) {
   const stacked = lines[0].split("\n").length > 2;
   koan.classList.toggle("long", text.length > 75 || stacked);
   koan.classList.toggle("stacked", stacked);
-  if (!scene.disabled) {
+  if (motionAllowed()) {
     for (const element of [artwork, koan]) {
       element.animate({ opacity: [0.1, 1], translate: ["0 4px", "0 0"] }, { duration: 380, easing: "ease-out" });
     }
@@ -274,6 +307,17 @@ function step(delta) {
   read((current - 1 + delta + KOANS.length) % KOANS.length + 1, true);
 }
 
+// Only deliberate page turns can trace the path. Other readings reset it.
+function turnPage(delta) {
+  const trail = guideTrail;
+  step(delta);
+  if (trail === null) return;
+  const next = trail + (delta < 0 ? "L" : "R");
+  const path = "LLLLRRLLRRRR";
+  if (next === path) openGuide();
+  else if (path.startsWith(next)) guideTrail = next;
+}
+
 // Pick uniformly from the other koans.
 function show() {
   step(1 + Math.floor(Math.random() * (KOANS.length - 1)));
@@ -288,12 +332,28 @@ function fromLocation() {
   const seek = normalizeRoute(new URLSearchParams(location.search).get("seek"));
   const route = [hash, seek].find(key => Object.hasOwn(ROUTE_KOANS, key));
   const match = route || closestRoute(hash || seek);
-  if (match) {
-    const art = ({ origin: "cloud", root: "edge", 404: "gate" })[match] || match;
-    render(route ? ROUTE_KOANS[route] : EASTER_KOANS.typo, "Route / " + match, art, route || hash || seek);
-    return;
+  if (match) readRoute(match, route || hash || seek);
+  else read(opening, true);
+}
+
+function readRoute(name, hash = name) {
+  const art = ({ origin: "cloud", root: "edge", 404: "gate" })[name] || name;
+  render(name === hash ? ROUTE_KOANS[name] : EASTER_KOANS.typo, "Route / " + name, art, hash);
+}
+
+function openGuide() {
+  const paths = byId("paths");
+  if (!paths.children.length) {
+    for (const name of Object.keys(ROUTE_KOANS)) {
+      const button = document.createElement("button");
+      button.textContent = "#" + name;
+      button.addEventListener("click", () => readRoute(name));
+      paths.append(button);
+    }
   }
-  read(opening, true);
+  guide.showModal();
+  guide.scrollTop = 0;
+  resetAutoplay();
 }
 
 function syncOptions() {
@@ -345,18 +405,95 @@ function openIndex() {
 }
 
 async function copyCurrent() {
+  const session = cardSession;
   const value = currentLink || currentText;
   const label = currentLink ? "Copy link" : "Copy text";
-  resetAutoplay();
   try {
     await navigator.clipboard.writeText(value);
-    if (value !== (currentLink || currentText)) return;
+    if (cardSession !== session) return;
     clearTimeout(copyTimer);
     copyLabel.textContent = "Copied!";
     copyTimer = setTimeout(() => { copyLabel.textContent = label; }, 1800);
   } catch {
-    window.prompt(label, value);
+    if (cardSession === session) window.prompt(label, value);
   }
+}
+
+function clearPostcard() {
+  clearTimeout(cardSession?.feedback);
+  if (cardSession?.url) URL.revokeObjectURL(cardSession.url);
+  cardSession = null;
+  cardImage.removeAttribute("src");
+  cardImage.hidden = send.hidden = save.hidden = true;
+  save.removeAttribute("href");
+  clearTimeout(copyTimer);
+}
+
+async function openPostcard() {
+  motion?.stop();
+  clearPostcard();
+  const session = {};
+  cardSession = session;
+  const label = position.textContent;
+  copyLabel.textContent = currentLink ? "Copy link" : "Copy text";
+  cardStatus.textContent = "Preparing postcard…";
+  cardStatus.hidden = false;
+  postcard.showModal();
+  resetAutoplay();
+  try {
+    const blob = await makePostcard(artwork, label, currentText);
+    if (cardSession !== session || !postcard.open) return;
+    const slug = label.replace(/ \/ \d+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const name = "claudflore-" + slug + ".png";
+    session.url = URL.createObjectURL(blob);
+    session.blob = blob;
+    cardImage.alt = artwork.alt + " " + currentText;
+    cardImage.src = save.href = session.url;
+    save.download = name;
+    cardStatus.hidden = true;
+    cardImage.hidden = save.hidden = false;
+
+    // Build the file before the click so sharing keeps the browser's user activation.
+    if (navigator.share && navigator.canShare && window.File) {
+      const file = new File([blob], name, { type: blob.type });
+      if (navigator.canShare({ files: [file] })) session.file = file;
+    }
+    if (session.file || (navigator.clipboard?.write && window.ClipboardItem && ClipboardItem.supports?.(blob.type) !== false)) {
+      send.dataset.action = session.file ? "share" : "copy";
+      sendLabel.textContent = session.file ? "Share image" : "Copy image";
+      send.hidden = false;
+    }
+  } catch {
+    if (cardSession !== session || !postcard.open) return;
+    cardStatus.textContent = location.protocol === "file:"
+      ? "Open claudflore.com to save an image, or use your browser’s Print command."
+      : "The postcard couldn’t load. Close this preview and try again.";
+  }
+}
+
+async function sendPostcard() {
+  const session = cardSession;
+  if (!session?.blob) return;
+  try {
+    if (session.file) {
+      await navigator.share({ files: [session.file] });
+    } else {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": session.blob })]);
+      if (cardSession === session) showCardFeedback("Image copied!");
+    }
+  } catch (error) {
+    if (error.name !== "AbortError" && cardSession === session) {
+      showCardFeedback("Try saving the image instead");
+    }
+  }
+}
+
+function showCardFeedback(message) {
+  clearTimeout(cardSession.feedback);
+  sendLabel.textContent = message;
+  cardSession.feedback = setTimeout(() => {
+    sendLabel.textContent = cardSession.file ? "Share image" : "Copy image";
+  }, 2000);
 }
 
 const themeTapBuffer = [];
@@ -412,7 +549,7 @@ function onAgainClick(event) {
 }
 
 function onTwoFingerStart(event) {
-  twoFingerStart = !library.open && event.touches.length === 2
+  twoFingerStart = !dialogOpen() && event.touches.length === 2
     ? { touches: Array.from(event.touches), startedAt: Date.now() }
     : null;
 }
@@ -432,7 +569,7 @@ function onTwoFingerMove(event) {
 function onTwoFingerEnd(event) {
   onTwoFingerMove(event);
   if (!twoFingerStart || event.touches.length) return;
-  if (!library.open && Date.now() - twoFingerStart.startedAt < EASTER_SETTINGS.twoFingerTapMs) revealStillnessMode();
+  if (!dialogOpen() && Date.now() - twoFingerStart.startedAt < EASTER_SETTINGS.twoFingerTapMs) revealStillnessMode();
   twoFingerStart = null;
 }
 
@@ -445,6 +582,23 @@ library.addEventListener("click", event => {
   if (event.target === library && event.clientX < library.getBoundingClientRect().left) library.close();
 });
 library.addEventListener("close", resetAutoplay);
+byId("guideClose").addEventListener("click", () => guide.close());
+guide.addEventListener("close", resetAutoplay);
+byId("share").addEventListener("click", openPostcard);
+byId("dismiss").addEventListener("click", () => postcard.close());
+for (const dialog of [postcard, guide]) {
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+}
+postcard.addEventListener("close", () => {
+  if (postcard.open) return;
+  clearPostcard();
+  resetAutoplay();
+});
+send.addEventListener("click", sendPostcard);
 byId("copy").addEventListener("click", copyCurrent);
 autoplay.addEventListener("click", () => {
   playing = !playing;
@@ -475,8 +629,8 @@ koan.addEventListener("click", () => {
   }
 });
 
-byId("previous").addEventListener("click", () => step(-1));
-byId("forward").addEventListener("click", () => step(1));
+byId("previous").addEventListener("click", () => turnPage(-1));
+byId("forward").addEventListener("click", () => turnPage(1));
 again.addEventListener("pointerdown", onAgainPressStart);
 again.addEventListener("pointerup", onAgainPressEnd);
 again.addEventListener("pointercancel", onAgainPressEnd);
@@ -484,15 +638,15 @@ again.addEventListener("pointerleave", onAgainPressEnd);
 again.addEventListener("click", onAgainClick);
 
 document.addEventListener("keydown", event => {
-  if (library.open || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (dialogOpen() || event.altKey || event.metaKey || event.ctrlKey) return;
   konamiBuffer.push(event.key.length === 1 ? event.key.toLowerCase() : event.key);
   if (konamiBuffer.length > KONAMI_SEQUENCE.length) konamiBuffer.shift();
   if (KONAMI_SEQUENCE.every((key, i) => konamiBuffer[i] === key)) {
     konamiBuffer = [];
     render(EASTER_KOANS.konami, "Secret / Pattern", "cloud");
   }
-  if (event.key === "ArrowLeft") step(-1);
-  if (event.key === "ArrowRight") step(1);
+  if (event.key === "ArrowLeft") turnPage(-1);
+  if (event.key === "ArrowRight") turnPage(1);
   if ((event.key === " " || event.key === "Enter") && !event.target.closest("button")) {
     event.preventDefault();
     show();
