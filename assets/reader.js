@@ -30,7 +30,7 @@ const KOANS = [
   { art: "spring", text: "When the cache is clear,\n\nevery answer becomes a fresh question." },
   { art: "dew", text: "A response can be rich in truth,\n\nYet still leave no residue." },
   { art: "postbox", text: "The address was wrong.\n\nThe flowers were expecting you." },
-  { art: "letter", text: "One letter wandered off.\n\nYou followed it here." },
+  { art: "letter", text: "Two vowels swapped seats.\n\nYou landed here." },
   { art: "pollen", text: "The bee declined all cookies.\n\nIt took the pollen." },
   { art: "path", text: "You cleared your history.\n\nThe path through the grass remained." },
   { art: "dandelion", text: "The wind viewed source.\n\nNow there are dandelions everywhere." },
@@ -205,6 +205,9 @@ const artwork = byId("print");
 const scene = byId("scene");
 const motion = window.createPrintMotion?.(byId("ink"));
 const position = byId("koanPosition");
+const rippleButton = document.createElement("button");
+rippleButton.type = "button";
+rippleButton.setAttribute("aria-description", "Count the ripples. Retrace your wake.");
 const again = byId("next");
 const theme = byId("themeToggle");
 const view = byId("view");
@@ -233,6 +236,19 @@ let advanceTimer;
 let progress;
 let playing = false;
 let guideTrail = null;
+let rippleTimer;
+
+function hideRippleHint() {
+  clearTimeout(rippleTimer);
+  position.classList.remove("show-hint");
+}
+
+rippleButton.addEventListener("click", () => {
+  clearTimeout(rippleTimer);
+  position.classList.add("show-hint");
+  rippleTimer = setTimeout(hideRippleHint, 3200);
+  resetAutoplay();
+});
 
 function motionAllowed() {
   return !reducedMotion.matches && !document.body.classList.contains("touch-stillness");
@@ -276,10 +292,16 @@ function render(text, label, art, hash) {
   }
   clearTimeout(copyTimer);
   copyLabel.textContent = currentLink ? "Copy link" : "Copy text";
-  position.textContent = label;
+  hideRippleHint();
   position.classList.toggle("ripples", atCrossing);
-  if (atCrossing) position.title = "Count the ripples. Retrace your wake.";
-  else position.removeAttribute("title");
+  if (atCrossing) {
+    rippleButton.textContent = label;
+    position.replaceChildren(rippleButton);
+    position.title = rippleButton.getAttribute("aria-description");
+  } else {
+    position.textContent = label;
+    position.removeAttribute("title");
+  }
   artwork.src = "assets/" + art + ".webp";
   artwork.alt = illustrations[art];
   scene.dataset.art = art;
