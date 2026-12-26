@@ -3,13 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- preview:start -->
   <title>claudflore · Internet koans</title>
   <meta name="description" content="Claudflore is an independent art project featuring 42 illustrated internet koans. Meaning blooms on the client.">
+  <!-- preview:end -->
   <script>
-    // The catch-all route can serve this page at any depth. Keep file previews relative.
-    const base = document.createElement("base");
-    base.href = location.protocol === "file:" ? "./" : "/";
-    document.head.append(base);
+    if (new URLSearchParams(location.search).get("lang") === "ja") document.documentElement.lang = "ja";
     try {
       if (localStorage.getItem("claudflore-theme") === "dark") document.documentElement.dataset.theme = "dark";
       if (localStorage.getItem("claudflore-view") === "text") document.documentElement.dataset.view = "text";
@@ -17,24 +16,32 @@
   </script>
   <link rel="icon" href="assets/flower.svg">
   <link rel="stylesheet" href="assets/reader.css">
+  <link rel="stylesheet" href="assets/note.css">
+  <script defer src="assets/koans.js"></script>
+  <script defer src="assets/ja.js"></script>
   <script defer src="assets/motion.js"></script>
   <script defer src="assets/postcard.js"></script>
   <script defer src="assets/reader.js"></script>
+  <script defer src="assets/note.js"></script>
 </head>
 <body>
   <header>
-    <h1><img src="assets/flower.svg" alt="" width="34" height="34">claudflore</h1>
-    <nav aria-label="Reading options">
+    <h1><button id="flower" type="button" aria-label="Flower" data-ja-label="花" aria-controls="artistNote" aria-expanded="false"><img src="assets/flower.svg" alt="" width="34" height="34"></button>claudflore</h1>
+    <span id="repoCorner" aria-hidden="true"></span>
+    <a id="repoLink" href="https://github.com/embark-delve/claudflore.com" target="_blank" rel="noopener noreferrer" aria-label="Claudflore on GitHub (opens in a new tab)" data-ja-label="GitHub で Claudflore を開く（新しいタブ）">
+      <img src="assets/github-mark.svg" width="22" height="22" alt="">
+    </a>
+    <nav aria-label="Reading options" data-ja-label="表示設定">
       <button id="browse" aria-haspopup="dialog" aria-controls="library">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/>
           <rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/>
         </svg>
-        Index
+        <span data-ja="目次">Index</span>
       </button>
       <span class="divider"></span>
-      <button id="view" aria-label="Text only" aria-pressed="false" title="Text only">Aa</button>
-      <button id="themeToggle" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
+      <button id="view" aria-label="Text only" data-ja-label="文字のみ" aria-pressed="false" title="Text only" data-ja="文">Aa</button>
+      <button id="themeToggle" aria-label="Dark mode" data-ja-label="ダークモード" aria-pressed="false" title="Dark mode">
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M21 13.4A9.15 9.15 0 0 1 10.6 3 9.15 9.15 0 1 0 21 13.4Z"/>
         </svg>
@@ -46,60 +53,74 @@
   </header>
 
   <main>
-    <article aria-label="Current koan">
+    <article aria-label="Current koan" data-ja-label="今の公案">
       <div class="illustration">
         <img class="print" id="print" width="1100" height="550" alt="" draggable="false">
         <canvas id="ink" width="1000" height="500" aria-hidden="true"></canvas>
-        <button id="scene" type="button" aria-label="Animate illustration" disabled></button>
+        <button id="scene" type="button" aria-label="Animate illustration" data-ja-label="挿絵を動かす" disabled></button>
       </div>
       <div class="reading" aria-live="polite" aria-atomic="true">
         <div id="koanPosition" class="folio"></div>
         <p id="koan" class="koan"></p>
       </div>
     </article>
-    <div class="actions" role="group" aria-label="Change koan">
-      <button class="arrow" id="previous" aria-label="Previous koan" title="Previous koan (←)">
+    <div class="actions" role="group" aria-label="Change koan" data-ja-label="公案をめくる">
+      <button class="arrow" id="previous" aria-label="Previous koan" data-ja-label="前の公案" title="Previous koan (←)" data-ja-title="前の公案（←）">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
       </button>
-      <button id="next" title="A random koan (Space)">
+      <button id="next" title="A random koan (Space)" data-ja-title="無作為に一つ選ぶ（スペースキー）">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 6h2.5c5.2 0 7.2 12 12.5 12h3m-3.5-3.5L21 18l-3.5 3.5M3 18h2.5c1.9 0 3.4-1.7 4.8-3.7M13.7 9.7C15 7.7 16.3 6 18 6h3m-3.5-3.5L21 6l-3.5 3.5"/>
         </svg>
-        Again
+        <span data-ja="もう一つ">Again</span>
       </button>
-      <button class="arrow" id="forward" aria-label="Next koan" title="Next koan (→)">
+      <button class="arrow" id="forward" aria-label="Next koan" data-ja-label="次の公案" title="Next koan (→)" data-ja-title="次の公案（→）">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       </button>
     </div>
   </main>
 
   <footer>
-    <button id="autoplay" aria-pressed="false" title="Shuffle every 22 seconds">
+    <button id="autoplay" aria-pressed="false" title="Shuffle every 22 seconds" data-ja-title="22秒ごとにシャッフル">
       <svg viewBox="0 0 28 28" aria-hidden="true">
         <circle class="track" cx="14" cy="14" r="12.5"/>
         <circle class="progress" cx="14" cy="14" r="12.5" pathLength="1"/>
         <path class="play" d="M11.5 9.5 18.5 14l-7 4.5Z"/>
         <path class="pause" d="M11.6 10.6v6.8m4.8-6.8v6.8"/>
       </svg>
-      Autoplay
+      <span data-ja="自動再生">Autoplay</span>
     </button>
-    <span class="aside">interpretation is client-side</span>
-    <button id="share" aria-haspopup="dialog" aria-controls="postcard" title="Share postcard">
+    <div class="colophon">
+      <span class="aside" data-ja="解釈はクライアント側で">interpretation is client-side</span>
+      <a id="language" href="?lang=ja" lang="ja" hreflang="ja">日本語</a>
+    </div>
+    <button id="share" aria-haspopup="dialog" aria-controls="postcard" title="Share postcard" data-ja-title="絵はがきを共有">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 14V3m-4.5 4.5L12 3l4.5 4.5M7 10H5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 19 10h-2"/>
       </svg>
-      Share
+      <span data-ja="共有">Share</span>
     </button>
     <small class="fine-print">
-      Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare, Inc.
-      <span>Claudflore is an independent art project, unaffiliated with either company.</span>
+      <span data-ja="Claude は Anthropic, PBC の商標、Cloudflare は Cloudflare, Inc. の商標です。">Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare, Inc.</span>
+      <span data-ja="Claudflore は両社とは関係のない独立したアートプロジェクトです。">Claudflore is an independent art project, unaffiliated with either company.</span>
     </small>
   </footer>
 
+  <aside id="artistNote" hidden aria-labelledby="noteTitle">
+    <button id="noteClose" aria-label="Close note" data-ja-label="手紙を閉じる" aria-describedby="noteText">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+    </button>
+    <h2 id="noteTitle" data-ja="作者からの手紙">A note from the artist</h2>
+    <div id="noteText">
+      <p data-ja="このサイトは、たった一つの打ち間違いから花開いたAIアートです。">This website is a work of AI art that grew from a typo.</p>
+      <p data-ja="私を探し当てて、ご希望の金額をお知らせください。この作品が、あなたのものになるかもしれません。">Find a way to reach me with an offer, and the whole piece could be yours.</p>
+    </div>
+  </aside>
+
   <dialog id="library" aria-labelledby="indexTitle">
     <div class="index-heading">
-      <h2 id="indexTitle">Koan index</h2>
-      <button id="close" autofocus aria-label="Close index" title="Close index (Esc)">
+      <h2 id="indexTitle" data-ja="公案の目次">Koan index</h2>
+      <button id="close" autofocus aria-label="Close index" data-ja-label="目次を閉じる" title="Close index (Esc)" data-ja-title="目次を閉じる（Esc）">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
       </button>
     </div>
@@ -108,46 +129,54 @@
 
   <dialog id="guide" aria-labelledby="guideTitle">
     <div class="guide-heading">
-      <div class="folio">Page 00</div>
-      <button id="guideClose" autofocus aria-label="Close guide">
+      <div class="folio" data-ja="第00頁">Page 00</div>
+      <button id="guideClose" autofocus aria-label="Close guide" data-ja-label="手引きを閉じる">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
       </button>
     </div>
     <img class="print" src="assets/torii.webp" width="1100" height="550" loading="lazy" alt="">
-    <h2 id="guideTitle">The hidden index</h2>
-    <p class="guide-intro">A field guide to the Easter eggs of Claudflore</p>
+    <h2 id="guideTitle" data-ja="隠し目次">The hidden index</h2>
+    <p class="guide-intro" data-ja="Claudflore にひそむ仕掛けの手引き">A field guide to the Easter eggs of Claudflore</p>
     <dl>
       <div>
-        <dt>Moving ink</dt>
-        <dd>Tap the dandelion in koan 34 to scatter its seeds. Reduced motion keeps every print still.</dd>
+        <dt data-ja="動く墨">Moving ink</dt>
+        <dd data-ja="公案34のたんぽぽに触れると、綿毛が飛びます。端末で動きを減らす設定にすると、挿絵は動きません。">Tap the dandelion in koan 34 to scatter its seeds. Reduced motion keeps every print still.</dd>
       </div>
       <div>
-        <dt>Patience</dt>
-        <dd>Press and hold <strong>Again</strong> for a second to read one of three secret koans.</dd>
+        <dt data-ja="待つこと">Patience</dt>
+        <dd><span data-ja="「もう一つ」を一秒ほど長押しすると、三つの秘密の公案のうち一つが現れます。">Press and hold <strong>Again</strong> for a second to read one of three secret koans.</span></dd>
       </div>
       <div>
-        <dt>Seven taps</dt>
-        <dd>Tap the words of a koan seven times in quick succession. There are two possible replies.</dd>
+        <dt data-ja="七度の合図">Seven taps</dt>
+        <dd data-ja="公案の言葉を素早く七回タップすると、二つの答えのうち一つが現れます。">Tap the words of a koan seven times in quick succession. There are two possible replies.</dd>
       </div>
       <div>
-        <dt>Second moon</dt>
-        <dd>Switch between light and dark five times quickly. Repeat to lift the glow.</dd>
+        <dt data-ja="二つ目の月">Second moon</dt>
+        <dd data-ja="明るい画面と暗い画面を素早く五回切り替えます。もう一度繰り返すと光が消えます。">Switch between light and dark five times quickly. Repeat to lift the glow.</dd>
       </div>
       <div>
-        <dt>Stillness</dt>
-        <dd>Tap once with two fingers to quiet the page. Tap with two fingers again to wake it.</dd>
+        <dt data-ja="静けさ">Stillness</dt>
+        <dd data-ja="二本の指で一度タップすると、画面が静まります。もう一度タップすると目を覚まします。">Tap once with two fingers to quiet the page. Tap with two fingers again to wake it.</dd>
       </div>
       <div>
-        <dt>Old pattern</dt>
-        <dd>On a keyboard, press <kbd>↑ ↑ ↓ ↓ ← → ← → B A</kbd>.</dd>
+        <dt data-ja="ソースコード">Source</dt>
+        <dd data-ja="画面の右上隅をタップ。GitHub の印が消える前に、その先へ。">Tap the reader’s top-right corner. Follow the GitHub mark before it fades.</dd>
       </div>
       <div>
-        <dt>Midnight</dt>
-        <dd>Open the homepage or turn a page between midnight and 12:45 a.m. local time. Once a night, an extra line appears.</dd>
+        <dt data-ja="一通の手紙">A letter</dt>
+        <dd data-ja="左上の花を素早く三回タップすると、作者からの手紙が開きます。">Tap the flower in the top-left corner three times quickly to open a note from the artist.</dd>
       </div>
       <div>
-        <dt>Hidden paths</dt>
-        <dd>Choose a path below, or replace the number after <code>#</code> in the address. Try misspelling one by a single letter.
+        <dt data-ja="古い型">Old pattern</dt>
+        <dd><span data-ja="キーボードで順に入力します。">On a keyboard, press </span><kbd>↑ ↑ ↓ ↓ ← → ← → B A</kbd><span data-ja="">.</span></dd>
+      </div>
+      <div>
+        <dt data-ja="夜半">Midnight</dt>
+        <dd data-ja="午前0時から0時45分までの間に、最初のページを開くか、ページをめくってみてください。一晩に一度だけ、一行が加わります。">Open the homepage or turn a page between midnight and 12:45 a.m. local time. Once a night, an extra line appears.</dd>
+      </div>
+      <div>
+        <dt data-ja="隠れた小径">Hidden paths</dt>
+        <dd><span data-ja="下の小径を選ぶか、アドレスの末尾に # と小径の名前を加えてください。一文字だけ綴りを間違えてみては。">Choose a path below, or add <code>#</code> and a path to the address. Try misspelling one by a single letter.</span>
           <div id="paths"></div>
         </dd>
       </div>
@@ -156,30 +185,30 @@
 
   <dialog id="postcard" aria-labelledby="postcardTitle">
     <div class="card-heading">
-      <h2 id="postcardTitle">Share postcard</h2>
-      <button id="dismiss" aria-label="Close postcard" autofocus>
+      <h2 id="postcardTitle" data-ja="絵はがきを共有">Share postcard</h2>
+      <button id="dismiss" aria-label="Close postcard" data-ja-label="絵はがきを閉じる" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
       </button>
     </div>
     <div class="card-preview">
-      <p role="status" id="cardStatus">Preparing postcard…</p>
+      <p role="status" id="cardStatus" data-ja="絵はがきを準備中…">Preparing postcard…</p>
       <img id="cardImage" width="1200" height="1800" alt="" hidden>
     </div>
     <div class="card-actions">
       <button id="send" hidden>
         <svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7 18-3.6-7.4L3 10l18-7ZM10.4 13.6 21 3"/></svg>
         <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></svg>
-        <span aria-live="polite">Share image</span>
+        <span aria-live="polite" data-ja="画像を共有">Share image</span>
       </button>
       <a id="save" download hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-        Save image
+        <span data-ja="画像を保存">Save image</span>
       </a>
       <button id="copy">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="m10 13.8 4-4M8.4 10.5 5.7 13.2a4.3 4.3 0 0 0 6.1 6.1l2.7-2.7M9.5 7.4l2.7-2.7a4.3 4.3 0 0 1 6.1 6.1l-2.7 2.7"/>
         </svg>
-        <span aria-live="polite">Copy link</span>
+        <span aria-live="polite" data-ja="リンクをコピー">Copy link</span>
       </button>
     </div>
   </dialog>
