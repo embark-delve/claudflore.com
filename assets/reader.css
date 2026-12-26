@@ -19,6 +19,12 @@
   font-display: swap;
 }
 
+/* Canvas needs the vertical kana and punctuation as directly addressable glyphs. */
+@font-face {
+  font-family: CardVertical;
+  src: url(claudflore-vertical.woff2) format("woff2");
+}
+
 :root {
   --paper: #faf8f2;
   --ink: #26251f;
@@ -610,11 +616,64 @@ h1:lang(ja) { font-family: Newsreader, Georgia, serif; }
   letter-spacing: .035em;
 }
 .koan:lang(ja) em { font-style: normal; opacity: .84; }
-.koan:lang(ja) span span, .koan:lang(ja) em span { display: inline; }
 li button:lang(ja) { font-size: 1rem; }
 h2:lang(ja) { font-size: 1.55rem; padding: 0; }
 #guide dt:lang(ja) { font-size: 1.05rem; }
 .guide-intro:lang(ja) { font: .95rem/1.6 var(--serif); }
+
+/* Shared by the reader and the printed 4 × 6 card. */
+.reading:lang(ja) {
+  --page-height: 98cqh;
+  --page-width: 43cqw;
+  --type-size: 2rem;
+  /* Let the vertical columns determine the reading's full width in WebKit. */
+  width: max-content;
+  display: flex;
+  flex: none;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(1.1rem, 2.6vw, 2.75rem);
+}
+#koan:lang(ja) {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: block;
+  min-height: 0;
+  max-width: none;
+  width: max-content;
+  height: max-content;
+  margin: 0;
+  text-align: start;
+  white-space: pre;
+  font-size: max(1rem, min(var(--type-size), var(--page-height) / var(--cells),
+    (var(--page-width) - 4rem) / (var(--columns) * 1.84 + var(--breaks) * .4)));
+  line-height: 1.84;
+  letter-spacing: .075em;
+}
+#koan:lang(ja) span { display: block; }
+#koan:lang(ja) em { margin: 0; padding: 1.4em .4em 0 0; }
+#koanPosition:lang(ja) {
+  writing-mode: vertical-rl;
+  width: auto;
+  height: max-content;
+  margin: .3rem 0 0;
+  padding: .75rem .32rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  letter-spacing: .18em;
+  font-size: .85rem;
+  text-transform: none;
+  gap: .45rem;
+}
+#koanPosition:lang(ja):not(.ripples)::before,
+#koanPosition:lang(ja):not(.ripples)::after { display: none; }
+.ripples:lang(ja) button {
+  writing-mode: inherit;
+  min-width: 0;
+  font: inherit;
+}
+
 @media screen {
   /* A print on the left, a poem read from the right. Keep the controls
      steady while poems of different lengths move through the frame. */
@@ -637,56 +696,6 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
   .illustration:lang(ja) {
     width: min(48cqw, 155cqh, 40rem);
     margin: 0;
-  }
-  .reading:lang(ja) {
-    --page-height: 98cqh;
-    --page-width: 43cqw;
-    --type-size: 2rem;
-    /* Let the vertical columns determine the reading's full width in WebKit. */
-    width: max-content;
-    display: flex;
-    flex: none;
-    flex-direction: row-reverse;
-    align-items: flex-start;
-    justify-content: center;
-    gap: clamp(1.1rem, 2.6vw, 2.75rem);
-  }
-  #koan:lang(ja) {
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-    display: block;
-    min-height: 0;
-    max-width: none;
-    width: max-content;
-    height: max-content;
-    margin: 0;
-    text-align: start;
-    white-space: pre;
-    font-size: max(1rem, min(var(--type-size), var(--page-height) / var(--cells),
-      (var(--page-width) - 4rem) / (var(--columns) * 1.84 + var(--breaks) * .4)));
-    line-height: 1.84;
-    letter-spacing: .075em;
-  }
-  #koan:lang(ja) span { display: block; }
-  #koan:lang(ja) em { margin: 0; padding: 1.4em .4em 0 0; }
-  #koanPosition:lang(ja) {
-    writing-mode: vertical-rl;
-    width: auto;
-    height: max-content;
-    margin: .3rem 0 0;
-    padding: .75rem .32rem;
-    border: 1px solid currentColor;
-    border-radius: 3px;
-    letter-spacing: .18em;
-    font-size: .85rem;
-    text-transform: none;
-    gap: .45rem;
-  }
-  #koanPosition:lang(ja):not(.ripples)::before, #koanPosition:lang(ja):not(.ripples)::after { display: none; }
-  .ripples:lang(ja) button {
-    writing-mode: inherit;
-    min-width: 0;
-    font: inherit;
   }
   .ripples:lang(ja) button::before {
     inset: 0 auto 0 50%;
@@ -759,8 +768,16 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
     mix-blend-mode: normal;
   }
   .folio { font-size: 8pt; }
-  #koan { font-size: 19pt; min-height: 1in; margin-top: .2in; }
-  #koan.long { font-size: 16pt; }
-  #koan:lang(ja) { font-size: 13pt; }
-  #koan.long:lang(ja) { font-size: 11pt; }
+  #koan:lang(en) { font-size: 19pt; min-height: 1in; margin-top: .2in; }
+  #koan.long:lang(en) { font-size: 16pt; }
+  .reading:lang(ja) {
+    --page-height: 2.8in;
+    --page-width: 3.5in;
+    --type-size: 16pt;
+    gap: .16in;
+    margin-inline: auto;
+  }
+  .illustration:lang(ja) { width: 3.2in; margin-bottom: .22in; }
+  #koanPosition:lang(ja) { font-size: 8pt; padding: .06in .025in; }
+  #koanPosition:lang(ja)::before, #koanPosition:lang(ja)::after { display: none; }
 }

@@ -6,7 +6,8 @@ async function makePostcard(image, label, text, lang) {
     image.decode(), flower.decode(),
     document.fonts.load("405 88px Newsreader"),
     document.fonts.load("italic 385 88px Newsreader"),
-    lang === "ja" && document.fonts.load("400 60px Mincho", text)
+    lang === "ja" && document.fonts.load("400 60px Mincho", text),
+    lang === "ja" && document.fonts.load("400 60px CardVertical", "。「ー")
   ]);
 
   const paper = document.createElement("canvas");
@@ -33,7 +34,11 @@ function drawPostcard(paper, image, flower, label, text, lang) {
 
   // A flower postmark with three cancellation lines.
   ctx.save();
-  if (wide) {
+  if (jp) {
+    const scale = wide ? .56 : .85;
+    ctx.translate(wide ? 595 : 968, wide ? 102 : 165);
+    ctx.scale(scale, scale);
+  } else if (wide) {
     ctx.translate(1076, 108);
     ctx.scale(.62, .62);
   } else {
@@ -59,18 +64,39 @@ function drawPostcard(paper, image, flower, label, text, lang) {
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
   ctx.filter = "contrast(1.035) saturate(.86)";
-  if (wide) ctx.drawImage(image, 326, 42, 548, 274);
+  if (jp && wide) ctx.drawImage(image, 56, 153, 646, 323);
+  else if (jp) ctx.drawImage(image, 123, 222, 954, 477);
+  else if (wide) ctx.drawImage(image, 326, 42, 548, 274);
   else ctx.drawImage(image, 85, 330, 1030, 515);
   ctx.restore();
 
   ctx.textAlign = "center";
+  if (jp) drawJapaneseVerse(ctx, wide, label, text);
+  else drawEnglishVerse(ctx, wide, label, text);
+
+  ctx.fillStyle = "#26251f";
+  ctx.letterSpacing = wide ? "-1px" : "-2px";
+  ctx.font = wide ? "500 30px PrintRoman" : "500 54px Newsreader, Georgia, serif";
+  const x = jp && wide ? 379 : 600;
+  const y = jp ? (wide ? 546 : 1660) : (wide ? 580 : 1620);
+  ctx.fillText("claudflore.com", x, y);
+  if (jp) {
+    const offset = ctx.measureText("claudflore.com").width / 2 + (wide ? 24 : 36);
+    ctx.fillStyle = "#cfc6b4";
+    for (const dir of [-1, 1]) {
+      ctx.fillRect(x + dir * offset, y - (wide ? 10 : 17), dir * (wide ? 68 : 90), 2);
+    }
+  }
+}
+
+function drawEnglishVerse(ctx, wide, label, text) {
   ctx.save();
   ctx.translate(600, wide ? 353 : 961);
   if (wide) ctx.scale(.7, .7);
   ctx.fillStyle = "#bc4126";
-  ctx.font = jp ? "400 30px Mincho" : wide ? "500 30px PrintRoman" : "500 30px ui-monospace, Menlo, monospace";
+  ctx.font = wide ? "500 30px PrintRoman" : "500 30px ui-monospace, Menlo, monospace";
   ctx.letterSpacing = "4px";
-  const folio = jp ? label : label.toUpperCase();
+  const folio = label.toUpperCase();
   const halfWidth = ctx.measureText(folio).width / 2;
   ctx.fillText(folio, 0, 0);
   for (const dir of [-1, 1]) {
@@ -81,20 +107,10 @@ function drawPostcard(paper, image, flower, label, text, lang) {
 
   // Honor intentional breaks and balance each wrapped line by finding
   // the narrowest column that fits the same number of lines.
-  const segmenter = jp && typeof Intl.Segmenter === "function" && new Intl.Segmenter("ja", { granularity: "word" });
   function wrap(line) {
-    // Keep closing punctuation and particles on the previous word.
-    const words = jp ? [] : line.split(" ");
-    if (jp) {
-      const parts = segmenter ? Array.from(segmenter.segment(line), part => part.segment) : Array.from(line);
-      for (const part of parts) {
-        if (words.length && (/^[。、！？）」はをにがとものへでや ]$/.test(part) || /[「（ ]$/.test(words.at(-1)))) {
-          words[words.length - 1] += part;
-        } else words.push(part);
-      }
-    }
+    const words = line.split(" ");
     const widths = words.map(word => ctx.measureText(word).width);
-    const space = jp ? 0 : ctx.measureText(" ").width;
+    const space = ctx.measureText(" ").width;
     function fit(width) {
       const rows = [];
       let used = 0;
@@ -103,7 +119,7 @@ function drawPostcard(paper, image, flower, label, text, lang) {
           rows.push(word);
           used = widths[i];
         } else {
-          rows[rows.length - 1] += (jp ? "" : " ") + word;
+          rows[rows.length - 1] += " " + word;
           used += space + widths[i];
         }
       });
@@ -123,15 +139,15 @@ function drawPostcard(paper, image, flower, label, text, lang) {
 
   const originalLines = text.split(/\n+/).length;
   let lines, height, leading;
-  const maxSize = jp ? (wide ? 46 : 64) : (wide ? 58 : 88);
+  const maxSize = wide ? 58 : 88;
   const maxHeight = wide ? 172 : 390;
   for (let size = maxSize; size >= (wide ? 28 : 40); size -= 2) {
-    ctx.letterSpacing = jp ? "0px" : -size * .034 + "px";
-    leading = size * (jp ? 1.43 : 1.22);
+    ctx.letterSpacing = -size * .034 + "px";
+    leading = size * 1.22;
     lines = [];
     text.split("\n\n").forEach((paragraph, i) => {
       const family = wide ? (i ? "PrintItalic" : "PrintRoman") : "Newsreader, Georgia, serif";
-      const font = jp ? "400 " + size + "px Mincho" : (i ? "italic 385 " : "405 ") + size + "px " + family;
+      const font = (i ? "italic 385 " : "405 ") + size + "px " + family;
       ctx.font = font;
       for (const line of paragraph.split("\n").flatMap(wrap)) {
         lines.push({ line, font });
@@ -147,9 +163,86 @@ function drawPostcard(paper, image, flower, label, text, lang) {
     ctx.fillText(line, 600, y, 980);
     y += leading;
   }
-  ctx.letterSpacing = wide ? "-1px" : "-2px";
-  ctx.font = wide ? "500 30px PrintRoman" : "500 54px Newsreader, Georgia, serif";
-  ctx.fillText("claudflore.com", 600, wide ? 580 : 1620);
+}
+
+// Canvas lays out text horizontally. Measure a column in em units first so a
+// Latin name turns as one run and kana can use their vertical forms.
+function verticalColumn(ctx, text, tracking) {
+  const cells = [];
+  let length = 0;
+  for (const token of text.match(/[ -~]+|./gu)) {
+    const sideways = /^[ -~]/.test(token);
+    const advance = sideways ? ctx.measureText(token).width / 100 : 1;
+    cells.push({ token, sideways, center: length + advance / 2 });
+    length += advance + tracking;
+  }
+  return { cells, length: length - tracking };
+}
+
+function paintColumn(ctx, column, size, x, top) {
+  ctx.font = "400 " + size + "px CardVertical, Mincho";
+  for (const { token, center, sideways } of column.cells) {
+    const y = top + center * size;
+    if (sideways) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillText(token, 0, size * .35);
+      ctx.restore();
+    } else {
+      // Shippori Mincho's vertical origin is 880 units above the baseline
+      // in a 1000-unit em. Keep punctuation in its designed corner.
+      ctx.fillText(token, x, y + size * .38);
+    }
+  }
+}
+
+function drawJapaneseVerse(ctx, wide, label, text) {
+  const ja = typeof module === "undefined" ? JA : require("./ja.js");
+  ctx.save();
+  ctx.font = "400 100px Mincho";
+  const columns = [];
+  let extent = 0;
+  let offset = 0;
+  text.split("\n\n").forEach((paragraph, i) => {
+    if (i) offset += .4;
+    const indent = i ? 1.4 : 0;
+    for (const line of ja.columns(paragraph).flatMap(part => part.split("\n"))) {
+      const column = verticalColumn(ctx, line, .075);
+      columns.push({ column, offset, indent });
+      extent = Math.max(extent, column.length + indent);
+      offset += 1.84;
+    }
+  });
+
+  const seal = verticalColumn(ctx, label.replace(" / ", "・"), .18);
+  const sealSize = wide ? 21 : 31;
+  const sealWidth = sealSize * 1.8;
+  const sealHeight = sealSize * (seal.length + 1.36);
+  const centerX = wide ? 920 : 600;
+  const centerY = wide ? 315 : 1150;
+  const width = wide ? 408 : 942;
+  const height = wide ? 488 : 800;
+  // Center the poem and seal as a single block. The seal keeps its size
+  // while the type fits the longest column and the available width.
+  const gap = 1.15;
+  const span = columns.at(-1).offset + 1 + gap;
+  const size = Math.min(wide ? 46 : 66, height / extent, (width - sealWidth) / span);
+  const right = centerX + (span * size + sealWidth) / 2;
+  const top = centerY - Math.max(extent * size, sealHeight) / 2;
+  const first = right - sealWidth - (gap + .5) * size;
+  for (const { column, offset, indent } of columns) {
+    ctx.fillStyle = indent ? "#48473f" : "#26251f";
+    paintColumn(ctx, column, size, first - offset * size, top + indent * size);
+  }
+
+  ctx.strokeStyle = ctx.fillStyle = "#bc4126";
+  ctx.lineWidth = wide ? 1.6 : 2.4;
+  ctx.beginPath();
+  ctx.roundRect(right - sealWidth, top, sealWidth, sealHeight, sealSize * .22);
+  ctx.stroke();
+  paintColumn(ctx, seal, sealSize, right - sealWidth / 2, top + sealSize * .68);
+  ctx.restore();
 }
 
 if (typeof module !== "undefined") module.exports = drawPostcard;

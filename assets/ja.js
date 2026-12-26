@@ -1,5 +1,5 @@
-// A bar starts a new column in the vertical reader. Other formats get the
-// same verse without the compositor's marks, including its original newlines.
+// Bars mark vertical column breaks for the reader and cards. The index,
+// clipboard and link metadata keep the original text and newlines.
 const jaColumns = new Map();
 function verse(marked) {
   for (const paragraph of marked.split("\n\n")) {
@@ -10,6 +10,18 @@ function verse(marked) {
 
 // The artwork identifies each verse independently of its place in the index.
 const JA = {
+  // Read numbered Japanese koans as cases in a collection, e.g. 第三十一則.
+  caseNumber(n) {
+    const digits = "〇一二三四五六七八九";
+    const tens = Math.floor(n / 10);
+    const units = n % 10;
+    return "第" + (tens > 1 ? digits[tens] : "") + (tens ? "十" : "") + (units ? digits[units] : "") + "則";
+  },
+
+  columns(paragraph) {
+    return jaColumns.get(paragraph) || [paragraph];
+  },
+
   verses: {
     thought: verse("このサイトは、|心に浮かんだ誰とも|無関係です。\n\nその心は、あなたのものです。"),
     maples: "あと少し。\n\nその少しが、違いだ。",
