@@ -9,7 +9,7 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 ## Reading
 
 - **Again** shuffles. Use the arrows to step through the collection or **Index** to jump to an entry.
-- **日本語** in the footer opens the same koan in Japanese. **English** switches back. Each edition has its own postcard images and links.
+- **日本語** in the footer opens the same koan in Japanese. The Japanese reader uses vertical type (縦書き) in both illustrated and text-only views. Read each column from top to bottom, starting on the right. **English** switches back.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
 - **Share** opens an illustrated 1200 × 1800 PNG postcard. Share or copy the image where supported, save it, or copy the public link. Hidden koans without a permalink offer **Copy text**. The browser's Print command still makes a 4 × 6 inch art card.
@@ -34,7 +34,9 @@ Open [koan 31](http://127.0.0.1:8000/koan/31/), its [Japanese edition](http://12
 
 Append entries to `KOANS` in `assets/koans.js` so existing numbered links keep working. Use a blank line between the opening and the italic reply. Give each entry a unique `art` name and a description in `illustrations`. Both the reader and the preview build use this file and the postcard layout in `assets/postcard.js`.
 
-Add Japanese verses and descriptions under the same art name in `assets/ja.js`. The reader uses a local subset of [Shippori Mincho Regular](https://github.com/google/fonts/tree/main/ofl/shipporimincho) under the [SIL Open Font License](assets/shippori-mincho-OFL.txt). When adding kanji, refresh the subset from the original TTF with FontTools and Brotli installed.
+Add Japanese verses and descriptions under the same art name in `assets/ja.js`. To choose a column break, wrap the text in `verse(...)` and mark each break with `|`. The index, postcards and link previews use the original text without those marks.
+
+The reader uses a local subset of [Shippori Mincho Regular](https://github.com/google/fonts/tree/main/ofl/shipporimincho) under the [SIL Open Font License](assets/shippori-mincho-OFL.txt). When adding kanji, refresh the subset from the original TTF with FontTools and Brotli installed.
 
 ```sh
 cat index.html assets/*.js assets/*.css scripts/*.js > /tmp/claudflore-chars.txt
