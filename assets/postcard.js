@@ -26,7 +26,8 @@ function drawPostcard(paper, image, flower, label, text, lang, art) {
   const wide = paper.width > paper.height;
   const jp = lang === "ja";
   const ja = jp && (typeof module === "undefined" ? JA : require("./ja.js"));
-  const portrait = jp && !wide && { ...ja.postcardPlacement(art, text), width: 1080, top: 990 };
+  const print = jp && (wide ? ja.previewPlacement(art)
+    : { ...ja.postcardPlacement(art, text), width: 1080, left: 60, top: 990 });
   const inset = wide ? 18 : 43;
   ctx.fillStyle = "#faf8f2";
   ctx.fillRect(0, 0, paper.width, paper.height);
@@ -37,9 +38,9 @@ function drawPostcard(paper, image, flower, label, text, lang, art) {
   // A flower postmark with three cancellation lines.
   ctx.save();
   if (jp) {
-    const scale = wide ? .56 : .85;
+    const scale = wide ? .46 : .85;
     // Keep the postmark in the open corner opposite the verse.
-    ctx.translate(wide ? 595 : portrait.shift > 0 ? 374 : 990, wide ? 102 : 180);
+    ctx.translate(wide ? print.stamp : print.shift > 0 ? 374 : 990, wide ? 87 : 180);
     ctx.scale(scale, scale);
   } else if (wide) {
     ctx.translate(1076, 108);
@@ -67,22 +68,20 @@ function drawPostcard(paper, image, flower, label, text, lang, art) {
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
   ctx.filter = "contrast(1.035) saturate(.86)";
-  if (jp && wide) ctx.drawImage(image, 56, 153, 646, 323);
-  else if (portrait) ctx.drawImage(image, (paper.width - portrait.width) / 2, portrait.top,
-    portrait.width, portrait.width / 2);
+  if (jp) ctx.drawImage(image, print.left, print.top, print.width, print.width / 2);
   else if (wide) ctx.drawImage(image, 326, 42, 548, 274);
   else ctx.drawImage(image, 85, 330, 1030, 515);
   ctx.restore();
 
   ctx.textAlign = "center";
-  if (jp) drawJapaneseVerse(ctx, ja, portrait, label, text);
+  if (jp) drawJapaneseVerse(ctx, ja, wide, print, label, text);
   else drawEnglishVerse(ctx, wide, label, text);
 
   ctx.fillStyle = "#26251f";
   ctx.letterSpacing = wide ? "-1px" : "-2px";
   ctx.font = wide ? "500 30px PrintRoman" : "500 54px Newsreader, Georgia, serif";
-  const x = jp && wide ? 379 : 600;
-  const y = jp ? (wide ? 546 : 1660) : (wide ? 580 : 1620);
+  const x = jp ? print.left + print.width / 2 : 600;
+  const y = jp ? (wide ? 576 : 1660) : (wide ? 580 : 1620);
   ctx.fillText("claudflore.com", x, y);
   if (jp) {
     const offset = ctx.measureText("claudflore.com").width / 2 + (wide ? 24 : 36);
@@ -176,17 +175,18 @@ function verticalColumn(text, tracking) {
   return { cells, step: 1 + tracking, length: cells.length + (cells.length - 1) * tracking };
 }
 
-function paintColumn(ctx, column, size, x, top) {
+function paintColumn(ctx, column, size, x, top, halo = false) {
   ctx.font = "400 " + size + "px CardVertical, Mincho";
   // Shippori Mincho's vertical origin is 880 units above the baseline
   // in a 1000-unit em. Keep punctuation in its designed corner.
   column.cells.forEach((glyph, i) => {
-    ctx.fillText(glyph, x, top + (i * column.step + .88) * size);
+    const y = top + (i * column.step + .88) * size;
+    if (halo) ctx.strokeText(glyph, x, y);
+    ctx.fillText(glyph, x, y);
   });
 }
 
-function drawJapaneseVerse(ctx, ja, portrait, label, text) {
-  const wide = !portrait;
+function drawJapaneseVerse(ctx, ja, wide, print, label, text) {
   ctx.save();
   const columns = [];
   let extent = 0;
@@ -208,35 +208,55 @@ function drawJapaneseVerse(ctx, ja, portrait, label, text) {
   const sealHeight = sealSize * (seal.length + 1.36);
   // Fit the poem and seal as one block. For the portrait, anchor the
   // longest column in the picture and leave room above for the postmark.
-  const bottom = portrait && portrait.top + portrait.width * portrait.depth;
-  const width = wide ? 408 : 968;
-  const height = wide ? 488 : bottom - 292;
-  const gap = 1.15;
+  const bottom = !wide && print.top + print.width * print.depth;
+  const width = wide ? 480 : 968;
+  // A verse between two subjects shares its column with the signature.
+  const centered = wide && print.side === 0;
+  const height = centered ? 454 : wide ? 506 : bottom - 292;
+  const gap = wide && print.side < 0 ? .75 : 1.15;
   const span = columns.at(-1).offset + 1 + gap;
-  const size = Math.min(wide ? 46 : 82, height / extent, (width - sealWidth) / span);
+  const size = Math.min(wide ? 48 : 82, height / extent, (width - sealWidth) / span);
   const half = (span * size + sealWidth) / 2;
   const room = width / 2 - half;
-  const right = wide ? 920 + half
-    : 600 + half + Math.max(-room, Math.min(room, portrait.shift * portrait.width));
+  const right = wide ? Math.max(88 + 2 * half, Math.min(1112, print.center + half))
+    : 600 + half + Math.max(-room, Math.min(room, print.shift * print.width));
   const blockHeight = Math.max(extent * size, sealHeight);
-  const top = wide ? 315 - blockHeight / 2 : bottom - blockHeight;
+  const top = wide ? (centered ? 290 : 315) - blockHeight / 2 : bottom - blockHeight;
   const first = right - sealWidth - (gap + .5) * size;
   ctx.save();
-  if (portrait) {
-    ctx.shadowColor = "#faf8f2";
-    ctx.shadowBlur = size * .18;
+  if (wide) {
+    // Let the outer edge of the drawing fade into the paper under the verse.
+    if (!centered) {
+      const dir = print.side;
+      const edge = dir < 0 ? first : right - 2 * half + size / 2;
+      const wash = ctx.createLinearGradient(edge - dir * 2.3 * size, 0, edge + dir * 2.9 * size, 0);
+      wash.addColorStop(0, "rgba(250,248,242,0)");
+      wash.addColorStop(1, "#faf8f2");
+      ctx.fillStyle = wash;
+      ctx.fillRect(print.left, print.top, print.width, print.width / 2);
+    }
+    ctx.lineJoin = "round";
+    ctx.lineWidth = size * .14;
+    ctx.strokeStyle = "rgba(250,248,242,.94)";
   }
+  ctx.shadowColor = "#faf8f2";
+  ctx.shadowBlur = size * .18;
   for (const { column, offset, indent } of columns) {
     ctx.fillStyle = indent ? "#48473f" : "#26251f";
-    paintColumn(ctx, column, size, first - offset * size, top + indent * size);
+    paintColumn(ctx, column, size, first - offset * size, top + indent * size, wide);
   }
   ctx.restore();
 
-  ctx.strokeStyle = ctx.fillStyle = "#bc4126";
+  ctx.strokeStyle = "#bc4126";
   ctx.lineWidth = wide ? 1.6 : 2.4;
   ctx.beginPath();
   ctx.roundRect(right - sealWidth, top, sealWidth, sealHeight, sealSize * .22);
+  if (wide) {
+    ctx.fillStyle = "#faf8f2";
+    ctx.fill();
+  }
   ctx.stroke();
+  ctx.fillStyle = "#bc4126";
   paintColumn(ctx, seal, sealSize, right - sealWidth / 2, top + sealSize * .68);
   ctx.restore();
 }

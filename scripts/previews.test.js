@@ -65,6 +65,30 @@ test("Japanese portrait verses start above the print and end within it", () => {
   }
 });
 
+test("every wide Japanese preview places the verse over the illustration", () => {
+  const paper = createCanvas(1200, 630);
+  const ctx = paper.getContext("2d");
+  const art = createCanvas(1, 1);
+  const flower = createCanvas(1, 1);
+  for (const [key, page] of japanese.pages) {
+    let print;
+    const glyphs = [];
+    ctx.drawImage = (image, x, y, width, height) => {
+      if (image === art) print = { x, y, width, height };
+    };
+    ctx.fillText = (glyph, x, y) => glyphs.push({ glyph, x, y });
+    const label = page.n ? JA.caseNumber(page.n) : page.label;
+    drawPostcard(paper, art, flower, label, page.text, "ja", page.art);
+    // Only count the verse, excluding the seal and signature drawn after it.
+    const text = page.text.replaceAll("\n", "");
+    const verse = glyphs.slice(0, [...text].length);
+    assert.equal(verse.map(g => g.glyph).join(""), text, key);
+    assert.ok(verse.some(({ x, y }) => x > print.x && x < print.x + print.width &&
+      y > print.y && y < print.y + print.height), key);
+    assert.ok(glyphs.every(({ x, y }) => x > 18 && x < 1182 && y > 18 && y < 612), key);
+  }
+});
+
 for (const { lang, pages } of [english, japanese]) {
   test(lang + " previews are complete without running the reader", async () => {
     const prefix = lang === "ja" ? "/ja" : "";

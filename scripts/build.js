@@ -62,7 +62,7 @@ async function buildEdition({ lang, pages, previewFor }, flower) {
     const image = await loadImage("assets/" + art + ".webp");
     const paper = createCanvas(width, height);
     const folio = lang === "ja" && n ? JA.caseNumber(n) : label;
-    drawPostcard(paper, image, flower, folio, text, lang);
+    drawPostcard(paper, image, flower, folio, text, lang, art);
     writeFileSync("dist" + new URL(preview.image).pathname, await paper.encode("jpeg", 92));
     const folder = "dist" + koanPath(key, lang);
     mkdirSync(folder, { recursive: true });

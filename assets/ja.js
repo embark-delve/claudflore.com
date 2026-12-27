@@ -28,6 +28,25 @@ const postcardPositions = {
   cicada: [-.09, .09], ladybird: [-.05, .14], whale: [.21, .17]
 };
 
+// Wide previews place the verse in the open side of the drawing.
+// Each triple gives the verse center, image width and postmark center in pixels.
+const previewPositions = {
+  thought: [263, 958, 579], maples: [942, 870, 562], reflection: [960, 900, 219],
+  bubble: [240, 932, 1082], petals: [963, 966, 208], gate: [205, 989, 614],
+  lighthouse: [910, 996, 694], lens: [272, 970, 1081], teahouse: [968, 856, 690],
+  goldfish: [958, 897, 225], bloom: [222, 970, 680], absence: [943, 941, 212],
+  ink: [962, 907, 452], wave: [957, 972, 720], snail: [250, 954, 1080],
+  peony: [961, 861, 227], chimes: [600, 985, 903], edge: [960, 947, 574],
+  oracle: [254, 907, 1064], delta: [966, 918, 503], tea: [972, 862, 640],
+  torii: [976, 809, 623], infinity: [940, 890, 554], seal: [249, 841, 1068],
+  cache: [929, 866, 224], cloud: [945, 890, 212], tortoise: [952, 980, 750],
+  spring: [956, 946, 540], dew: [955, 950, 575], postbox: [262, 994, 683],
+  letter: [246, 956, 694], pollen: [966, 934, 420], path: [942, 932, 497],
+  dandelion: [942, 900, 431], garden: [981, 953, 630], snow: [965, 974, 228],
+  moon: [970, 827, 218], quill: [954, 859, 233], ferry: [244, 897, 622],
+  cicada: [232, 842, 684], ladybird: [980, 865, 491], whale: [969, 935, 211]
+};
+
 // The artwork identifies each verse independently of its place in the index.
 const JA = {
   // Read numbered Japanese koans as cases in a collection, e.g. 第三十一則.
@@ -46,6 +65,15 @@ const JA = {
     // Hidden verses reuse the same art with different column breaks.
     const [shift, depth] = postcardPositions[art] || [0, .08];
     return text === this.verses[art] ? { shift, depth } : { shift: 0, depth: .05 };
+  },
+
+  previewPlacement(art) {
+    const [center, width, stamp] = previewPositions[art] || [970, 850, 232];
+    // Anchor the print opposite the verse, leaving room for the signature below.
+    const side = Math.sign(center - 600);
+    const left = side < 0 ? 1154 - width : side > 0 ? 46 : (1200 - width) / 2;
+    const top = Math.min(548 - width / 2, 330 - width / 4);
+    return { center, width, stamp, left, top, side };
   },
 
   verses: {
