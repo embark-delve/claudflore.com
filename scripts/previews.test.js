@@ -55,6 +55,19 @@ test("the Japanese reader can distinguish the current case from the collection t
   assert.equal(JA.caseNumber(count, "全"), "全四十二則");
 });
 
+test("Japanese index breaks preserve the opening and stay out of the reader", () => {
+  for (const { n, text } of japanese.pages.values()) {
+    if (!n) continue;
+    const opening = text.split("\n\n")[0];
+    assert.doesNotMatch(text, /[|~]/);
+    assert.equal(JA.indexColumns(opening).join(""), opening);
+    assert.equal(JA.columns(opening).join(""), opening);
+  }
+  const opening = JA.verses.letter.split("\n\n")[0];
+  assert.deepEqual(JA.indexColumns(opening), ["二つの母音が", "席を入れ替えた。"]);
+  assert.deepEqual(JA.columns(opening), [opening]);
+});
+
 test("Japanese cards and previews set Claude upright in a single column", () => {
   const blank = createCanvas(1, 1);
   for (const height of [1800, 630]) {

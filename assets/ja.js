@@ -1,11 +1,14 @@
-// Bars mark vertical column breaks for the reader and cards. The index,
-// clipboard and link metadata keep the original text and newlines.
+// | starts a new column in all vertical settings. ~ adds a break only
+// in the narrower index. Neither mark belongs to the verse itself.
 const jaColumns = new Map();
+const jaIndexColumns = new Map();
 function verse(marked) {
   for (const paragraph of marked.split("\n\n")) {
-    if (paragraph.includes("|")) jaColumns.set(paragraph.replaceAll("|", ""), paragraph.split("|"));
+    const text = paragraph.replace(/[|~]/g, "");
+    if (paragraph.includes("|")) jaColumns.set(text, paragraph.replaceAll("~", "").split("|"));
+    if (paragraph.includes("~")) jaIndexColumns.set(text, paragraph.split(/[|~]/));
   }
-  return marked.replaceAll("|", "");
+  return marked.replace(/[|~]/g, "");
 }
 
 // Each 4 × 6 card places the verse in the open space of its illustration.
@@ -61,6 +64,10 @@ const JA = {
     return jaColumns.get(paragraph) || [paragraph];
   },
 
+  indexColumns(opening) {
+    return jaIndexColumns.get(opening) || this.columns(opening);
+  },
+
   postcardPlacement(art, text) {
     // Hidden verses reuse the same art with different column breaks.
     const [shift, depth] = postcardPositions[art] || [0, .08];
@@ -79,42 +86,42 @@ const JA = {
   verses: {
     thought: verse("このサイトは、|心に浮かんだ誰とも|無関係です。\n\nその心は、あなたのものです。"),
     maples: "あと少し。\n\nその少しが、違いだ。",
-    reflection: verse("意味と意味は、似ることがある。\n\n似るのは機能か、|偶然か、意図か、必然か。"),
-    bubble: verse("この作品は、|あなたの想像どおりであり、|そうでもない。\n\n観測すれば、その重ね合わせは|崩れるかもしれない。"),
-    petals: "Cloudflareではない。\nClaudeでもない。\n花でもない。\n\n無縁でもない。",
-    gate: "間違えてここに来たのなら、\n\n間違いのほうが先に着いた。",
-    lighthouse: verse("このドメインは存在する。\n\nそこから先の推論は、|すべて外部依存だ。"),
+    reflection: verse("意味と意味は、~似ることがある。\n\n似るのは機能か、|偶然か、意図か、必然か。"),
+    bubble: verse("この作品は、|あなたの想像~どおりであり、|そうでもない。\n\n観測すれば、その重ね合わせは|崩れるかもしれない。"),
+    petals: verse("Cloudflare~ではない。\nClaudeでもない。\n花でもない。\n\n無縁でもない。"),
+    gate: verse("間違えて~ここに来たのなら、\n\n間違いのほうが先に着いた。"),
+    lighthouse: verse("このドメインは~存在する。\n\nそこから先の推論は、|すべて外部依存だ。"),
     lens: verse("解釈は|クライアント側の|処理である。"),
-    teahouse: verse("ここで提供するのは、|明記したサービスだけです。\n\n提携関係は、|ご想像の中にしかありません。"),
+    teahouse: verse("ここで提供するのは、|明記したサービス~だけです。\n\n提携関係は、|ご想像の中にしかありません。"),
     goldfish: verse("いちばん皮肉な結末が、|いちばん起こりやすい。|（イーロン）"),
-    bloom: "ファイアウォールは花の夢を見る。\n\n花は稼働時間の夢を見る。",
+    bloom: verse("ファイアウォールは~花の夢を見る。\n\n花は稼働時間の夢を見る。"),
     absence: "ロゴがないと、\n\n頭の中にブランドが現れる。",
-    ink: verse("誤字が一字、バーに入った。\n\nバーテンダーが聞く。|「故意だと証明できるものは？」"),
-    wave: "システムは明快さを求める。\n\n公案は帯域を差し出す。",
+    ink: verse("誤字が一字、~バーに入った。\n\nバーテンダーが聞く。|「故意だと証明できるものは？」"),
+    wave: verse("システムは~明快さを求める。\n\n公案は帯域を差し出す。"),
     snail: "ページは一瞬で開く。\n\n理解にはレート制限がある。",
-    peony: verse("クラウドでも、モデルでも、|花でもない。\n\n言葉が頭を垂れたときだけ、|Claudfloreと呼べ。"),
-    chimes: verse("モデルが答えだと思っている。\n\nだが、Claudfloreは|問いと答えのあいだの一拍だ。"),
-    edge: verse("エッジでは、最初のパケットが|送られる前にひざまずき、\n\nオリジンは生まれる前に|一礼する。"),
-    oracle: verse("ひとつの誤字が、|祈りとなって神託を求めた。\n\n返ってきたのは訂正ではなく、|静けさだった。"),
+    peony: verse("クラウドでも、~モデルでも、|花でもない。\n\n言葉が頭を垂れたときだけ、|Claudfloreと呼べ。"),
+    chimes: verse("モデルが答えだと~思っている。\n\nだが、Claudfloreは|問いと答えのあいだの一拍だ。"),
+    edge: verse("エッジでは、~最初のパケットが|送られる前に~ひざまずき、\n\nオリジンは生まれる前に|一礼する。"),
+    oracle: verse("ひとつの誤字が、|祈りとなって~神託を求めた。\n\n返ってきたのは訂正ではなく、|静けさだった。"),
     delta: verse("オリジンでは、|どの経路も問いである。\n\nエッジでは、どの問いにも|半ば答えが出ている。"),
     tea: verse("リクエストは言う。|「これを出せ」\nこの茶屋は言う。|「頼んだ人にお茶を出せ」"),
     torii: verse("間のないプロンプトは、|ただの鍵。\n\n間を置けば、|プロンプトは門になる。"),
     infinity: verse("心が答えると思っている。|流れの中で、|同じ問いが続いていく。"),
     seal: verse("エッジでは、|信頼はチェックサム。\n\nペイロードだけでなく、|沈黙も検証せよ。"),
     cache: verse("キャッシュは池だ。\n\n静けさが覚えるまで、|問いは波紋を描く。"),
-    cloud: verse("二つのヘッダーのあいだに、|ひと呼吸。\n\nどのページが届いたか、|その息だけが知っている。"),
-    tortoise: "急がぬ経路は、すでに安全だ。\n\n急がせることは、最古の攻撃だ。",
-    spring: "キャッシュを空にすると、\n\nどの答えも新しい問いになる。",
+    cloud: verse("二つのヘッダーの~あいだに、|ひと呼吸。\n\nどのページが届いたか、|その息だけが知っている。"),
+    tortoise: verse("急がぬ経路は、~すでに安全だ。\n\n急がせることは、最古の攻撃だ。"),
+    spring: verse("キャッシュを~空にすると、\n\nどの答えも新しい問いになる。"),
     dew: "真実に満ちた応答が、\n\n跡ひとつ残さぬこともある。",
     postbox: "宛先は間違っていた。\n\n花たちはあなたを待っていた。",
-    letter: "二つの母音が席を入れ替えた。\n\nあなたはここに降り立った。",
-    pollen: "蜂はすべてのクッキーを拒否した。\n\n花粉は受け取った。",
+    letter: verse("二つの母音が~席を入れ替えた。\n\nあなたはここに降り立った。"),
+    pollen: verse("蜂はすべての~クッキーを~拒否した。\n\n花粉は受け取った。"),
     path: "履歴は消した。\n\n草むらの小道は残った。",
     dandelion: "風がソースを表示した。\n\n今ではあたり一面、たんぽぽだ。",
-    garden: "庭が位置情報を求めてきた。\n\n「ここ」と答えた。",
+    garden: verse("庭が位置情報を~求めてきた。\n\n「ここ」と答えた。"),
     snow: verse("Claudeに|詩を短くしてと頼んだ。\n\n雪が降った。"),
     moon: verse("月はClaudeの|コンテキストウィンドウに|収まった。\n\n昨夜は収まらなかった。"),
-    quill: verse("Claudeが架空の鳥を一羽、|生み出した。\n\n今朝、その鳥が帰ってきた。"),
+    quill: verse("Claudeが~架空の鳥を一羽、|生み出した。\n\n今朝、その鳥が帰ってきた。"),
     ferry: verse("Claudeに|千のトークンを渡した。\n\n渡し守は、|ひとつでいいと言った。"),
     cicada: verse("Claudeは一秒で|俳句を詠んだ。\n\n蝉は詠み始めるまでに|十七年かかった。"),
     ladybird: verse("Claude Codeが|バグを見つけた。\n\n窓を開けた。"),

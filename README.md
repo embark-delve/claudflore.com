@@ -11,6 +11,7 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 - **Again** shuffles. Use the arrows to step through the collection or **Index** to jump to an entry.
 - On desktop and on phones in portrait mode, the verse overlaps the illustration in both languages. In English, the drawing sits between the opening and the italic reply. In Japanese, the columns descend into the open space in the drawing. Very short desktop windows keep the compact side-by-side layout.
 - **日本語** in the footer opens the same koan in Japanese. The Japanese reader, postcards and link previews use vertical type (縦書き). Read each column from top to bottom, starting on the right. The reader’s seal shows the current koan and the total (第二十三則 and 全四十二則 for koan 23 of 42). **English** switches back.
+- In the Japanese index (**目次**), read the vertical openings from right to left across each row and scroll down for more. A red seal marks the current koan.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
 - **Share** opens an illustrated 1200 × 1800 PNG postcard. Share or copy the image where supported, save it, or copy the public link. Hidden koans without a permalink offer **Copy text**. The browser's Print command still makes a 4 × 6 inch art card.
@@ -40,7 +41,7 @@ English postcards and link previews overlap the verse and illustration. Adjust e
 - For portrait postcards, the first two values set the horizontal center of the opening and how far it extends into the top of the drawing. The next two do the same for the italic reply at the bottom. The English reader scales these values to the illustration width and normally uses 90% of the overlap. Desktop adjustments for individual drawings live in `assets/reader.css`.
 - For wide previews, the final three values set the horizontal center of the verse, the illustration width and the horizontal center of the flower postmark. A verse center of 600 places the lines between two subjects, as in the wind chimes.
 
-Add Japanese verses and descriptions under the same art name in `assets/ja.js`. To choose a column break for the reader, postcards and previews, wrap the text in `verse(...)` and mark each break with `|`. The index, copied text and link metadata keep the original wording without those marks.
+Add Japanese verses and descriptions under the same art name in `assets/ja.js`. Wrap the text in `verse(...)` and use `|` to start a new column in the reader, index, postcards and previews. Use `~` for extra column breaks in the narrower index. Both marks are stripped from the verse, copied text and link metadata.
 
 Japanese postcards, 4 × 6 prints and wide link previews place the verse over the illustration and keep the current number in the seal. Adjust each illustration in `assets/ja.js`.
 
