@@ -34,6 +34,11 @@ Open [koan 31](http://127.0.0.1:8000/koan/31/), its [Japanese edition](http://12
 
 Append entries to `KOANS` in `assets/koans.js` so existing numbered links keep working. Use a blank line between the opening and the italic reply. Give each entry a unique `art` name and a description in `illustrations`. Both the reader and the preview build use this file and the postcard layout in `assets/postcard.js`.
 
+English postcards and link previews overlap the verse and illustration. Adjust each drawing in `englishPositions` in `assets/postcard.js`. All measurements are in pixels on a 1200-pixel-wide canvas.
+
+- For portrait postcards, the first two values set the horizontal center of the opening and how far it extends into the top of the drawing. The next two do the same for the italic reply at the bottom.
+- For wide previews, the final three values set the horizontal center of the verse, the illustration width and the horizontal center of the flower postmark. A verse center of 600 places the lines between two subjects, as in the wind chimes.
+
 Add Japanese verses and descriptions under the same art name in `assets/ja.js`. To choose a column break for the reader, postcards and previews, wrap the text in `verse(...)` and mark each break with `|`. The index, copied text and link metadata keep the original wording without those marks.
 
 Japanese postcards, 4 × 6 prints and wide link previews place the verse over the illustration and keep the current number in the seal. Adjust each illustration in `assets/ja.js`.
