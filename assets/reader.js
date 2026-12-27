@@ -406,9 +406,10 @@ function openIndex() {
       thumb.src = "assets/thumbs/" + art + ".webp";
       thumb.alt = "";
       const ordinal = document.createElement("span");
-      ordinal.textContent = number(index + 1);
+      ordinal.textContent = japanese ? JA.caseNumber(index + 1) : number(index + 1);
       const preview = document.createElement("span");
-      preview.textContent = text.split("\n\n")[0].replaceAll("\n", " ");
+      const opening = text.split("\n\n")[0];
+      preview.textContent = japanese ? JA.indexColumns(opening).join("\n") : opening.replaceAll("\n", " ");
       button.append(ordinal, thumb, preview);
       button.addEventListener("click", () => {
         read(index + 1);
