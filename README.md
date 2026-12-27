@@ -36,7 +36,10 @@ Append entries to `KOANS` in `assets/koans.js` so existing numbered links keep w
 
 Add Japanese verses and descriptions under the same art name in `assets/ja.js`. To choose a column break for the reader, postcards and previews, wrap the text in `verse(...)` and mark each break with `|`. The index, copied text and link metadata keep the original wording without those marks.
 
-Japanese portrait postcards and 4 × 6 prints place the verse over the illustration and keep the current number in the seal. Adjust `postcardPositions` in `assets/ja.js` for each illustration. The first value shifts the verse horizontally from center. The second sets how far it extends into the artwork. Both are fractions of the image width. Wide link previews keep the artwork and verse side by side.
+Japanese postcards, 4 × 6 prints and wide link previews place the verse over the illustration and keep the current number in the seal. Adjust each illustration in `assets/ja.js`.
+
+- For portrait cards, `postcardPositions` gives the horizontal shift from center and how far the verse extends into the artwork. Both are fractions of the image width.
+- For wide previews, `previewPositions` gives the horizontal center of the verse and seal, the illustration width and the horizontal center of the flower postmark, all in pixels. Set the first value to 600 to center the verse between two subjects.
 
 The reader uses a local subset of [Shippori Mincho Regular](https://github.com/google/fonts/tree/main/ofl/shipporimincho) under the [SIL Open Font License](assets/shippori-mincho-OFL.txt). When adding kanji, refresh the subset from the original TTF with FontTools and Brotli installed.
 
