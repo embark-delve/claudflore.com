@@ -26,7 +26,10 @@
 </head>
 <body>
   <header>
-    <h1><button id="flower" type="button" aria-label="Flower" data-ja-label="花" aria-controls="artistNote" aria-expanded="false"><img src="assets/flower.svg" alt="" width="34" height="34"></button>claudflore</h1>
+    <div class="imprint">
+      <h1><button id="flower" type="button" aria-label="Flower" data-ja-label="花" aria-controls="artistNote" aria-expanded="false"><img src="assets/flower.svg" alt="" width="34" height="34"></button>claudflore</h1>
+      <p class="project-caption" data-ja="四十二の公案で綴るアート作品">An art project in 42 koans</p>
+    </div>
     <span id="repoCorner" aria-hidden="true"></span>
     <a id="repoLink" href="https://github.com/embark-delve/claudflore.com" target="_blank" rel="noopener noreferrer" aria-label="Claudflore on GitHub (opens in a new tab)" data-ja-label="GitHub で Claudflore を開く（新しいタブ）">
       <img src="assets/github-mark.svg" width="22" height="22" alt="">
@@ -90,10 +93,7 @@
       </svg>
       <span data-ja="自動再生">Autoplay</span>
     </button>
-    <div class="colophon">
-      <span class="aside" data-ja="解釈はクライアント側で">interpretation is client-side</span>
-      <a id="language" href="?lang=ja" lang="ja" hreflang="ja">日本語</a>
-    </div>
+    <a id="language" href="?lang=ja" lang="ja" hreflang="ja">日本語</a>
     <button id="share" aria-haspopup="dialog" aria-controls="postcard" title="Share postcard" data-ja-title="絵はがきを共有">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 14V3m-4.5 4.5L12 3l4.5 4.5M7 10H5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 19 10h-2"/>
@@ -102,7 +102,7 @@
     </button>
     <small class="fine-print">
       <span data-ja="Claude は Anthropic, PBC の商標、Cloudflare は Cloudflare, Inc. の商標です。">Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare, Inc.</span>
-      <span data-ja="Claudflore は両社とは関係のない独立したアートプロジェクトです。">Claudflore is an independent art project, unaffiliated with either company.</span>
+      <span data-ja="Claudflore は両社とは無関係です。">Claudflore is independent of both companies.</span>
     </small>
   </footer>
 
@@ -119,7 +119,7 @@
 
   <dialog id="library" aria-labelledby="indexTitle">
     <div class="index-heading">
-      <h2 id="indexTitle" data-ja="公案の目次">Koan index</h2>
+      <h2 id="indexTitle"><span data-ja="公案の目次">Koan index</span><span class="volume" data-ja="全42則"></span></h2>
       <button id="close" autofocus aria-label="Close index" data-ja-label="目次を閉じる" title="Close index (Esc)" data-ja-title="目次を閉じる（Esc）">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
       </button>
