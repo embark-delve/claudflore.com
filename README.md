@@ -9,6 +9,7 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 ## Reading
 
 - **Again** shuffles. Use the arrows to step through the collection or **Index** to jump to an entry.
+- In portrait mode on phones, the English reader places the illustration between the opening and the italic reply. The lines overlap the edges of the drawing, as they do on the postcard.
 - **日本語** in the footer opens the same koan in Japanese. The Japanese reader, postcards and link previews use vertical type (縦書き). Read each column from top to bottom, starting on the right. The reader’s seal shows the current koan and the total (第二十三則 and 全四十二則 for koan 23 of 42). **English** switches back.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
@@ -36,7 +37,7 @@ Append entries to `KOANS` in `assets/koans.js` so existing numbered links keep w
 
 English postcards and link previews overlap the verse and illustration. Adjust each drawing in `englishPositions` in `assets/postcard.js`. All measurements are in pixels on a 1200-pixel-wide canvas.
 
-- For portrait postcards, the first two values set the horizontal center of the opening and how far it extends into the top of the drawing. The next two do the same for the italic reply at the bottom.
+- For portrait postcards, the first two values set the horizontal center of the opening and how far it extends into the top of the drawing. The next two do the same for the italic reply at the bottom. The English phone reader scales these four values to the illustration width and uses 90% of the overlap to leave room for text wrapping.
 - For wide previews, the final three values set the horizontal center of the verse, the illustration width and the horizontal center of the flower postmark. A verse center of 600 places the lines between two subjects, as in the wind chimes.
 
 Add Japanese verses and descriptions under the same art name in `assets/ja.js`. To choose a column break for the reader, postcards and previews, wrap the text in `verse(...)` and mark each break with `|`. The index, copied text and link metadata keep the original wording without those marks.

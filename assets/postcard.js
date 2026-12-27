@@ -129,8 +129,12 @@ const englishPositions = {
   whale:      [692, 117, 664, 136, 896, 816, 215]
 };
 
+function englishPlacement(art) {
+  return englishPositions[art] || [600, 76, 600, 76, 890, 780, 225];
+}
+
 function englishLayout(ctx, wide, art, text) {
-  const [start, enter, end, rise, center, width, stamp] = englishPositions[art] || [600, 76, 600, 76, 890, 780, 225];
+  const [start, enter, end, rise, center, width, stamp] = englishPlacement(art);
   const middle = wide && center === 600;
   const x = wide ? (middle ? 625 : center) : start;
   const measure = middle ? 321 : Math.min(518, 2 * (Math.min(x, 1200 - x) - 70));
