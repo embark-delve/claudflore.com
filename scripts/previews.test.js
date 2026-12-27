@@ -9,6 +9,36 @@ const drawPostcard = require("../assets/postcard.js");
 const english = edition();
 const japanese = edition(JA);
 
+test("English postcards and link previews overlap the print without dropping text", () => {
+  const art = createCanvas(1, 1);
+  const flower = createCanvas(1, 1);
+  for (const height of [1800, 630]) {
+    const paper = createCanvas(1200, height);
+    const ctx = paper.getContext("2d");
+    const inset = height === 630 ? 18 : 43;
+    for (const [key, page] of english.pages) {
+      let print;
+      const rows = [];
+      ctx.drawImage = (image, x, y, w, h) => {
+        if (image === art) print = { x, y, w, h };
+      };
+      ctx.strokeText = () => {};
+      ctx.fillText = (line, x, y) => {
+        const half = ctx.measureText(line).width / 2;
+        assert.ok(x - half > inset && x + half < paper.width - inset, key + " " + line);
+        assert.ok(y > inset && y < height - inset, key + " " + line);
+        if (line !== page.label.toUpperCase() && line !== "claudflore.com") {
+          rows.push({ line, left: x - half, right: x + half, y });
+        }
+      };
+      drawPostcard(paper, art, flower, page.label, page.text, "en", page.art);
+      assert.equal(rows.map(row => row.line).join(" "), page.text.replace(/\s+/g, " "), key);
+      assert.ok(rows.some(row => row.left < print.x + print.w && row.right > print.x &&
+        row.y > print.y && row.y < print.y + print.h), key);
+    }
+  }
+});
+
 test("every English page has a Japanese counterpart with the same illustration", () => {
   assert.deepEqual([...english.pages.keys()], [...japanese.pages.keys()]);
   for (const [key, page] of english.pages) {

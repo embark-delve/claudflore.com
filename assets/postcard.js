@@ -26,8 +26,9 @@ function drawPostcard(paper, image, flower, label, text, lang, art) {
   const wide = paper.width > paper.height;
   const jp = lang === "ja";
   const ja = jp && (typeof module === "undefined" ? JA : require("./ja.js"));
-  const print = jp && (wide ? ja.previewPlacement(art)
-    : { ...ja.postcardPlacement(art, text), width: 1080, left: 60, top: 990 });
+  const print = !jp ? englishLayout(ctx, wide, art, text)
+    : wide ? ja.previewPlacement(art)
+    : { ...ja.postcardPlacement(art, text), width: 1080, left: 60, top: 990 };
   const inset = wide ? 18 : 43;
   ctx.fillStyle = "#faf8f2";
   ctx.fillRect(0, 0, paper.width, paper.height);
@@ -37,17 +38,10 @@ function drawPostcard(paper, image, flower, label, text, lang, art) {
 
   // A flower postmark with three cancellation lines.
   ctx.save();
-  if (jp) {
-    const scale = wide ? .46 : .85;
-    // Keep the postmark in the open corner opposite the verse.
-    ctx.translate(wide ? print.stamp : print.shift > 0 ? 374 : 990, wide ? 87 : 180);
-    ctx.scale(scale, scale);
-  } else if (wide) {
-    ctx.translate(1076, 108);
-    ctx.scale(.62, .62);
-  } else {
-    ctx.translate(982, 208);
-  }
+  const scale = wide ? .46 : .85;
+  const stamp = print.stamp ?? (print.shift > 0 ? 374 : 990);
+  ctx.translate(stamp, wide ? 87 : 180);
+  ctx.scale(scale, scale);
   ctx.rotate(-.18);
   ctx.strokeStyle = "#dc5436";
   ctx.lineWidth = 3;
@@ -68,104 +62,197 @@ function drawPostcard(paper, image, flower, label, text, lang, art) {
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
   ctx.filter = "contrast(1.035) saturate(.86)";
-  if (jp) ctx.drawImage(image, print.left, print.top, print.width, print.width / 2);
-  else if (wide) ctx.drawImage(image, 326, 42, 548, 274);
-  else ctx.drawImage(image, 85, 330, 1030, 515);
+  ctx.drawImage(image, print.left, print.top, print.width, print.width / 2);
   ctx.restore();
 
   ctx.textAlign = "center";
   if (jp) drawJapaneseVerse(ctx, ja, wide, print, label, text);
-  else drawEnglishVerse(ctx, wide, label, text);
+  else drawEnglishVerse(ctx, wide, print, label);
 
   ctx.fillStyle = "#26251f";
   ctx.letterSpacing = wide ? "-1px" : "-2px";
   ctx.font = wide ? "500 30px PrintRoman" : "500 54px Newsreader, Georgia, serif";
-  const x = jp ? print.left + print.width / 2 : 600;
-  const y = jp ? (wide ? 576 : 1660) : (wide ? 580 : 1620);
+  const x = print.left + print.width / 2;
+  const y = wide ? 576 : 1660;
   ctx.fillText("claudflore.com", x, y);
-  if (jp) {
-    const offset = ctx.measureText("claudflore.com").width / 2 + (wide ? 24 : 36);
-    ctx.fillStyle = "#cfc6b4";
-    for (const dir of [-1, 1]) {
-      ctx.fillRect(x + dir * offset, y - (wide ? 10 : 17), dir * (wide ? 68 : 90), 2);
-    }
+  const offset = ctx.measureText("claudflore.com").width / 2 + (wide ? 24 : 36);
+  ctx.fillStyle = "#cfc6b4";
+  for (const dir of [-1, 1]) {
+    ctx.fillRect(x + dir * offset, y - (wide ? 10 : 17), dir * (wide ? 68 : 90), 2);
   }
 }
 
-function drawEnglishVerse(ctx, wide, label, text) {
+// Portrait rows give the center and overlap of each stanza. The last three
+// values place the verse, artwork and postmark on the wide print. All in px.
+const englishPositions = {
+  thought:    [420,  84, 705, 116, 311, 748, 710],
+  maples:     [600, 138, 600, 120, 884, 790, 490],
+  reflection: [600,  73, 580, 110, 887, 754, 217],
+  bubble:     [465, 103, 725, 123, 320, 798, 1073],
+  petals:     [762, 142, 587, 107, 905, 858, 221],
+  gate:       [485,  88, 698, 108, 313, 816, 680],
+  lighthouse: [796, 194, 600, 133, 880, 929, 220],
+  lens:       [438, 144, 600,  70, 318, 820, 1080],
+  teahouse:   [600,  72, 600,  80, 888, 732, 486],
+  goldfish:   [503, 100, 600,  84, 879, 791, 232],
+  bloom:      [555, 110, 454, 112, 295, 780, 780],
+  absence:    [682, 126, 562, 106, 898, 832, 215],
+  ink:        [578, 127, 603, 105, 894, 785, 420],
+  wave:       [694, 126, 700, 103, 886, 859, 523],
+  snail:      [687, 146, 455, 104, 303, 816, 1062],
+  peony:      [521,  77, 696,  88, 917, 745, 212],
+  chimes:     [702, 103, 600,  89, 600, 978, 1095],
+  edge:       [692, 109, 700, 115, 886, 805, 531],
+  oracle:     [497, 100, 509,  99, 310, 748, 1059],
+  delta:      [735, 132, 565,  78, 897, 830, 464],
+  tea:        [775, 119, 600,  78, 895, 784, 557],
+  torii:      [716, 105, 490,  97, 881, 739, 512],
+  infinity:   [539,  99, 600,  80, 891, 777, 505],
+  seal:       [586, 106, 600,  88, 296, 744, 1062],
+  cache:      [701, 119, 610, 118, 896, 779, 235],
+  cloud:      [516,  78, 671, 115, 893, 811, 221],
+  tortoise:   [626,  99, 721, 116, 881, 816, 568],
+  spring:     [568, 102, 683,  86, 902, 802, 465],
+  dew:        [729, 176, 515, 104, 892, 851, 474],
+  postbox:    [413, 177, 462, 104, 312, 876, 668],
+  letter:     [416, 147, 755, 135, 291, 785, 729],
+  pollen:     [464, 109, 655,  97, 889, 788, 381],
+  path:       [615, 141, 569, 101, 898, 784, 420],
+  dandelion:  [621,  82, 692, 131, 879, 789, 411],
+  garden:     [736, 125, 633,  98, 912, 825, 487],
+  snow:       [697, 142, 635, 158, 881, 943, 209],
+  moon:       [576,  92, 684, 122, 889, 765, 212],
+  quill:      [658,  85, 670, 100, 901, 784, 213],
+  ferry:      [429, 135, 680, 102, 302, 770, 666],
+  cicada:     [504,  97, 545, 115, 297, 790, 992],
+  ladybird:   [637,  96, 632, 110, 884, 778, 455],
+  whale:      [692, 117, 664, 136, 896, 816, 215]
+};
+
+function englishLayout(ctx, wide, art, text) {
+  const [start, enter, end, rise, center, width, stamp] = englishPositions[art] || [600, 76, 600, 76, 890, 780, 225];
+  const middle = wide && center === 600;
+  const x = wide ? (middle ? 625 : center) : start;
+  const measure = middle ? 321 : Math.min(518, 2 * (Math.min(x, 1200 - x) - 70));
+  const paragraphs = text.replace(/\. ([A-Z])/g, ".\n$1").split("\n\n");
+  const portraitHeight = 540;
   ctx.save();
-  ctx.translate(600, wide ? 353 : 961);
-  if (wide) ctx.scale(.7, .7);
-  ctx.fillStyle = "#bc4126";
-  ctx.font = wide ? "500 30px PrintRoman" : "500 30px ui-monospace, Menlo, monospace";
-  ctx.letterSpacing = "4px";
-  const folio = label.toUpperCase();
-  const halfWidth = ctx.measureText(folio).width / 2;
-  ctx.fillText(folio, 0, 0);
-  for (const dir of [-1, 1]) {
-    ctx.fillStyle = "#cfc6b4";
-    ctx.fillRect(dir * (halfWidth + 40), -12, dir * 94, 2);
-  }
-  ctx.restore();
-
-  // Honor intentional breaks and balance each wrapped line by finding
-  // the narrowest column that fits the same number of lines.
-  function wrap(line) {
+  // Balance all the lines of a stanza together. A short last line can often
+  // borrow a word from the previous one, keeping phrases together.
+  function wrap(line, limit) {
     const words = line.split(" ");
-    const widths = words.map(word => ctx.measureText(word).width);
-    const space = ctx.measureText(" ").width;
-    function fit(width) {
-      const rows = [];
-      let used = 0;
-      words.forEach((word, i) => {
-        if (!i || used + space + widths[i] > width) {
-          rows.push(word);
-          used = widths[i];
-        } else {
-          rows[rows.length - 1] += " " + word;
-          used += space + widths[i];
+    const best = [];
+    best[words.length] = { cost: 0, lines: [] };
+    for (let i = words.length - 1; i >= 0; i--) {
+      for (let j = i + 1; j <= words.length; j++) {
+        const part = words.slice(i, j).join(" ");
+        const width = ctx.measureText(part).width;
+        if (width > limit && j > i + 1) break;
+        let cost = best[j].cost + (1 - width / limit) ** 2;
+        if (j < words.length && /\b(a|an|the|of|to|in|and|first|most)$/i.test(part)) cost += .12;
+        if (j === i + 1) cost += .1;
+        if (!best[i] || cost < best[i].cost) {
+          best[i] = { cost, lines: [part, ...best[j].lines] };
         }
-      });
-      return rows;
+      }
     }
-    let low = Math.max(...widths);
-    let high = 976;
-    const rows = fit(high);
-    if (rows.length === 1) return rows;
-    while (high - low > 1) {
-      const mid = (high + low) / 2;
-      if (fit(mid).length > rows.length) low = mid;
-      else high = mid;
-    }
-    return fit(high);
+    return best[0].lines;
   }
 
-  const originalLines = text.split(/\n+/).length;
-  let lines, height, leading;
-  const maxSize = wide ? 58 : 88;
-  const maxHeight = wide ? 172 : 390;
-  for (let size = maxSize; size >= (wide ? 28 : 40); size -= 2) {
-    ctx.letterSpacing = -size * .034 + "px";
-    leading = size * 1.22;
-    lines = [];
-    text.split("\n\n").forEach((paragraph, i) => {
+  // Anchor each verse to the ink. On portrait cards the landscape fills the
+  // pause before the reply. A single stanza rests above the sky.
+  let layout;
+  for (let size = middle ? 48 : wide ? 60 : 96; size >= 24; size -= 2) {
+    const leading = size * (wide ? 1.14 : 1.2);
+    const rows = [];
+    let cursor = 0;
+    let opening;
+    let widest = 0;
+    let fits = true;
+    ctx.letterSpacing = -size * .032 + "px";
+    paragraphs.forEach((paragraph, i) => {
       const family = wide ? (i ? "PrintItalic" : "PrintRoman") : "Newsreader, Georgia, serif";
       const font = (i ? "italic 385 " : "405 ") + size + "px " + family;
       ctx.font = font;
-      for (const line of paragraph.split("\n").flatMap(wrap)) {
-        lines.push({ line, font });
+      if (i) cursor += wide || i > 1 ? .43 * size : portraitHeight - enter - rise;
+      const axis = wide ? x : i ? end : start;
+      const limit = wide ? measure : Math.min(812, 2 * (Math.min(axis, 1200 - axis) - 112));
+      for (const line of paragraph.split("\n").flatMap(line => wrap(line, limit))) {
+        rows.push({ line, font, reply: i > 0, x: axis, y: cursor + .8 * size });
+        const length = ctx.measureText(line).width;
+        if (length > limit) fits = false;
+        widest = Math.max(widest, length);
+        cursor += leading;
       }
+      if (!i) opening = cursor;
     });
-    height = leading * lines.length;
-    if (height <= maxHeight && (lines.length === originalLines || size <= maxSize - 10)) break;
+
+    if (wide) {
+      const y = ((middle ? 580 : 630) - cursor + 94) / 2;
+      const left = middle ? (1200 - width) / 2 : center < 600 ? 1154 - width : 46;
+      const top = Math.min(548 - width / 2, 324 - width / 4);
+      layout = { rows, size, x, y, widest, left, middle, top, width, stamp };
+      if (cursor <= (middle ? 385 : 408) && fits) break;
+    } else {
+      const height = paragraphs.length > 1 ? cursor : cursor + portraitHeight - enter;
+      const y = (1800 - height + 180) / 2;
+      layout = { rows, size, x, y, left: 60, top: y + opening - enter,
+        width: 2 * portraitHeight, stamp: x > 660 ? 374 : 990 };
+      if (height <= 1070 && fits) break;
+    }
   }
-  ctx.fillStyle = "#26251f";
-  let y = (wide ? 460 : 1210) - height / 2 + leading * .78;
-  for (const { line, font } of lines) {
-    ctx.font = font;
-    ctx.fillText(line, 600, y, 980);
-    y += leading;
+  ctx.restore();
+  return layout;
+}
+
+function drawEnglishVerse(ctx, wide, print, label) {
+  const { x, y, rows, size, left, top, width } = print;
+  ctx.save();
+  // A wash the color of the paper eases the ink into the lettering.
+  function wash(x1, y1, x2, y2) {
+    const veil = ctx.createLinearGradient(x1, y1, x2, y2);
+    veil.addColorStop(0, "rgba(250,248,242,0)");
+    veil.addColorStop(1, "#faf8f2");
+    ctx.fillStyle = veil;
+    ctx.fillRect(left, top, width, width / 2);
   }
+  if (wide && !print.middle) {
+    const dir = Math.sign(x - 600);
+    const edge = x - dir * print.widest / 2;
+    wash(edge - dir * 84, 0, edge + dir * 102, 0);
+  } else if (!wide) {
+    wash(0, top + 141, 0, top - 60);
+    wash(0, top + width / 2 - 134, 0, top + width / 2 + 54);
+  }
+
+  ctx.fillStyle = "#bc4126";
+  ctx.font = wide ? "500 21px PrintRoman" : "500 30px ui-monospace, Menlo, monospace";
+  ctx.letterSpacing = wide ? "3px" : "4px";
+  const folio = label.toUpperCase();
+  const halfWidth = ctx.measureText(folio).width / 2;
+  const baseline = y - (wide ? 47 : 85);
+  ctx.fillText(folio, x, baseline);
+  ctx.fillStyle = "#cfc6b4";
+  if (!print.middle) {
+    for (const dir of [-1, 1]) {
+      ctx.fillRect(x + dir * (halfWidth + (wide ? 24 : 40)), baseline - (wide ? 9 : 12),
+        dir * (wide ? 60 : 94), 2);
+    }
+  }
+
+  ctx.letterSpacing = -size * .032 + "px";
+  ctx.shadowColor = "#faf8f2";
+  ctx.shadowBlur = size * .12;
+  ctx.lineJoin = "round";
+  ctx.lineWidth = size * .084;
+  ctx.strokeStyle = "rgba(250,248,242,.95)";
+  for (const row of rows) {
+    ctx.fillStyle = row.reply ? "#3e3b34" : "#26251f";
+    ctx.font = row.font;
+    ctx.strokeText(row.line, row.x, y + row.y);
+    ctx.fillText(row.line, row.x, y + row.y);
+  }
+  ctx.restore();
 }
 
 // Like text-orientation: upright, reserve one cell per character, including
