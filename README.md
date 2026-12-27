@@ -9,7 +9,7 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 ## Reading
 
 - **Again** shuffles. Use the arrows to step through the collection or **Index** to jump to an entry.
-- On desktop and on phones in portrait mode, the English reader places the illustration between the opening and the italic reply. The lines overlap the edges of the drawing, as they do on the postcard. Very short desktop windows keep the compact side-by-side layout.
+- On desktop and on phones in portrait mode, the verse overlaps the illustration in both languages. In English, the drawing sits between the opening and the italic reply. In Japanese, the columns descend into the open space in the drawing. Very short desktop windows keep the compact side-by-side layout.
 - **日本語** in the footer opens the same koan in Japanese. The Japanese reader, postcards and link previews use vertical type (縦書き). Read each column from top to bottom, starting on the right. The reader’s seal shows the current koan and the total (第二十三則 and 全四十二則 for koan 23 of 42). **English** switches back.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
@@ -45,7 +45,7 @@ Add Japanese verses and descriptions under the same art name in `assets/ja.js`. 
 Japanese postcards, 4 × 6 prints and wide link previews place the verse over the illustration and keep the current number in the seal. Adjust each illustration in `assets/ja.js`.
 
 - For portrait cards, `postcardPositions` gives the horizontal shift from center and how far the verse extends into the artwork. Both are fractions of the image width.
-- For wide previews, `previewPositions` gives the horizontal center of the verse and seal, the illustration width and the horizontal center of the flower postmark, all in pixels. Set the first value to 600 to center the verse between two subjects.
+- For wide previews, `previewPositions` gives the horizontal center of the verse and seal, the illustration width and the horizontal center of the flower postmark, all in pixels. Set the first value to 600 to center the verse between two subjects. The Japanese desktop reader scales the first two values to the available space. Adjust individual drawings in `assets/reader.css`.
 
 The reader uses a local subset of [Shippori Mincho Regular](https://github.com/google/fonts/tree/main/ofl/shipporimincho) under the [SIL Open Font License](assets/shippori-mincho-OFL.txt). When adding kanji, refresh the subset from the original TTF with FontTools and Brotli installed.
 

@@ -814,8 +814,7 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
 }
 
 @media screen {
-  /* A print on the left, a poem read from the right. Keep the controls
-     steady while poems of different lengths move through the frame. */
+  /* Keep the controls steady while poems of different lengths move through the frame. */
   :root:lang(ja) main {
     display: flex;
     flex-direction: column;
@@ -843,6 +842,84 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
     height: auto;
   }
   .ripples:lang(ja) button::after { font-size: .8rem; }
+  @supports (width: 1cqw) and selector(&) {
+    @media (min-width: 701px) and (min-height: 521px) {
+      /* The poem starts on bare paper and descends into the open side of
+         the wide print. Keep both layers on the same scale in tall windows. */
+      :root:not([data-view="text"]) article:lang(ja) {
+        --sheet: min(96cqw, 175cqh, 68rem);
+        display: grid;
+        grid-template: 100% / 100%;
+        justify-items: center;
+        min-height: 16rem;
+        max-height: min(58svh, 40rem, 61vw);
+        .illustration {
+          grid-area: 1 / 1;
+          width: calc(var(--print-scale) * var(--sheet));
+          left: calc(var(--print-x) * var(--sheet));
+          top: 13cqh;
+        }
+        #print, #ink {
+          mask-image: linear-gradient(transparent, #000 6% 94%, transparent),
+            linear-gradient(to right, transparent, #000 3% 97%, transparent);
+          mask-composite: intersect;
+        }
+        .reading {
+          --page-height: 79cqh;
+          --page-width: calc(var(--sheet) * .43);
+          --type-size: min(2.25rem, var(--sheet) * .038);
+          --offset: calc(var(--verse-x) * .87);
+          --shift: calc(var(--offset) * var(--sheet));
+          --limit: calc(var(--sheet) * .475 - 50%);
+          grid-area: 1 / 1;
+          gap: min(1.5rem, var(--sheet) * .025);
+          translate: clamp(-1 * var(--limit), var(--shift), var(--limit)) max(-15cqh, 50% - 47cqh);
+        }
+        #koanPosition {
+          background: var(--paper);
+          font-size: clamp(.69rem, 2.75cqh, .85rem);
+          padding-block: .3rem;
+          padding-inline: .65em;
+        }
+        #koan em {
+          opacity: 1;
+          color: color-mix(in srgb, var(--ink) 84%, var(--paper));
+        }
+        /* Fit the columns into the gaps between branches, bells and flowers. */
+        &:has([data-art="letter"], [data-art="maples"], [data-art="bloom"], [data-art="snail"]) .reading {
+          --offset: 0;
+          --page-height: 72cqh;
+        }
+        &:has([data-art="bloom"]) .reading { --offset: .022; }
+        &:has([data-art="chimes"]) .reading { --offset: .05; }
+        &:has([data-art="gate"]) .reading { --offset: -.1; }
+        &:has([data-art="infinity"], [data-art="cache"], [data-art="path"]) .reading { --offset: .3; }
+        &:has([data-art="seal"]) .reading {
+          --offset: -.17;
+          --page-height: 66cqh;
+          gap: calc(var(--sheet) * .05);
+        }
+        &:has([data-art="seal"]) .illustration { top: 20cqh; }
+        @container (height < 23rem) {
+          &:has([data-art="bloom"]) .reading { --offset: -.35; }
+          &:has([data-art="chimes"]) .reading { --offset: .02; }
+        }
+        @container (height < 19rem) {
+          #koan { letter-spacing: 0; }
+        }
+      }
+    }
+  }
+  @media (min-width: 701px) and (min-height: 521px),
+         (max-width: 700px) and (orientation: portrait), (max-width: 480px) {
+    :root:not([data-view="text"]) .reading:lang(ja) {
+      z-index: 1;
+      pointer-events: none;
+      text-shadow: 0 0 .05em var(--paper), 0 0 .1em var(--paper),
+        0 0 .16em var(--paper), 0 0 .23em var(--paper), 0 0 .32em var(--paper);
+    }
+    #koan:lang(ja), .ripples:lang(ja) button { pointer-events: auto; }
+  }
   @media (max-width: 700px) and (orientation: portrait), (max-width: 480px) {
     /* Match the English print size. Let the verse descend into the sky,
        with a little paper behind the strokes where ink meets ink. */
@@ -862,12 +939,7 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
       --type-size: 1.6rem;
       margin-bottom: calc(-1 * var(--overlap));
       translate: clamp(50% - 47cqw, var(--shift), 47cqw - 50%) 0;
-      z-index: 1;
-      pointer-events: none;
-      text-shadow: 0 0 .05em var(--paper), 0 0 .1em var(--paper),
-        0 0 .16em var(--paper), 0 0 .23em var(--paper), 0 0 .32em var(--paper);
     }
-    #koan:lang(ja), .ripples:lang(ja) button { pointer-events: auto; }
     #koan:lang(ja) em {
       opacity: 1;
       color: color-mix(in srgb, var(--ink) 84%, var(--paper));
