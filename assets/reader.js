@@ -229,10 +229,17 @@ function typesetEnglish(art) {
   article.style.setProperty("--rise", rise / 1080);
 }
 
-function typesetJapanese(paragraphs, placement) {
+function typesetJapanese(paragraphs, art, text) {
   const article = koan.closest("article");
-  article.style.setProperty("--card-shift", placement.shift);
-  article.style.setProperty("--card-depth", placement.depth);
+  const { shift, depth } = JA.postcardPlacement(art, text);
+  article.style.setProperty("--card-shift", shift);
+  article.style.setProperty("--card-depth", depth);
+
+  // The desktop reader borrows the open side of the 1200px link preview.
+  const { width, left, center } = JA.previewPlacement(art);
+  article.style.setProperty("--print-scale", width / 1200);
+  article.style.setProperty("--print-x", (left + width / 2 - 600) / 1200);
+  article.style.setProperty("--verse-x", (center - 600) / 1200);
 
   let length = 0;
   let count = 0;
@@ -296,7 +303,7 @@ function render(text, label, art, key) {
     part.textContent = line;
     return part;
   });
-  if (japanese) typesetJapanese(paragraphs, JA.postcardPlacement(art, text));
+  if (japanese) typesetJapanese(paragraphs, art, text);
   else typesetEnglish(art);
   koan.replaceChildren(...paragraphs);
   const stacked = lines[0].split("\n").length > 2;
