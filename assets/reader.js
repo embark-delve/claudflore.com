@@ -142,6 +142,7 @@ let current = opening;
 let currentKey;
 let currentLink;
 let currentText;
+let currentFolio;
 let copyTimer;
 let cardSession;
 let advanceTimer;
@@ -216,7 +217,11 @@ function selectPage(key) {
   return preview.url;
 }
 
-function typesetJapanese(paragraphs) {
+function typesetJapanese(paragraphs, placement) {
+  const article = koan.closest("article");
+  article.style.setProperty("--card-shift", placement.shift);
+  article.style.setProperty("--card-depth", placement.depth);
+
   let length = 0;
   let count = 0;
   paragraphs.forEach((part, i) => {
@@ -253,13 +258,20 @@ function render(text, label, art, key) {
   hideRippleHint();
   position.classList.toggle("ripples", atCrossing);
   const n = pages.get(key)?.n;
-  const folio = japanese && n ? JA.caseNumber(n) : label;
+  currentFolio = japanese && n ? JA.caseNumber(n) : label;
+  const marker = atCrossing ? rippleButton : position;
+  marker.textContent = currentFolio;
+  if (japanese && n) {
+    // The total belongs to the reader. Printed and shared cards keep the single seal.
+    const total = document.createElement("span");
+    total.className = "total";
+    total.textContent = JA.caseNumber(KOANS.length, "全");
+    marker.append(total);
+  }
   if (atCrossing) {
-    rippleButton.textContent = folio;
     position.replaceChildren(rippleButton);
     position.title = rippleButton.getAttribute("aria-description");
   } else {
-    position.textContent = folio;
     position.removeAttribute("title");
   }
   artwork.src = "assets/" + art + ".webp";
@@ -272,7 +284,7 @@ function render(text, label, art, key) {
     part.textContent = line;
     return part;
   });
-  if (japanese) typesetJapanese(paragraphs);
+  if (japanese) typesetJapanese(paragraphs, JA.postcardPlacement(art, text));
   koan.replaceChildren(...paragraphs);
   const stacked = lines[0].split("\n").length > 2;
   koan.classList.toggle("long", text.length > (japanese ? 38 : 75) || stacked);
@@ -432,14 +444,14 @@ async function openPostcard() {
   clearPostcard();
   const session = {};
   cardSession = session;
-  const label = position.textContent;
+  const label = currentFolio;
   copyLabel.textContent = copyAction();
   cardStatus.textContent = t("Preparing postcard…", "絵はがきを準備中…");
   cardStatus.hidden = false;
   postcard.showModal();
   resetAutoplay();
   try {
-    const blob = await makePostcard(artwork, label, currentText, lang);
+    const blob = await makePostcard(artwork, label, currentText, lang, scene.dataset.art);
     if (cardSession !== session || !postcard.open) return;
     const slug = japanese ? "ja-" + (currentKey || "secret")
       : label.replace(/ \/ \d+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");

@@ -19,6 +19,12 @@ test("every English page has a Japanese counterpart with the same illustration",
   }
 });
 
+test("the Japanese reader can distinguish the current case from the collection total", () => {
+  const count = [...japanese.pages.values()].filter(page => page.n).length;
+  assert.equal(JA.caseNumber(23), "第二十三則");
+  assert.equal(JA.caseNumber(count, "全"), "全四十二則");
+});
+
 test("Japanese cards and previews set Claude upright in a single column", () => {
   const blank = createCanvas(1, 1);
   for (const height of [1800, 630]) {
@@ -29,12 +35,33 @@ test("Japanese cards and previews set Claude upright in a single column", () => 
     ctx.fillText = (glyph, x, y) => {
       if (/^[A-Za-z]+$/.test(glyph)) letters.push({ glyph, x, y });
     };
-    drawPostcard(paper, blank, blank, JA.caseNumber(42), JA.verses.whale, "ja");
+    drawPostcard(paper, blank, blank, JA.caseNumber(42), JA.verses.whale, "ja", "whale");
     assert.deepEqual(letters.map(letter => letter.glyph), [..."Claude"]);
     for (const [i, letter] of letters.entries()) {
       assert.equal(letter.x, letters[0].x);
       assert.ok(letter.y > (i ? letters[i - 1].y : 0) && letter.y < height);
     }
+  }
+});
+
+test("Japanese portrait verses start above the print and end within it", () => {
+  const paper = createCanvas(1200, 1800);
+  const ctx = paper.getContext("2d");
+  const art = createCanvas(1, 1);
+  const flower = createCanvas(1, 1);
+  for (const [key, page] of japanese.pages) {
+    let top, bottom;
+    const baselines = [];
+    ctx.drawImage = (image, x, y, width, height) => {
+      if (image === art) [top, bottom] = [y, y + height];
+    };
+    ctx.fillText = (glyph, x, y) => {
+      if (glyph !== "claudflore.com") baselines.push(y);
+    };
+    const label = page.n ? JA.caseNumber(page.n) : page.label;
+    drawPostcard(paper, art, flower, label, page.text, "ja", page.art);
+    const last = Math.max(...baselines);
+    assert.ok(baselines[0] < top && top < last && last < bottom, key);
   }
 });
 

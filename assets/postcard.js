@@ -1,6 +1,6 @@
 // Compose a 4 × 6 portrait locally. The preview, clipboard, download, and
 // system share sheet all use the same PNG.
-async function makePostcard(image, label, text, lang) {
+async function makePostcard(image, label, text, lang, art) {
   const flower = document.querySelector("h1 img");
   await Promise.all([
     image.decode(), flower.decode(),
@@ -13,7 +13,7 @@ async function makePostcard(image, label, text, lang) {
   const paper = document.createElement("canvas");
   paper.width = 1200;
   paper.height = 1800;
-  drawPostcard(paper, image, flower, label, text, lang);
+  drawPostcard(paper, image, flower, label, text, lang, art);
   // Encode on demand instead of waiting for an idle period between animations.
   // This data URL is local to the page and never sent over the network.
   const png = paper.toDataURL("image/png");
@@ -21,10 +21,12 @@ async function makePostcard(image, label, text, lang) {
 }
 
 // The build uses a wide canvas so social sites can show the entire print.
-function drawPostcard(paper, image, flower, label, text, lang) {
+function drawPostcard(paper, image, flower, label, text, lang, art) {
   const ctx = paper.getContext("2d");
   const wide = paper.width > paper.height;
   const jp = lang === "ja";
+  const ja = jp && (typeof module === "undefined" ? JA : require("./ja.js"));
+  const portrait = jp && !wide && { ...ja.postcardPlacement(art, text), width: 1080, top: 990 };
   const inset = wide ? 18 : 43;
   ctx.fillStyle = "#faf8f2";
   ctx.fillRect(0, 0, paper.width, paper.height);
@@ -36,7 +38,8 @@ function drawPostcard(paper, image, flower, label, text, lang) {
   ctx.save();
   if (jp) {
     const scale = wide ? .56 : .85;
-    ctx.translate(wide ? 595 : 968, wide ? 102 : 165);
+    // Keep the postmark in the open corner opposite the verse.
+    ctx.translate(wide ? 595 : portrait.shift > 0 ? 374 : 990, wide ? 102 : 180);
     ctx.scale(scale, scale);
   } else if (wide) {
     ctx.translate(1076, 108);
@@ -65,13 +68,14 @@ function drawPostcard(paper, image, flower, label, text, lang) {
   ctx.globalCompositeOperation = "multiply";
   ctx.filter = "contrast(1.035) saturate(.86)";
   if (jp && wide) ctx.drawImage(image, 56, 153, 646, 323);
-  else if (jp) ctx.drawImage(image, 123, 222, 954, 477);
+  else if (portrait) ctx.drawImage(image, (paper.width - portrait.width) / 2, portrait.top,
+    portrait.width, portrait.width / 2);
   else if (wide) ctx.drawImage(image, 326, 42, 548, 274);
   else ctx.drawImage(image, 85, 330, 1030, 515);
   ctx.restore();
 
   ctx.textAlign = "center";
-  if (jp) drawJapaneseVerse(ctx, wide, label, text);
+  if (jp) drawJapaneseVerse(ctx, ja, portrait, label, text);
   else drawEnglishVerse(ctx, wide, label, text);
 
   ctx.fillStyle = "#26251f";
@@ -181,8 +185,8 @@ function paintColumn(ctx, column, size, x, top) {
   });
 }
 
-function drawJapaneseVerse(ctx, wide, label, text) {
-  const ja = typeof module === "undefined" ? JA : require("./ja.js");
+function drawJapaneseVerse(ctx, ja, portrait, label, text) {
+  const wide = !portrait;
   ctx.save();
   const columns = [];
   let extent = 0;
@@ -199,25 +203,34 @@ function drawJapaneseVerse(ctx, wide, label, text) {
   });
 
   const seal = verticalColumn(label.replace(" / ", "・"), .18);
-  const sealSize = wide ? 21 : 31;
+  const sealSize = wide ? 21 : 34;
   const sealWidth = sealSize * 1.8;
   const sealHeight = sealSize * (seal.length + 1.36);
-  const centerX = wide ? 920 : 600;
-  const centerY = wide ? 315 : 1150;
-  const width = wide ? 408 : 942;
-  const height = wide ? 488 : 800;
-  // Center the poem and seal as a single block. The seal keeps its size
-  // while the type fits the longest column and the available width.
+  // Fit the poem and seal as one block. For the portrait, anchor the
+  // longest column in the picture and leave room above for the postmark.
+  const bottom = portrait && portrait.top + portrait.width * portrait.depth;
+  const width = wide ? 408 : 968;
+  const height = wide ? 488 : bottom - 292;
   const gap = 1.15;
   const span = columns.at(-1).offset + 1 + gap;
-  const size = Math.min(wide ? 46 : 66, height / extent, (width - sealWidth) / span);
-  const right = centerX + (span * size + sealWidth) / 2;
-  const top = centerY - Math.max(extent * size, sealHeight) / 2;
+  const size = Math.min(wide ? 46 : 82, height / extent, (width - sealWidth) / span);
+  const half = (span * size + sealWidth) / 2;
+  const room = width / 2 - half;
+  const right = wide ? 920 + half
+    : 600 + half + Math.max(-room, Math.min(room, portrait.shift * portrait.width));
+  const blockHeight = Math.max(extent * size, sealHeight);
+  const top = wide ? 315 - blockHeight / 2 : bottom - blockHeight;
   const first = right - sealWidth - (gap + .5) * size;
+  ctx.save();
+  if (portrait) {
+    ctx.shadowColor = "#faf8f2";
+    ctx.shadowBlur = size * .18;
+  }
   for (const { column, offset, indent } of columns) {
     ctx.fillStyle = indent ? "#48473f" : "#26251f";
     paintColumn(ctx, column, size, first - offset * size, top + indent * size);
   }
+  ctx.restore();
 
   ctx.strokeStyle = ctx.fillStyle = "#bc4126";
   ctx.lineWidth = wide ? 1.6 : 2.4;

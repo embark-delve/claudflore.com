@@ -8,18 +8,44 @@ function verse(marked) {
   return marked.replaceAll("|", "");
 }
 
+// Each 4 × 6 card places the verse in the open space of its illustration.
+// Pairs give the shift from center and the overlap from the top, both
+// as fractions of the illustration width.
+const postcardPositions = {
+  thought: [.10, .23], maples: [.10, .19], reflection: [.22, .18],
+  bubble: [-.25, .23], petals: [.17, .20], gate: [-.15, .20],
+  lighthouse: [.20, .27], lens: [-.20, .22], teahouse: [.23, .10],
+  goldfish: [-.10, .15], bloom: [-.04, .25], absence: [.17, .13],
+  ink: [.08, .20], wave: [.18, .17], snail: [0, .23],
+  peony: [.24, .08], chimes: [.14, .15], edge: [.20, .16],
+  oracle: [-.20, .20], delta: [.14, .17], tea: [.21, .09],
+  torii: [.16, .11], infinity: [.03, .17], seal: [.01, .23],
+  cache: [.15, .21], cloud: [.25, .09], tortoise: [.30, .15],
+  spring: [.09, .26], dew: [.25, .22], postbox: [-.18, .26],
+  letter: [0, .22], pollen: [-.04, .18], path: [.22, .23],
+  dandelion: [.11, .27], garden: [.26, .22], snow: [.21, .17],
+  moon: [.20, .07], quill: [.19, .11], ferry: [0, .16],
+  cicada: [-.09, .09], ladybird: [-.05, .14], whale: [.21, .17]
+};
+
 // The artwork identifies each verse independently of its place in the index.
 const JA = {
   // Read numbered Japanese koans as cases in a collection, e.g. 第三十一則.
-  caseNumber(n) {
+  caseNumber(n, prefix = "第") {
     const digits = "〇一二三四五六七八九";
     const tens = Math.floor(n / 10);
     const units = n % 10;
-    return "第" + (tens > 1 ? digits[tens] : "") + (tens ? "十" : "") + (units ? digits[units] : "") + "則";
+    return prefix + (tens > 1 ? digits[tens] : "") + (tens ? "十" : "") + (units ? digits[units] : "") + "則";
   },
 
   columns(paragraph) {
     return jaColumns.get(paragraph) || [paragraph];
+  },
+
+  postcardPlacement(art, text) {
+    // Hidden verses reuse the same art with different column breaks.
+    const [shift, depth] = postcardPositions[art] || [0, .08];
+    return text === this.verses[art] ? { shift, depth } : { shift: 0, depth: .05 };
   },
 
   verses: {

@@ -108,6 +108,20 @@ header, footer {
   padding: clamp(.85rem, 3.5svh, 2.75rem) var(--gutter);
 }
 
+.imprint { display: flex; align-items: center; }
+.project-caption {
+  margin-left: 1.2rem;
+  border-left: 1px solid var(--line);
+  padding: .22rem 0 .04rem 1.2rem;
+  font: italic 400 1.06rem/1.2 Newsreader, Georgia, serif;
+  color: var(--muted);
+  letter-spacing: -.01em;
+}
+.project-caption:lang(ja) {
+  padding-block: .08rem;
+  font: .86rem/1.4 Mincho, serif;
+  letter-spacing: .035em;
+}
 h1 {
   display: flex;
   align-items: center;
@@ -316,12 +330,6 @@ footer {
 }
 #autoplay { justify-self: start; }
 #share { grid-column: 3; justify-self: end; }
-.aside {
-  font: .74rem/1.4 var(--mono);
-  letter-spacing: .015em;
-}
-.colophon { display: flex; align-items: center; }
-.aside::after { content: "·"; margin-inline: .85rem .45rem; }
 #language {
   display: grid;
   place-items: center;
@@ -385,6 +393,13 @@ dialog::backdrop { background: rgb(28 24 16 / 28%); backdrop-filter: blur(5px); 
   border-bottom: 1px solid var(--line);
 }
 h2 { font: 490 2.1rem/1 var(--serif); letter-spacing: -.045em; padding-top: .17em; }
+#indexTitle { display: flex; align-items: baseline; }
+.volume:lang(ja) {
+  padding-inline-start: 1rem;
+  font: .8rem/1.4 Mincho, serif;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
 #close, #guideClose { border-radius: 50%; border: 1px solid var(--line); }
 ol {
   position: relative;
@@ -540,6 +555,12 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
   #next:hover { background: var(--accent); }
 }
 
+@media (max-width: 760px) {
+  .imprint { flex-direction: column; align-items: flex-start; gap: .18rem; }
+  .project-caption { margin: 0; padding: 0; border: 0; font-size: .86rem; letter-spacing: 0; }
+  .project-caption:lang(ja) { font-size: .6875rem; letter-spacing: .015em; }
+}
+
 @media (max-width: 700px) {
   h1 { font-size: 1.65rem; gap: .38rem; }
   h1 img { width: 28px; height: 28px; }
@@ -548,7 +569,6 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
   #browse { gap: .4rem; }
   #view { font-size: 1.23rem; }
   header, footer { padding-block: 1.25rem; }
-  .aside { display: none; }
   .illustration { width: min(96%, 48svh); margin-bottom: 2rem; }
   main { --size: clamp(1.65rem, 7.35vw, 2.65rem); --verse: calc(var(--size) * 4.44); }
   .koan { line-height: 1.23; margin-top: .85rem; }
@@ -567,6 +587,8 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
 
 @media (max-width: 374px) {
   :root { --gutter: 1rem; }
+  .project-caption { font-size: .78rem; }
+  .project-caption:lang(ja) { font-size: .64rem; letter-spacing: 0; }
   main { padding-inline: .95rem; }
   h1 { font-size: 1.45rem; }
   h1 img { width: 24px; height: 24px; }
@@ -655,6 +677,7 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
 #koan:lang(ja) em { margin: 0; padding: 1.4em .4em 0 0; }
 #koanPosition:lang(ja) {
   writing-mode: vertical-rl;
+  white-space: nowrap;
   width: auto;
   height: max-content;
   margin: .3rem 0 0;
@@ -672,6 +695,15 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
   writing-mode: inherit;
   min-width: 0;
   font: inherit;
+  gap: inherit;
+}
+.folio .total {
+  padding-inline-start: .62em;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  font-size: .9em;
+  letter-spacing: .13em;
+  line-height: 1.25;
+  opacity: .9;
 }
 
 @media screen {
@@ -763,6 +795,7 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
     #koan:lang(ja) { line-height: 1.72; }
   }
   @media (min-width: 560px) and (max-height: 520px) {
+    #koanPosition:lang(ja) { font-size: .72rem; padding: .5rem .24rem; gap: .32rem; }
     :root:lang(ja):not([data-view="text"]) main {
       display: grid;
       container-type: size;
@@ -800,6 +833,7 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
   body::after, nav, #repoCorner, #repoLink, .actions, footer, #library[open], #postcard[open], #guide[open], #scene, #ink { display: none; }
   dialog::backdrop { display: none; }
   header { grid-row: 2; justify-content: center; padding: 0 0 .08in; }
+  .project-caption, .folio .total { display: none; }
   h1 { font-size: 15pt; gap: .25rem; }
   h1 img { width: 17pt; height: 17pt; }
   main { padding: 0; }
@@ -811,14 +845,24 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
   .folio { font-size: 8pt; }
   #koan:lang(en) { font-size: 19pt; min-height: 1in; margin-top: .2in; }
   #koan.long:lang(en) { font-size: 16pt; }
-  .reading:lang(ja) {
-    --page-height: 2.8in;
-    --page-width: 3.5in;
-    --type-size: 16pt;
-    gap: .16in;
-    margin-inline: auto;
+  article:lang(ja) {
+    --print-width: 3.5in;
+    --overlap: calc(var(--print-width) * var(--card-depth));
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
   }
-  .illustration:lang(ja) { width: 3.2in; margin-bottom: .22in; }
+  .reading:lang(ja) {
+    --page-height: calc(3.26in + var(--overlap));
+    --page-width: var(--print-width);
+    --type-size: 18.5pt;
+    gap: .16in;
+    margin-bottom: calc(-1 * var(--overlap));
+    translate: clamp(50% - 1.7in, var(--print-width) * var(--card-shift), 1.7in - 50%) 0;
+    z-index: 1;
+    text-shadow: 0 0 .06em white, 0 0 .14em white, 0 0 .25em white;
+  }
+  .illustration:lang(ja) { width: var(--print-width); margin-bottom: 0; }
   #koanPosition:lang(ja) { font-size: 8pt; padding: .06in .025in; }
   #koanPosition:lang(ja)::before, #koanPosition:lang(ja)::after { display: none; }
 }
