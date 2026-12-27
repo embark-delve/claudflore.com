@@ -622,6 +622,86 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
   button { transition: none; }
 }
 
+/* Portrait phones use the same opening, landscape and reply as the postcard.
+   Keep one real illustration with its animation canvas and tap target. */
+@supports (grid-template-rows: subgrid) and (width: 1cqw) and selector(&) {
+  @media screen and (max-width: 700px) and (orientation: portrait) {
+    :root:lang(en):not([data-view="text"]) main {
+      container-type: inline-size;
+    }
+    :root:not([data-view="text"]) article:lang(en) {
+      --print-width: min(96cqw, 48svh);
+      display: grid;
+      grid-template-columns: 100%;
+      grid-template-rows: auto auto auto auto auto;
+      align-content: center;
+      min-height: min(54svh, 120cqw, 100svh - 17rem);
+
+      .reading { display: contents; }
+      .folio {
+        grid-area: 1 / 1;
+        margin-bottom: clamp(1.1rem, 3svh, 1.9rem);
+        position: relative;
+        left: calc(var(--opening-x) * var(--print-width));
+        width: fit-content;
+        justify-self: center;
+      }
+      .illustration {
+        grid-area: 3 / 1;
+        width: var(--print-width);
+        margin-block: calc(-.9 * var(--enter) * var(--print-width)) 0;
+      }
+      &:has(.koan em) .illustration {
+        margin-bottom: calc(-.9 * var(--rise) * var(--print-width));
+      }
+      #print {
+        mask-image: linear-gradient(#0006, #000 26%, #000 76%, #0006);
+      }
+      .koan {
+        grid-area: 2 / 1 / -1;
+        grid-template-rows: subgrid;
+        grid-template-columns: 100%;
+        margin: 0;
+        min-height: 0;
+        max-width: none;
+        font-size: clamp(1.5rem, min(8vw, 4.6svh), 2.65rem);
+        line-height: 1.2;
+        letter-spacing: -.032em;
+        pointer-events: none;
+        z-index: 1;
+        text-shadow: 0 0 .05em var(--paper), 0 0 .1em var(--paper),
+          0 0 .16em var(--paper), 0 0 .23em var(--paper), 0 0 .32em var(--paper);
+      }
+      .koan.long { font-size: clamp(1.35rem, min(7vw, 3.8svh), 2.25rem); }
+      .koan > * {
+        --offset: calc(var(--opening-x) * var(--print-width));
+        grid-column: 1;
+        width: min(72cqw, var(--print-width) - 2 * max(var(--offset), -1 * var(--offset)));
+        justify-self: center;
+        position: relative;
+        left: var(--offset);
+        pointer-events: auto;
+      }
+      .koan:not(.long) > * { max-width: 8.25em; }
+      .koan span { grid-row: 1; }
+      .koan em {
+        --offset: calc(var(--reply-x) * var(--print-width));
+        margin: 0;
+        color: color-mix(in srgb, var(--ink) 88%, var(--paper));
+      }
+      .koan em:first-of-type { grid-row: 3; }
+      .koan em + em { grid-row: 4; margin-top: .35em; }
+    }
+    @media (max-height: 660px) {
+      :root:not([data-view="text"]) article:lang(en) {
+        --print-width: min(77cqw, 49svh);
+        .koan { font-size: clamp(1.38rem, min(6.9vw, 4.3svh), 1.7rem); }
+        .koan.long { font-size: clamp(1.25rem, min(6.2vw, 3.6svh), 1.55rem); }
+      }
+    }
+  }
+}
+
 /* Japanese edition */
 :root:lang(ja) {
   --serif: Mincho, "Hiragino Mincho ProN", "Yu Mincho", serif;

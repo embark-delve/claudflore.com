@@ -217,6 +217,18 @@ function selectPage(key) {
   return preview.url;
 }
 
+function typesetEnglish(art) {
+  // The verse must still render if the browser has an older postcard script.
+  if (typeof englishPlacement !== "function") return;
+  // Use the portrait's 1200px paper and 1080px print as the reference frame.
+  const [start, enter, end, rise] = englishPlacement(art);
+  const article = koan.closest("article");
+  article.style.setProperty("--opening-x", (start - 600) / 1080);
+  article.style.setProperty("--reply-x", (end - 600) / 1080);
+  article.style.setProperty("--enter", enter / 1080);
+  article.style.setProperty("--rise", rise / 1080);
+}
+
 function typesetJapanese(paragraphs, placement) {
   const article = koan.closest("article");
   article.style.setProperty("--card-shift", placement.shift);
@@ -285,6 +297,7 @@ function render(text, label, art, key) {
     return part;
   });
   if (japanese) typesetJapanese(paragraphs, JA.postcardPlacement(art, text));
+  else typesetEnglish(art);
   koan.replaceChildren(...paragraphs);
   const stacked = lines[0].split("\n").length > 2;
   koan.classList.toggle("long", text.length > (japanese ? 38 : 75) || stacked);
