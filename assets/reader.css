@@ -989,6 +989,9 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
     .reading:lang(ja) { grid-area: 1 / 2 / 3 / 3; --page-width: 47cqw; }
     .actions:lang(ja) { margin-top: 0; gap: min(1rem, 1.6vw); }
   }
+  /* The verse is the only item in text mode. Keep its width off the flex
+     main axis so WebKit remeasures the columns when the text changes. */
+  [data-view="text"] article:lang(ja) { flex-direction: column; }
   [data-view="text"] .reading:lang(ja) {
     --page-width: 96cqw;
     --page-height: 98cqh;
