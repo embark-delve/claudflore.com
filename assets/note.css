@@ -15,35 +15,39 @@
 }
 #flower img { position: relative; -webkit-user-drag: none; }
 
-#artistNote {
-  position: fixed;
-  z-index: 1;
-  right: max(1rem, var(--gutter) * .65, env(safe-area-inset-right));
-  bottom: max(1.2rem, 4svh, env(safe-area-inset-bottom));
-  width: min(20rem, 100% - 2rem);
+#artistNote, #dedication {
   max-height: calc(100svh - 3rem);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 1.2rem 1.65rem 1.55rem;
   background: var(--paper);
+  color: var(--ink);
   outline: 1px solid var(--line);
   outline-offset: -7px;
   border: 1px solid var(--line);
   box-shadow: 0 8px 32px #2f21101f, 0 2px 5px #2f211010;
   text-align: center;
   text-wrap: balance;
+}
+#artistNote {
+  position: fixed;
+  z-index: 1;
+  right: max(1rem, var(--gutter) * .65, env(safe-area-inset-right));
+  bottom: max(1.2rem, 4svh, env(safe-area-inset-bottom));
+  width: min(20rem, 100% - 2rem);
+  padding: 1.2rem 1.65rem 1.55rem;
   font: 420 1.16rem/1.24 var(--serif);
   letter-spacing: -.015em;
 }
-#noteClose {
+#noteClose, #dedicationClose {
   position: absolute;
   top: .4rem;
   right: .4rem;
+  border-radius: 50%;
   outline-offset: -6px;
   color: var(--muted);
 }
-#noteClose svg { width: 16px; height: 16px; }
-#noteClose:hover { color: var(--accent); }
+#noteClose svg, #dedicationClose svg { width: 16px; height: 16px; }
+#noteClose:hover, #dedicationClose:hover { color: var(--accent); }
 #noteTitle {
   margin: 0 auto .85rem;
   color: var(--accent);
@@ -52,8 +56,7 @@
   letter-spacing: .11em;
 }
 /* The envelope from the koan about the typo. */
-#noteTitle::before {
-  content: "";
+#envelope {
   display: block;
   width: 8.5rem;
   aspect-ratio: 2;
@@ -61,13 +64,33 @@
   background: url(letter.webp) center / contain no-repeat;
   mix-blend-mode: multiply;
 }
-[data-theme="dark"] #noteTitle::before {
+[data-theme="dark"] #envelope {
   mix-blend-mode: screen;
   filter: invert(1) hue-rotate(180deg) saturate(1.5);
 }
 #artistNote p + p { margin-top: .55em; font-style: italic; }
 #artistNote:lang(ja) { font-size: 1rem; line-height: 1.7; letter-spacing: .02em; line-break: strict; }
 #artistNote:lang(ja) p { font-style: normal; }
+
+/* A second letter, tucked into the first. */
+#dedication {
+  width: min(25rem, 100% - 2rem);
+  padding: 3.25rem 1.45rem 2rem;
+}
+#dedication .print {
+  width: 100%;
+  margin: 0 auto 1.25rem;
+}
+#dedicationText { font: 420 1.28rem/1.4 var(--serif); letter-spacing: -.02em; }
+#dedicationText em { display: block; font-size: 1.8em; letter-spacing: -.04em; }
+#dedicationText:lang(ja) { font: 1rem/1.9 var(--serif); letter-spacing: .04em; }
+#dedicationText:lang(ja) em { font: clamp(1rem, 5.3vw, 1.14rem)/1.8 var(--serif); letter-spacing: .02em; }
+#dedication .folio { margin-top: 1.25rem; }
+@media (max-height: 490px) {
+  #dedication { padding-block: 1.5rem; }
+  #dedication .print { width: min(75%, 55svh); margin-bottom: .5rem; }
+  #dedication .folio { margin-top: .5rem; }
+}
 @media (max-width: 450px) {
   #artistNote { width: calc(100% - 2rem); bottom: max(1rem, env(safe-area-inset-bottom)); }
 }
@@ -75,15 +98,16 @@
   #artistNote { bottom: max(.6rem, env(safe-area-inset-bottom)); font-size: 1.06rem; padding: .8rem 1.25rem 1rem; }
   #artistNote:lang(ja) { font-size: .93rem; line-height: 1.6; }
   #noteTitle { margin-bottom: .5rem; }
-  #noteTitle::before { width: 5.75rem; margin-bottom: .35rem; }
+  #envelope { width: 5.75rem; margin-bottom: .35rem; }
   #artistNote p + p { margin-top: .35em; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  body:not(.touch-stillness) #artistNote { animation: unfold .32s ease-out; }
+  body:not(.touch-stillness) :is(#artistNote, #dedication[open]) { animation: unfold .32s ease-out; }
+  body:not(.touch-stillness) #envelope:hover { transform: translateY(-2px) rotate(-3deg); }
   @keyframes unfold {
     from { opacity: 0; transform: translateY(10px) rotate(2deg); }
   }
 }
 @media print {
-  #artistNote { display: none; }
+  #artistNote, #dedication, #dedication::backdrop { display: none; }
 }

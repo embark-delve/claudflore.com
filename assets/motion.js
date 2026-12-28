@@ -1,10 +1,10 @@
 // Each print has a transparent 1000 × 500 drawing surface. Only the extra ink
 // moves. The original art stays sharp, including on paper and in stillness mode.
-function createPrintMotion(canvas) {
+function createPrintMotion(canvas, guidePath = "") {
   if (!window.Path2D) return null;
   const { PI, sin, cos } = Math;
   const turn = 2 * PI;
-  let ctx, frame, ink, red;
+  let ctx, frame, pending, ink, red, paper;
 
   // Local time runs from 0 to 1 for each mark. Stagger their entrances and
   // let them disappear completely before the next reading.
@@ -51,6 +51,45 @@ function createPrintMotion(canvas) {
       ctx.ellipse(x, y, r, r * aspect, 0, 0, turn);
       ctx.stroke();
     });
+  }
+
+  // One spreading ellipse per page turn. Leave a breath between the
+  // boat's reflection on the left and the whale's on the right.
+  const wake = [];
+  const lifetime = 2100;
+  let onset = 0;
+  for (const direction of guidePath) {
+    if (wake.length) onset += direction === wake.at(-1).direction ? 540 : 1240;
+    wake.push({ direction, onset });
+  }
+  const wakeDuration = onset + lifetime;
+  function whale(time) {
+    for (const beat of wake) {
+      const t = (time * wakeDuration - beat.onset) / lifetime;
+      if (t <= 0 || t >= 1) continue;
+      const left = beat.direction === "L";
+      // Stay clear of the italic reply in the center of the water.
+      const x = left ? 188 : 820;
+      const y = left ? 405 : 379;
+      const r = 120 * (1 - (1 - t) ** 1.35);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, t * 12) * (1 - t * t);
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * .17, 0, 0, turn);
+      // A fine paper edge keeps each ring visible against the hatched water.
+      ctx.lineWidth = 5 - 3 * t;
+      ctx.strokeStyle = paper;
+      ctx.stroke();
+      ctx.lineWidth = 2.8 - 1.8 * t;
+      ctx.strokeStyle = ink;
+      ctx.stroke();
+      if (t < .26) {
+        ctx.globalAlpha *= 1 - t / .26;
+        ctx.strokeStyle = red;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   function flock(x, y, dx) {
@@ -196,29 +235,37 @@ function createPrintMotion(canvas) {
     garden: [drift(438, 201, 69, 167), glow(207, 277, 76)],
     snow: [snow],
     moon: [flock(337, 209, 211)],
-    ferry: [rings(753, 338, 157, .11)]
+    ferry: [rings(753, 338, 157, .11)],
+    whale: [whale]
   };
 
   function stop() {
+    clearTimeout(pending);
     if (!frame) return;
     cancelAnimationFrame(frame);
     frame = null;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
-  function play(art) {
+  function play(art, delay = 0) {
     stop();
     const effects = scenes[art];
     if (!effects) return;
+    if (delay) {
+      pending = setTimeout(() => play(art), delay);
+      return;
+    }
     ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.lineCap = "round";
     const night = document.documentElement.dataset.theme === "dark";
+    paper = night ? "#1c1c1a" : "#faf8f2";
     ink = night ? "#f4efe4" : "#302c29";
     red = night ? "#ff835c" : "#eb4322";
+    const duration = art === "whale" ? wakeDuration : 4200;
     const start = performance.now();
     function tick(now) {
-      const t = (now - start) / 4200;
+      const t = (now - start) / duration;
       if (t >= 1) return stop();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const draw of effects) draw(t);

@@ -41,6 +41,9 @@ const KONAMI_SEQUENCE = [
   "a"
 ];
 
+// The whale's wake and the path to Page 00 use the same turns.
+const GUIDE_PATH = "LLLLRRLLRRRR";
+
 const WHISPER_TEXT = japanese ? JA.whisper : "The line after midnight is already a form of answer.";
 
 const EASTER_SETTINGS = {
@@ -116,7 +119,7 @@ const canonical = document.querySelector('link[rel="canonical"]');
 const koan = byId("koan");
 const artwork = byId("print");
 const scene = byId("scene");
-const motion = window.createPrintMotion?.(byId("ink"));
+const motion = window.createPrintMotion?.(byId("ink"), GUIDE_PATH);
 const position = byId("koanPosition");
 const rippleButton = document.createElement("button");
 rippleButton.type = "button";
@@ -160,6 +163,7 @@ rippleButton.addEventListener("click", () => {
   clearTimeout(rippleTimer);
   position.classList.add("show-hint");
   rippleTimer = setTimeout(hideRippleHint, 3200);
+  playWake();
   resetAutoplay();
 });
 
@@ -172,8 +176,14 @@ function syncMotion() {
   scene.disabled = !motionAllowed() || !motion?.canPlay(scene.dataset.art);
 }
 
+function playWake(delay = 0) {
+  if (currentKey !== "42" || scene.disabled || root.dataset.view === "text" ||
+      document.hidden || dialogOpen() || !artwork.naturalWidth) return;
+  motion.play(scene.dataset.art, delay);
+}
+
 function dialogOpen() {
-  return library.open || postcard.open || guide.open;
+  return document.querySelector("dialog[open]") !== null;
 }
 
 function resetAutoplay() {
@@ -345,9 +355,8 @@ function turnPage(delta) {
   step(delta);
   if (trail === null) return;
   const next = trail + (delta < 0 ? "L" : "R");
-  const path = "LLLLRRLLRRRR";
-  if (next === path) openGuide();
-  else if (path.startsWith(next)) guideTrail = next;
+  if (next === GUIDE_PATH) openGuide();
+  else if (GUIDE_PATH.startsWith(next)) guideTrail = next;
 }
 
 // Pick uniformly from the other koans.
@@ -374,6 +383,7 @@ function fromLocation() {
 }
 
 function openGuide() {
+  motion?.stop();
   const paths = byId("paths");
   if (!paths.children.length) {
     for (const name of Object.keys(ROUTE_KOANS)) {
@@ -628,6 +638,8 @@ function onTwoFingerEnd(event) {
   twoFingerStart = null;
 }
 
+// Let the print settle first. Tapping the seal or picture replays the hint.
+artwork.addEventListener("load", () => playWake(1100));
 syncOptions();
 fromLocation();
 
@@ -649,7 +661,8 @@ byId("guideClose").addEventListener("click", () => guide.close());
 guide.addEventListener("close", resetAutoplay);
 byId("share").addEventListener("click", openPostcard);
 byId("dismiss").addEventListener("click", () => postcard.close());
-for (const dialog of [postcard, guide]) {
+// The index is a side panel with its own dismissal area.
+for (const dialog of document.querySelectorAll("dialog:not(#library)")) {
   dialog.addEventListener("click", event => {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();

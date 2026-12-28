@@ -110,12 +110,25 @@
     <button id="noteClose" aria-label="Close note" data-ja-label="手紙を閉じる" aria-describedby="noteText">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
     </button>
+    <button id="envelope" type="button" aria-label="Open the envelope" data-ja-label="封筒を開く" aria-haspopup="dialog" aria-controls="dedication"></button>
     <h2 id="noteTitle" data-ja="作者からの手紙">A note from the artist</h2>
     <div id="noteText">
       <p data-ja="このサイトは、たった一つの打ち間違いから花開いたAIアートです。">This website is a work of AI art that grew from a typo.</p>
       <p data-ja="私を探し当てて、ご希望の金額をお知らせください。この作品が、あなたのものになるかもしれません。">Find a way to reach me with an offer, and the whole piece could be yours.</p>
     </div>
   </aside>
+
+  <dialog id="dedication" aria-labelledby="dedicationText" data-nosnippet>
+    <button id="dedicationClose" autofocus aria-label="Close dedication" data-ja-label="献辞を閉じる">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+    </button>
+    <img class="print" src="assets/maples.webp" width="1100" height="550" loading="lazy" alt="">
+    <h2 id="dedicationText">
+      <span data-ja="このサイトを">This site is dedicated to</span>
+      <em data-ja="愛する妻ティナに捧げます。">my wife, Tina.</em>
+    </h2>
+    <div class="folio" aria-hidden="true"><img src="assets/flower.svg" width="22" height="22" alt=""></div>
+  </dialog>
 
   <dialog id="library" aria-labelledby="indexTitle">
     <div class="index-heading">
@@ -164,7 +177,7 @@
       </div>
       <div>
         <dt data-ja="一通の手紙">A letter</dt>
-        <dd data-ja="左上の花を素早く三回タップすると、作者からの手紙が開きます。">Tap the flower in the top-left corner three times quickly to open a note from the artist.</dd>
+        <dd data-ja="左上の花を素早く三回タップすると、作者からの手紙が開きます。封筒の中に、もう一通。">Tap the flower in the top-left corner three times quickly to open a note from the artist. The envelope holds a second letter.</dd>
       </div>
       <div>
         <dt data-ja="古い型">Old pattern</dt>

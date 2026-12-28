@@ -26,3 +26,15 @@ noteClose.addEventListener("click", () => hideNote(true));
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !artistNote.hidden) hideNote(true);
 });
+
+const dedication = byId("dedication");
+if (dedication) {
+  byId("envelope").addEventListener("click", () => {
+    hideNote(true);
+    motion?.stop();
+    dedication.showModal();
+    resetAutoplay();
+  });
+  byId("dedicationClose").addEventListener("click", () => dedication.close());
+  dedication.addEventListener("close", resetAutoplay);
+}
