@@ -373,16 +373,23 @@ function drawJapaneseVerse(ctx, ja, wide, print, label, text) {
   }
   ctx.restore();
 
-  ctx.strokeStyle = "#bc4126";
-  ctx.lineWidth = wide ? 1.6 : 2.4;
   ctx.beginPath();
   ctx.roundRect(right - sealWidth, top, sealWidth, sealHeight, sealSize * .22);
-  if (wide) {
-    ctx.fillStyle = "#faf8f2";
+  if (/^第.+則$/.test(label)) {
+    ctx.fillStyle = "#c63a1d";
     ctx.fill();
+    ctx.fillStyle = "#faf8f2";
+  } else {
+    // Keep the fine outline on unnumbered paths and hidden verses.
+    if (wide) {
+      ctx.fillStyle = "#faf8f2";
+      ctx.fill();
+    }
+    ctx.strokeStyle = "#bc4126";
+    ctx.lineWidth = wide ? 1.6 : 2.4;
+    ctx.stroke();
+    ctx.fillStyle = "#bc4126";
   }
-  ctx.stroke();
-  ctx.fillStyle = "#bc4126";
   paintColumn(ctx, seal, sealSize, right - sealWidth / 2, top + sealSize * .68);
   ctx.restore();
 }

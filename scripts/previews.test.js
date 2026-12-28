@@ -66,6 +66,32 @@ test("the Japanese reader can distinguish the current case from the collection t
   assert.equal(JA.caseNumber(count, "全"), "全四十二則");
 });
 
+test("Japanese cards and previews use a solid vertical seal only for numbered cases", () => {
+  const blank = createCanvas(1, 1);
+  for (const height of [1800, 630]) {
+    const paper = createCanvas(1200, height);
+    const ctx = paper.getContext("2d");
+    ctx.strokeText = () => {};
+    for (const [key, page] of japanese.pages) {
+      const label = page.n ? JA.caseNumber(page.n) : page.label;
+      const glyphs = [];
+      ctx.fillText = (glyph, x, y) => glyphs.push({ glyph, x, y, color: ctx.fillStyle });
+      drawPostcard(paper, blank, blank, label, page.text, "ja", page.art);
+      const seal = glyphs.slice([...page.text.replaceAll("\n", "")].length, -1);
+      assert.equal(seal.map(g => g.glyph).join(""), label.replace(" / ", "・"), key);
+      for (const [i, g] of seal.entries()) {
+        assert.equal(g.x, seal[0].x, key);
+        assert.ok(!i || g.y > seal[i - 1].y, key);
+        assert.equal(g.color, page.n ? "#faf8f2" : "#bc4126", key);
+      }
+      // With lettering omitted, sample the ink or paper underneath it.
+      const { x, y } = seal[0];
+      const pixel = ctx.getImageData(x, y, 1, 1).data;
+      assert.deepEqual([...pixel], page.n ? [198, 58, 29, 255] : [250, 248, 242, 255], key);
+    }
+  }
+});
+
 test("Japanese index breaks preserve the opening and stay out of the reader", () => {
   for (const { n, text } of japanese.pages.values()) {
     if (!n) continue;
