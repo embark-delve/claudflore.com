@@ -393,6 +393,19 @@ function toggleOption(option, on, off) {
   syncOptions();
 }
 
+// Keep the repeated phrases and quoted lines together in the narrow index.
+function indexOpening(art, text) {
+  const opening = text.split("\n\n")[0];
+  if (japanese) return JA.indexColumns(opening).join("\n");
+  switch (art) {
+    case "peony": return opening.replaceAll(", ", ",\n");
+    case "tea": return opening.replace(/ (?=“|and |who )/g, "\n");
+    case "infinity": return opening.replace(". ", ".\n");
+    case "whale": return opening.replace("” ", "”\n");
+    default: return opening;
+  }
+}
+
 function openIndex() {
   motion?.stop();
   if (!entries.children.length) {
@@ -408,8 +421,7 @@ function openIndex() {
       const ordinal = document.createElement("span");
       ordinal.textContent = japanese ? JA.caseNumber(index + 1) : number(index + 1);
       const preview = document.createElement("span");
-      const opening = text.split("\n\n")[0];
-      preview.textContent = japanese ? JA.indexColumns(opening).join("\n") : opening.replaceAll("\n", " ");
+      preview.textContent = indexOpening(art, text);
       button.append(ordinal, thumb, preview);
       button.addEventListener("click", () => {
         read(index + 1);
