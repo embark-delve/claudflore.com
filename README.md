@@ -11,7 +11,7 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 - **Again** shuffles. Use the arrows to step through the collection or **Index** to jump to an entry.
 - On desktop and on phones in portrait mode, the verse overlaps the illustration in both languages. In English, the drawing sits between the opening and the italic reply. In Japanese, the columns descend into the open space in the drawing. Very short desktop windows keep the compact side-by-side layout.
 - **日本語** in the footer opens the same koan in Japanese. The Japanese reader, postcards and link previews use vertical type (縦書き). Read each column from top to bottom, starting on the right. The reader’s seal shows the current koan and the total (第二十三則 and 全四十二則 for koan 23 of 42). **English** switches back.
-- The illustrated grid in **Index** (**目次**) pairs each opening with its drawing. Follow each row from left to right in English or right to left in Japanese, then scroll down for more. A red seal marks the current koan.
+- The illustrated grid in **Index** (**目次**) pairs each opening with its drawing. Follow each row from left to right in English or right to left in Japanese, then scroll down for more. The English reader and index share the same red seal for the current koan number.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
 - **Share** opens an illustrated 1200 × 1800 PNG postcard. Share or copy the image where supported, save it, or copy the public link. Hidden koans without a permalink offer **Copy text**. The browser's Print command still makes a 4 × 6 inch art card.

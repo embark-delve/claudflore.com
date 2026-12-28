@@ -233,7 +233,30 @@ article { width: 100%; min-width: 0; }
   text-transform: inherit;
   transform: none;
 }
+/* Match the active number in the illustrated index and leave print labels plain. */
 @media screen {
+  @supports selector(&) {
+    .number-seal, #entries:lang(en) span:first-child {
+      font: .75rem var(--mono);
+      letter-spacing: .12em;
+      padding: .24em .48em .24em .6em;
+    }
+    .number-seal, #entries button[aria-current] span:first-child {
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      background: var(--accent);
+      color: var(--paper);
+    }
+  }
+  .folio-count {
+    display: flex;
+    align-items: center;
+    gap: .85em;
+    /* Center the taller seal on the existing line without shifting the poem. */
+    height: 1lh;
+    white-space: nowrap;
+    color: var(--muted);
+  }
   .folio.ripples { position: relative; width: fit-content; margin-inline: auto; }
   /* Include the dots in the tap target without moving the verse. */
   .ripples button::before {
@@ -267,13 +290,15 @@ article { width: 100%; min-width: 0; }
   }
   .folio.ripples::before { content: "•••• ••" / "Four dots, then two."; }
   .folio.ripples::after { content: "•• ••••" / "Two dots, then four."; }
-  .folio.show-hint::before, .folio.show-hint::after { opacity: 0; }
+  .folio.show-hint::before, .folio.show-hint::after,
+  .show-hint .folio-count { opacity: 0; }
   .show-hint button { color: transparent; }
   .show-hint button::after { opacity: 1; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   body:not(.touch-stillness) .ripples::before,
   body:not(.touch-stillness) .ripples::after,
+  body:not(.touch-stillness) .ripples .folio-count,
   body:not(.touch-stillness) .ripples button::after { transition: opacity .18s; }
 }
 
@@ -789,11 +814,6 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
         linear-gradient(to right, transparent, #000 4% 96%, transparent);
       mask-composite: intersect;
     }
-    & button[aria-current] span:first-child {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--paper);
-    }
     @media (hover: hover) {
       & button:hover span:first-child { border-color: var(--accent); }
     }
@@ -819,7 +839,6 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
       line-height: 1.18;
       text-align: center;
     }
-    & span:first-child { padding: .24em .48em .24em .6em; }
     & span:last-child {
       padding: .65em .35em .4em;
       white-space: pre-line;
