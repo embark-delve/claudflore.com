@@ -209,6 +209,54 @@ function englishLayout(ctx, wide, art, text) {
   return layout;
 }
 
+function drawEnglishFolio(ctx, wide, { x, y, middle }, label) {
+  const baseline = y - (wide ? 47 : 85);
+  const axis = baseline - (wide ? 8 : 11);
+  const numbered = /^Koan (\d+) \/ (\d+)$/.exec(label);
+  ctx.save();
+  const family = wide ? "PrintRoman" : "ui-monospace, Menlo, monospace";
+  ctx.font = "500 " + (wide ? 21 : 30) + "px " + family;
+  ctx.letterSpacing = wide ? "3px" : "4px";
+  let halfWidth;
+  if (numbered) {
+    const [, current, total] = numbered;
+    // Match the reader's seal proportions. Center the full label because
+    // the preview's serif face gives KOAN and the total different widths.
+    const unit = wide ? 24 : 36;
+    const w = unit * 2.7;
+    const h = unit * 1.83;
+    const left = ctx.measureText("KOAN").width;
+    const right = ctx.measureText("/ " + total).width;
+    const center = x + (left - right) / 2;
+    halfWidth = (left + w + right) / 2 + unit * .8;
+    ctx.fillStyle = "#706e65";
+    ctx.fillText("KOAN", x - halfWidth + left / 2, baseline);
+    ctx.fillText("/ " + total, x + halfWidth - right / 2, baseline);
+
+    ctx.fillStyle = "#c63a1d";
+    ctx.beginPath();
+    ctx.roundRect(center - w / 2, axis - h / 2, w, h, unit / 6);
+    ctx.fill();
+    ctx.fillStyle = "#faf8f2";
+    ctx.font = (wide ? "600 " : "500 ") + unit + "px " + family;
+    const ink = ctx.measureText(current);
+    ctx.fillText(current, center + (ink.actualBoundingBoxLeft - ink.actualBoundingBoxRight) / 2,
+      axis + (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2);
+  } else {
+    const folio = label.toUpperCase();
+    halfWidth = ctx.measureText(folio).width / 2;
+    ctx.fillStyle = "#bc4126";
+    ctx.fillText(folio, x, baseline);
+  }
+  if (!middle) {
+    ctx.fillStyle = "#cfc6b4";
+    for (const dir of [-1, 1]) {
+      ctx.fillRect(x + dir * (halfWidth + (wide ? 24 : 40)), axis - 1, dir * (wide ? 60 : 94), 2);
+    }
+  }
+  ctx.restore();
+}
+
 function drawEnglishVerse(ctx, wide, print, label) {
   const { x, y, rows, size, left, top, width } = print;
   ctx.save();
@@ -229,20 +277,7 @@ function drawEnglishVerse(ctx, wide, print, label) {
     wash(0, top + width / 2 - 134, 0, top + width / 2 + 54);
   }
 
-  ctx.fillStyle = "#bc4126";
-  ctx.font = wide ? "500 21px PrintRoman" : "500 30px ui-monospace, Menlo, monospace";
-  ctx.letterSpacing = wide ? "3px" : "4px";
-  const folio = label.toUpperCase();
-  const halfWidth = ctx.measureText(folio).width / 2;
-  const baseline = y - (wide ? 47 : 85);
-  ctx.fillText(folio, x, baseline);
-  ctx.fillStyle = "#cfc6b4";
-  if (!print.middle) {
-    for (const dir of [-1, 1]) {
-      ctx.fillRect(x + dir * (halfWidth + (wide ? 24 : 40)), baseline - (wide ? 9 : 12),
-        dir * (wide ? 60 : 94), 2);
-    }
-  }
+  drawEnglishFolio(ctx, wide, print, label);
 
   ctx.letterSpacing = -size * .032 + "px";
   ctx.shadowColor = "#faf8f2";
