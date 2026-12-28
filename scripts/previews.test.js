@@ -9,7 +9,7 @@ const drawPostcard = require("../assets/postcard.js");
 const english = edition();
 const japanese = edition(JA);
 
-test("English postcards and link previews overlap the print without dropping text", () => {
+test("English postcards and link previews seal the koan number and keep the full verse over the print", () => {
   const art = createCanvas(1, 1);
   const flower = createCanvas(1, 1);
   for (const height of [1800, 630]) {
@@ -19,19 +19,30 @@ test("English postcards and link previews overlap the print without dropping tex
     for (const [key, page] of english.pages) {
       let print;
       const rows = [];
+      const seals = [];
       ctx.drawImage = (image, x, y, w, h) => {
         if (image === art) print = { x, y, w, h };
       };
+      ctx.roundRect = (x, y, w, h) => seals.push({ x, y, w, h });
       ctx.strokeText = () => {};
       ctx.fillText = (line, x, y) => {
         const half = ctx.measureText(line).width / 2;
         assert.ok(x - half > inset && x + half < paper.width - inset, key + " " + line);
         assert.ok(y > inset && y < height - inset, key + " " + line);
-        if (line !== page.label.toUpperCase() && line !== "claudflore.com") {
-          rows.push({ line, left: x - half, right: x + half, y });
-        }
+        rows.push({ line, left: x - half, right: x + half, y });
       };
       drawPostcard(paper, art, flower, page.label, page.text, "en", page.art);
+      assert.equal(rows.pop().line, "claudflore.com");
+      const folio = rows.splice(0, page.n ? 3 : 1).sort((a, b) => a.left - b.left);
+      assert.equal(folio.map(part => part.line).join(" "), page.label.toUpperCase(), key);
+      assert.equal(seals.length, page.n ? 1 : 0, key);
+      if (page.n) {
+        const [{ x, y, w, h }] = seals;
+        const [prefix, number, total] = folio;
+        assert.ok(inset < y && y + h < rows[0].y, key);
+        assert.ok(prefix.right < x && x + w < total.left, key);
+        assert.ok(x < number.left && number.right < x + w && y < number.y && number.y < y + h, key);
+      }
       assert.equal(rows.map(row => row.line).join(" "), page.text.replace(/\s+/g, " "), key);
       assert.ok(rows.some(row => row.left < print.x + print.w && row.right > print.x &&
         row.y > print.y && row.y < print.y + print.h), key);
