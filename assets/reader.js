@@ -279,13 +279,22 @@ function render(text, label, art, key) {
   const n = pages.get(key)?.n;
   currentFolio = japanese && n ? JA.caseNumber(n) : label;
   const marker = atCrossing ? rippleButton : position;
-  marker.textContent = currentFolio;
-  if (japanese && n) {
+  if (!n) {
+    marker.textContent = currentFolio;
+  } else if (japanese) {
     // The total belongs to the reader. Printed and shared cards keep the single seal.
     const total = document.createElement("span");
     total.className = "total";
     total.textContent = JA.caseNumber(KOANS.length, "全");
-    marker.append(total);
+    marker.replaceChildren(currentFolio, total);
+  } else {
+    const count = document.createElement("span");
+    count.className = "folio-count";
+    const seal = document.createElement("span");
+    seal.className = "number-seal";
+    seal.textContent = number(n);
+    count.append("Koan ", seal, " / " + KOANS.length);
+    marker.replaceChildren(count);
   }
   if (atCrossing) {
     position.replaceChildren(rippleButton);
