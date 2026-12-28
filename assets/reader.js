@@ -281,19 +281,21 @@ function render(text, label, art, key) {
   const marker = atCrossing ? rippleButton : position;
   if (!n) {
     marker.textContent = currentFolio;
-  } else if (japanese) {
-    // The total belongs to the reader. Printed and shared cards keep the single seal.
-    const total = document.createElement("span");
-    total.className = "total";
-    total.textContent = JA.caseNumber(KOANS.length, "全");
-    marker.replaceChildren(currentFolio, total);
   } else {
     const count = document.createElement("span");
     count.className = "folio-count";
     const seal = document.createElement("span");
     seal.className = "number-seal";
-    seal.textContent = number(n);
-    count.append("Koan ", seal, " / " + KOANS.length);
+    seal.textContent = japanese ? currentFolio : number(n);
+    if (japanese) {
+      // Printed and shared Japanese cards keep the single seal.
+      const total = document.createElement("span");
+      total.className = "total";
+      total.textContent = JA.caseNumber(KOANS.length, "全");
+      count.append(seal, total);
+    } else {
+      count.append("Koan ", seal, " / " + KOANS.length);
+    }
     marker.replaceChildren(count);
   }
   if (atCrossing) {
