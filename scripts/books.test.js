@@ -71,11 +71,11 @@ test("the reader turns pages by default and respects changes to reduced motion",
   assert.equal(nextFrame, null);
 });
 
-async function pointerReader(hash = "#bilingual/11") {
+async function pointerReader(hash = "#bilingual/11", localStorage) {
   const nodes = new Map();
   function element() {
     return {
-      style: {}, classList: { remove() {}, toggle() {} },
+      style: {}, classList: { remove() {}, toggle() {} }, contains: () => false, focus() {}, removeAttribute() {},
       addEventListener(name, fn) { this["on" + name] = fn; },
       append() {}, replaceChildren() {}, setAttribute() {}, getAttribute() {}, setPointerCapture() {},
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 })
@@ -96,6 +96,7 @@ async function pointerReader(hash = "#bilingual/11") {
   const code = ["assets/koans.js", "assets/ja.js", "books/books.js"]
     .map(file => readFileSync("dist/" + file, "utf8")).join("\n");
   runInNewContext(code, {
+    localStorage, setTimeout() {}, clearTimeout() {},
     document: { ...element(), body: element(), documentElement: { lang: "en" },
       getElementById: get, createElement: element, querySelector: get, querySelectorAll: () => [] },
     window: { ...element(), createPageTurn: () => turn }, location, URLSearchParams, performance,
@@ -111,6 +112,51 @@ async function pointerReader(hash = "#bilingual/11") {
     ({ clientX, clientY, pointerId: 1, button: 0, isPrimary: true, type, timeStamp, target: volume });
   return { volume, point, ready, changes, releases, desktop, get };
 }
+
+test("the ribbon keeps one exact leaf and edition while browsing, and explicit links take precedence", async () => {
+  const data = new Map();
+  const storage = {
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: key => data.delete(key)
+  };
+  const book = await pointerReader("#ja/16", storage);
+  book.get("ribbon").onclick();
+  book.get("next").onclick();
+  await book.ready();
+  assert.deepEqual(book.changes, ["#ja/17"]);
+  assert.deepEqual((await pointerReader("", storage)).changes, ["#ja/16"]);
+  const link = await pointerReader("#en/33", storage);
+  assert.equal(link.get("page").src, "pages/en/33.webp");
+  link.get("ribbon").onclick();
+  assert.equal(link.get("bookmarkCard").hidden, false);
+  assert.equal(link.get("bookmarkName").textContent, "Koan 12");
+  link.get("bookmarkGo").onclick();
+  await link.ready();
+  assert.deepEqual(link.changes, ["#ja/16"]);
+  book.get("ribbon").onclick();
+  book.get("bookmarkMove").onclick();
+  const moved = await pointerReader("", storage);
+  assert.deepEqual(moved.changes, ["#ja/17"]);
+  moved.get("ribbon").onclick();
+  assert.deepEqual((await pointerReader("", storage)).changes, ["#bilingual/1"]);
+});
+
+test("invalid or unavailable storage leaves the book readable and the ribbon usable for this visit", async () => {
+  for (const value of ["{", '{"edition":"en","page":49}', '{"edition":"constructor","page":7}']) {
+    const reader = await pointerReader("", { getItem: () => value });
+    assert.deepEqual(reader.changes, ["#bilingual/1"]);
+  }
+  const { get, ready, changes } = await pointerReader("", undefined);
+  get("ribbon").onclick();
+  assert.match(get("bookmarkNote").textContent, /this visit/);
+  get("next").onclick();
+  await ready();
+  get("ribbon").onclick();
+  get("bookmarkGo").onclick();
+  await ready();
+  assert.deepEqual(changes, ["#bilingual/1", "#bilingual/2", "#bilingual/1"]);
+});
 
 test("a desktop spread keeps the selected page when switching to a single page", async () => {
   for (const lang of editions) {

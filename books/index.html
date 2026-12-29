@@ -37,6 +37,26 @@
       </div>
       <canvas id="turn" aria-hidden="true" hidden></canvas>
       <div id="links"></div>
+      <div id="bookmark">
+        <button id="ribbon" type="button" disabled aria-keyshortcuts="b" aria-label="Save my place">
+          <span class="silk" aria-hidden="true"><img src="../assets/flower.svg" alt=""></span>
+        </button>
+        <span id="bookmarkNote" role="status" aria-atomic="true"></span>
+        <div id="bookmarkCard" role="group" aria-label="Bookmark" data-ja-label="しおり" hidden>
+          <button id="bookmarkGo" type="button">
+            <span>
+              <span class="return-label" data-ja="しおりに戻る">Return to</span>
+              <strong id="bookmarkName"></strong>
+              <span id="bookmarkEdition"></span>
+            </span>
+            <img id="bookmarkPrint" alt="" draggable="false" width="108" height="54">
+          </button>
+          <div class="bookmark-actions">
+            <button id="bookmarkMove" type="button" data-ja="ここに移す">Move here</button>
+            <button id="bookmarkRemove" type="button" data-ja="しおりを外す">Remove</button>
+          </div>
+        </div>
+      </div>
     </figure>
     <div id="fallback">
       <p id="failure" role="alert" hidden>

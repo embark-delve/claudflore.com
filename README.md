@@ -14,7 +14,7 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 - The illustrated grid in **Index** (**目次**) pairs each opening with its drawing. Follow each row from left to right in English or right to left in Japanese, then scroll down for more. The English reader, index, postcards and link previews all use the same red seal for the koan number.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
-- **Book** (**公案集**) opens [the illustrated book](https://www.claudflore.com/books/) in the bilingual edition. Switch to English or Japanese without losing your place. **Download PDF** saves the selected edition.
+- **Book** (**公案集**) opens [the illustrated book](https://www.claudflore.com/books/) at your bookmark or, on your first visit, at the bilingual cover. Switch to English or Japanese without losing your place. **Download PDF** saves the selected edition.
 - **Share** opens an illustrated 1200 × 1800 PNG postcard. Share or copy the image where supported, save it, or copy the public link. Hidden koans without a permalink offer **Copy text**. The browser's Print command still makes a 4 × 6 inch art card.
 - Postcards are rendered in your browser. For local image sharing, use a local web server because browsers can block image export when opening a file directly.
 - Selected illustrations respond to a tap or click with a short animation. Keyboard readers can focus those prints and press Enter or Space. Reduced motion and stillness mode keep all prints still.
@@ -24,6 +24,10 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 Each 48-page, 4 × 6 inch edition includes all 42 illustrated koans. Tap a drawing in the index to open its verse, or tap a red seal to return. The flower below each verse in the PDF opens its page on the website.
 
 On desktop the book opens into two-page spreads. The Japanese edition reads from right to left. On iPhone the reader shows one page at a time in both portrait and landscape. Resizing the window keeps your place.
+
+Tap the red ribbon or press **B** to bookmark your page. A white flower appears on the ribbon, and a smaller ribbon marks the koan in the index. Tap the flower to remove the bookmark. From another page, tap the ribbon to return to your place, move the bookmark, or remove it.
+
+Your browser remembers one bookmark across all three editions. Opening **Book** returns to the saved page and edition. A direct link opens its own page and leaves the bookmark in place. If browser storage is unavailable, the ribbon works for the current visit.
 
 Tap either side of the book, use the arrow keys, or drag a corner to turn a page. Flick the page or pull it about a fifth of the way across and let go to finish the turn. Pull it back to the starting edge to cancel. The reader skips the animation when reduced motion is enabled, when switching editions and when jumping through the index.
 
