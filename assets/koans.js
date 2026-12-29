@@ -109,17 +109,24 @@ function koanPath(key, lang) {
   return (lang === "ja" ? "/ja" : "") + "/koan/" + key + "/";
 }
 
-// The footer and book reader share a bookmark. The footer doesn't load the
-// page map, so count the four opening pages and two closing pages there.
+// The main reader doesn't load the book's page map. All editions have
+// four opening pages, one page per koan, then a colophon and back cover.
+const bookFrontPages = 4;
 const bookmarkKey = "claudflore-bookmark";
 function readBookmark(editions) {
   try {
     const saved = JSON.parse(localStorage.getItem(bookmarkKey));
     if (!["bilingual", "en", "ja"].includes(saved?.edition)) return null;
-    const total = editions ? editions[saved.edition].pages : KOANS.length + 6;
+    const total = editions ? editions[saved.edition].pages : bookFrontPages + KOANS.length + 2;
     if (Number.isInteger(saved.page) && saved.page >= 1 && saved.page <= total) return saved;
   } catch { /* Storage can be unavailable, or the saved value corrupt. */ }
   return null;
+}
+
+function bookmarkedKoan(mark) {
+  if (!mark) return null;
+  const n = mark.page - bookFrontPages;
+  return n >= 1 && n <= KOANS.length ? n : null;
 }
 
 function edition(translation) {

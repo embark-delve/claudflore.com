@@ -3,6 +3,7 @@ const { lang, pages, descriptions, previewFor } = edition(japanese ? JA : null);
 const otherLang = japanese ? "en" : "ja";
 const languageLink = document.getElementById("language");
 const bookLink = document.getElementById("book");
+const entries = document.getElementById("entries");
 const t = (english, translation) => japanese ? translation : english;
 
 if (location.protocol === "file:") bookLink.href = "books/index.html";
@@ -15,26 +16,36 @@ if (japanese) {
   bookLink.search = "?lang=ja";
 }
 
-if (location.protocol !== "file:") {
-  const defaultTitle = bookLink.title;
-  function syncBookLink() {
-    const mark = readBookmark();
-    bookLink.classList.toggle("bookmarked", !!mark);
-    if (mark) {
-      bookLink.title = t("Book · Continue from page " + mark.page, "公案集 · " + mark.page + "ページから再開");
-      bookLink.setAttribute("aria-label", bookLink.title);
-    } else {
-      bookLink.title = defaultTitle;
-      bookLink.removeAttribute("aria-label");
-    }
+const defaultBookTitle = bookLink.title;
+function syncBookmark() {
+  const mark = location.protocol === "file:" ? null : readBookmark();
+  bookLink.classList.toggle("bookmarked", !!mark);
+  if (mark) {
+    bookLink.title = t("Book · Continue from page " + mark.page, "公案集 · " + mark.page + "ページから再開");
+    bookLink.setAttribute("aria-label", bookLink.title);
+  } else {
+    bookLink.title = defaultBookTitle;
+    bookLink.removeAttribute("aria-label");
   }
-  syncBookLink();
-  // Back can restore a cached page, and the book can open in another tab.
-  window.addEventListener("pageshow", syncBookLink);
-  window.addEventListener("storage", event => {
-    if (event.key === bookmarkKey || event.key === null) syncBookLink();
-  });
+
+  // A saved place and the koan currently on screen can be different.
+  const previous = entries.querySelector(".bookmarked");
+  previous?.classList.remove("bookmarked");
+  previous?.removeAttribute("aria-description");
+  const n = bookmarkedKoan(mark);
+  const button = n && entries.children[n - 1]?.firstElementChild;
+  if (button) {
+    button.classList.add("bookmarked");
+    button.setAttribute("aria-description", t("Bookmarked", "しおりのある公案"));
+  }
 }
+
+syncBookmark();
+// Back can restore a cached page, and the book can open in another tab.
+window.addEventListener("pageshow", syncBookmark);
+window.addEventListener("storage", event => {
+  if (event.key === bookmarkKey || event.key === null) syncBookmark();
+});
 
 const EASTER_KOANS = japanese ? JA.easter : {
   longPress: [
@@ -152,7 +163,6 @@ const again = byId("next");
 const theme = byId("themeToggle");
 const view = byId("view");
 const library = byId("library");
-const entries = byId("entries");
 const guide = byId("guide");
 const postcard = byId("postcard");
 const cardImage = byId("cardImage");
@@ -458,8 +468,9 @@ function openIndex() {
       const { text } = pages.get(String(index + 1));
       const item = document.createElement("li");
       const button = document.createElement("button");
-      const thumb = document.createElement("img");
+      const thumb = new Image(160, 80);
       thumb.className = "print";
+      thumb.draggable = false;
       thumb.loading = "lazy";
       thumb.src = "assets/thumbs/" + art + ".webp";
       thumb.alt = "";
@@ -476,11 +487,15 @@ function openIndex() {
       entries.append(item);
     });
   }
+  syncBookmark();
   entries.querySelector("[aria-current]")?.removeAttribute("aria-current");
   const selected = entries.children[current - 1].firstChild;
   if (currentKey === String(current)) selected.setAttribute("aria-current", "true");
   library.showModal();
-  entries.scrollTop = selected.offsetTop - (entries.clientHeight - selected.offsetHeight) / 2;
+  // The heading stays visible while the whole drawer scrolls. Entry offsets
+  // are relative to the top of the list, just below the heading.
+  const visibleHeight = library.clientHeight - entries.offsetTop;
+  library.scrollTop = selected.offsetTop - (visibleHeight - selected.offsetHeight) / 2;
   resetAutoplay();
 }
 
