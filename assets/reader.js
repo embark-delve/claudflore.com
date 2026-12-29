@@ -24,6 +24,17 @@ let bookmark = readBookmark();
 let visitOnly = false;
 let noticeTimer;
 
+function bookmarkLabel(n) {
+  return japanese ? JA.caseNumber(n) + "のしおり" : "Bookmark Koan " + number(n);
+}
+
+function syncBookmarkButton(button, here) {
+  button.setAttribute("aria-pressed", here);
+  button.title = here ? t("Remove bookmark", "しおりを外す")
+    : bookmark ? t("Move bookmark here", "ここにしおりを移す")
+    : t("Bookmark this koan", "ここにしおりを挟む");
+}
+
 function syncBookmark() {
   // A local file offers downloads only. The online book can resume a leaf.
   const mark = location.protocol === "file:" ? null : bookmark;
@@ -40,24 +51,20 @@ function syncBookmark() {
 
   // A saved place and the koan currently on screen can be different.
   const n = bookmarkedKoan(bookmark);
-  const here = currentKey === String(n);
-  seal.setAttribute("aria-pressed", here);
-  seal.title = here ? t("Remove bookmark", "しおりを外す")
-    : bookmark ? t("Move bookmark here", "ここにしおりを移す")
-    : t("Bookmark this koan", "ここにしおりを挟む");
-  const previous = entries.querySelector(".bookmarked");
-  const button = n ? entries.children[n - 1]?.firstElementChild : null;
-  if (previous === button) return;
-  previous?.classList.remove("bookmarked");
-  previous?.removeAttribute("aria-description");
-  if (button) {
-    button.classList.add("bookmarked");
-    button.setAttribute("aria-description", t("Bookmarked", "しおりのある公案"));
-  }
+  syncBookmarkButton(seal, currentKey === String(n));
+  if (!library.open) return;
+  Array.from(entries.children).forEach((item, index) => {
+    const [open, ordinal] = item.children;
+    const saved = n === index + 1;
+    syncBookmarkButton(ordinal, saved);
+    open.classList.toggle("bookmarked", saved);
+    if (saved) open.setAttribute("aria-description", t("Bookmarked", "しおりのある公案"));
+    else open.removeAttribute("aria-description");
+  });
 }
 
-seal.addEventListener("click", () => {
-  bookmark = toggleKoanBookmark(current, bookmark);
+function toggleBookmark(n) {
+  bookmark = toggleKoanBookmark(n, bookmark);
   visitOnly = !writeBookmark(bookmark);
   syncBookmark();
   resetAutoplay();
@@ -65,11 +72,15 @@ seal.addEventListener("click", () => {
   clearTimeout(noticeTimer);
   notice.textContent = "";
   if (visitOnly) {
+    // A modal hides status messages outside its own subtree.
+    (library.open ? library : document.body).append(notice);
     notice.textContent = bookmark ? t("Saved for this visit", "今回のみ保存しました")
       : t("Removed for this visit", "今回のみ外しました");
     noticeTimer = setTimeout(() => { notice.textContent = ""; }, 2400);
   }
-});
+}
+
+seal.addEventListener("click", () => toggleBookmark(current));
 
 // Back can restore a cached page, and the book can open in another tab.
 function refreshBookmark() {
@@ -370,7 +381,7 @@ function render(text, label, art, key) {
     const count = document.createElement("span");
     count.className = "folio-count";
     seal.textContent = japanese ? currentFolio : number(n);
-    seal.setAttribute("aria-label", t("Bookmark Koan " + number(n), currentFolio + "のしおり"));
+    seal.setAttribute("aria-label", bookmarkLabel(n));
     if (japanese) {
       // Printed and shared Japanese cards keep the single seal.
       const total = document.createElement("span");
@@ -503,33 +514,40 @@ function openIndex() {
   motion?.stop();
   if (!entries.children.length) {
     KOANS.forEach(({ art }, index) => {
-      const { text } = pages.get(String(index + 1));
+      const n = index + 1;
+      const { text } = pages.get(String(n));
       const item = document.createElement("li");
       const button = document.createElement("button");
+      button.className = "index-open";
       const thumb = new Image(160, 80);
       thumb.className = "print";
       thumb.draggable = false;
       thumb.loading = "lazy";
       thumb.src = "assets/thumbs/" + art + ".webp";
       thumb.alt = "";
-      const ordinal = document.createElement("span");
-      ordinal.textContent = japanese ? JA.caseNumber(index + 1) : number(index + 1);
+      const ordinal = document.createElement("button");
+      ordinal.className = "index-number";
+      ordinal.textContent = japanese ? JA.caseNumber(n) : number(n);
+      ordinal.setAttribute("aria-label", bookmarkLabel(n));
+      ordinal.addEventListener("click", () => toggleBookmark(n));
       const preview = document.createElement("span");
       preview.textContent = indexOpening(art, text);
-      button.append(ordinal, thumb, preview);
+      const label = japanese ? ordinal.textContent : "Koan " + ordinal.textContent;
+      button.setAttribute("aria-label", label + " · " + text.split("\n\n")[0]);
+      button.append(thumb, preview);
       button.addEventListener("click", () => {
-        read(index + 1);
+        read(n);
         library.close();
       });
-      item.append(button);
+      item.append(button, ordinal);
       entries.append(item);
     });
   }
-  syncBookmark();
   entries.querySelector("[aria-current]")?.removeAttribute("aria-current");
   const selected = entries.children[current - 1].firstChild;
   if (currentKey === String(current)) selected.setAttribute("aria-current", "true");
   library.showModal();
+  syncBookmark();
   // The heading stays visible while the whole drawer scrolls. Entry offsets
   // are relative to the top of the list, just below the heading.
   const visibleHeight = library.clientHeight - entries.offsetTop;
@@ -791,8 +809,8 @@ again.addEventListener("pointerleave", onAgainPressEnd);
 again.addEventListener("click", onAgainClick);
 
 document.addEventListener("keydown", event => {
+  if (event.key === "Enter" && event.repeat && event.target.matches(".number-seal, .index-number")) event.preventDefault();
   if (dialogOpen() || event.altKey || event.metaKey || event.ctrlKey) return;
-  if (event.target === seal && event.key === "Enter" && event.repeat) event.preventDefault();
   konamiBuffer.push(event.key.length === 1 ? event.key.toLowerCase() : event.key);
   if (konamiBuffer.length > KONAMI_SEQUENCE.length) konamiBuffer.shift();
   if (KONAMI_SEQUENCE.every((key, i) => konamiBuffer[i] === key)) {
