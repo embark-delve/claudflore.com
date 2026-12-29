@@ -17,8 +17,18 @@ if (japanese) {
 }
 
 const defaultBookTitle = bookLink.title;
+const seal = document.createElement("button");
+seal.type = "button";
+seal.className = "number-seal";
+let bookmark = readBookmark();
+let visitOnly = false;
+let noticeTimer;
+
 function syncBookmark() {
-  const mark = location.protocol === "file:" ? null : readBookmark();
+  // A local file offers downloads only. The online book can resume a leaf.
+  const mark = location.protocol === "file:" ? null : bookmark;
+  if (visitOnly && mark) bookLink.hash = mark.edition + "/" + mark.page;
+  else if (bookLink.hash) bookLink.hash = "";
   bookLink.classList.toggle("bookmarked", !!mark);
   if (mark) {
     bookLink.title = t("Book · Continue from page " + mark.page, "公案集 · " + mark.page + "ページから再開");
@@ -29,22 +39,49 @@ function syncBookmark() {
   }
 
   // A saved place and the koan currently on screen can be different.
+  const n = bookmarkedKoan(bookmark);
+  const here = currentKey === String(n);
+  seal.setAttribute("aria-pressed", here);
+  seal.title = here ? t("Remove bookmark", "しおりを外す")
+    : bookmark ? t("Move bookmark here", "ここにしおりを移す")
+    : t("Bookmark this koan", "ここにしおりを挟む");
   const previous = entries.querySelector(".bookmarked");
+  const button = n ? entries.children[n - 1]?.firstElementChild : null;
+  if (previous === button) return;
   previous?.classList.remove("bookmarked");
   previous?.removeAttribute("aria-description");
-  const n = bookmarkedKoan(mark);
-  const button = n && entries.children[n - 1]?.firstElementChild;
   if (button) {
     button.classList.add("bookmarked");
     button.setAttribute("aria-description", t("Bookmarked", "しおりのある公案"));
   }
 }
 
-syncBookmark();
+seal.addEventListener("click", () => {
+  bookmark = toggleKoanBookmark(current, bookmark);
+  visitOnly = !writeBookmark(bookmark);
+  syncBookmark();
+  resetAutoplay();
+  const notice = byId("bookmarkNotice");
+  clearTimeout(noticeTimer);
+  notice.textContent = "";
+  if (visitOnly) {
+    notice.textContent = bookmark ? t("Saved for this visit", "今回のみ保存しました")
+      : t("Removed for this visit", "今回のみ外しました");
+    noticeTimer = setTimeout(() => { notice.textContent = ""; }, 2400);
+  }
+});
+
 // Back can restore a cached page, and the book can open in another tab.
-window.addEventListener("pageshow", syncBookmark);
+function refreshBookmark() {
+  bookmark = readBookmark();
+  visitOnly = false;
+  syncBookmark();
+}
+window.addEventListener("pageshow", () => {
+  if (!visitOnly) refreshBookmark();
+});
 window.addEventListener("storage", event => {
-  if (event.key === bookmarkKey || event.key === null) syncBookmark();
+  if (event.key === bookmarkKey || event.key === null) refreshBookmark();
 });
 
 const EASTER_KOANS = japanese ? JA.easter : {
@@ -158,7 +195,10 @@ const motion = window.createPrintMotion?.(byId("ink"), GUIDE_PATH);
 const position = byId("koanPosition");
 const rippleButton = document.createElement("button");
 rippleButton.type = "button";
+rippleButton.className = "wake";
+rippleButton.setAttribute("aria-label", t("Ripples", "波紋"));
 rippleButton.setAttribute("aria-description", t("Count the ripples. Retrace your wake.", "波紋を数え、航跡をたどれ。"));
+rippleButton.title = rippleButton.getAttribute("aria-description");
 const again = byId("next");
 const theme = byId("themeToggle");
 const view = byId("view");
@@ -193,6 +233,7 @@ function hideRippleHint() {
   position.classList.remove("show-hint");
 }
 
+seal.addEventListener("focus", hideRippleHint);
 rippleButton.addEventListener("click", () => {
   clearTimeout(rippleTimer);
   position.classList.add("show-hint");
@@ -322,15 +363,14 @@ function render(text, label, art, key) {
   position.classList.toggle("ripples", atCrossing);
   const n = pages.get(key)?.n;
   currentFolio = japanese && n ? JA.caseNumber(n) : label;
-  const marker = atCrossing ? rippleButton : position;
   if (!n) {
-    marker.textContent = currentFolio;
+    position.textContent = currentFolio;
   } else {
+    const keepFocus = document.activeElement === seal;
     const count = document.createElement("span");
     count.className = "folio-count";
-    const seal = document.createElement("span");
-    seal.className = "number-seal";
     seal.textContent = japanese ? currentFolio : number(n);
+    seal.setAttribute("aria-label", t("Bookmark Koan " + number(n), currentFolio + "のしおり"));
     if (japanese) {
       // Printed and shared Japanese cards keep the single seal.
       const total = document.createElement("span");
@@ -340,14 +380,12 @@ function render(text, label, art, key) {
     } else {
       count.append("Koan ", seal, " / " + KOANS.length);
     }
-    marker.replaceChildren(count);
+    position.replaceChildren(count);
+    // The dots and the rest of the count still reveal the clue on the last page.
+    if (atCrossing) position.prepend(rippleButton);
+    if (keepFocus) seal.focus({ preventScroll: true });
   }
-  if (atCrossing) {
-    position.replaceChildren(rippleButton);
-    position.title = rippleButton.getAttribute("aria-description");
-  } else {
-    position.removeAttribute("title");
-  }
+  syncBookmark();
   artwork.src = "assets/" + art + ".webp";
   artwork.alt = descriptions[art];
   scene.dataset.art = art;
@@ -677,7 +715,7 @@ function onTwoFingerEnd(event) {
   twoFingerStart = null;
 }
 
-// Let the print settle first. Tapping the seal or picture replays the hint.
+// Let the print settle first. Tapping the dots or picture replays the hint.
 artwork.addEventListener("load", () => playWake(1100));
 syncOptions();
 fromLocation();
@@ -754,6 +792,7 @@ again.addEventListener("click", onAgainClick);
 
 document.addEventListener("keydown", event => {
   if (dialogOpen() || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.target === seal && event.key === "Enter" && event.repeat) event.preventDefault();
   konamiBuffer.push(event.key.length === 1 ? event.key.toLowerCase() : event.key);
   if (konamiBuffer.length > KONAMI_SEQUENCE.length) konamiBuffer.shift();
   if (KONAMI_SEQUENCE.every((key, i) => konamiBuffer[i] === key)) {
