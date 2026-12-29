@@ -24,6 +24,8 @@
 
   const choices = document.querySelectorAll("[data-edition]");
   const volume = id("volume"), page = id("page"), links = id("links");
+  // Page navigation remains usable if the optional drawing script fails to load.
+  const turn = window.createPageTurn?.(id("turn")) ?? { paint() {}, settle() {}, stop() {} };
   const contents = id("contents"), plates = id("plates"), save = id("download");
   const labels = { bilingual: t("Bilingual", "日英対訳"), en: t("English", "英語"), ja: t("Japanese", "日本語") };
   const covers = {
@@ -34,7 +36,18 @@
   const two = n => String(n).padStart(2, "0");
   const koanNumber = n => t("Koan " + two(n), JA.caseNumber(n));
   let editions, current = "bilingual", num = 1, request = 0;
-  let down, lastSwipe = 0;
+  let down, shown, lastSwipe = 0;
+  const nearby = new Map();
+
+  function illustration(edition, n) {
+    const src = "pages/" + edition + "/" + n + ".webp";
+    if (!nearby.has(src)) {
+      const image = new Image();
+      image.src = src;
+      nearby.set(src, image);
+    }
+    return nearby.get(src);
+  }
 
   function caption(n, book) {
     if (n === 1) return t("Cover", "表紙");
@@ -64,6 +77,8 @@
   }
 
   function openIndex() {
+    turn.stop();
+    down = null;
     const book = editions[current];
     id("jump").replaceChildren();
     for (const n of [1, 2, 3, book.pages - 1, book.pages]) {
@@ -127,16 +142,19 @@
   }
 
   function error() {
+    turn.stop();
+    nearby.clear();
     volume.hidden = true;
     id("fallback").hidden = false;
     id("failure").hidden = false;
   }
 
-  async function show(edition, n) {
+  async function show(edition, n, gesture) {
     if (!editions) return;
+    down = null;
+    if (!gesture) turn.stop();
     const book = editions[edition];
     const ticket = ++request;
-    const oldNum = num, oldEdition = current;
     current = edition;
     num = Math.max(1, Math.min(book.pages, n));
     const name = caption(num, book);
@@ -158,11 +176,9 @@
     id("size").textContent = size;
     save.title = t("Download " + labels[edition] + " PDF", labels[edition] + "版のPDFを保存") + " (" + size + ")";
 
-    const pageSource = p => "pages/" + edition + "/" + p + ".webp";
-    const image = new Image();
+    const image = illustration(edition, num);
     links.replaceChildren();
     volume.setAttribute("aria-busy", "true");
-    image.src = pageSource(num);
     try {
       await image.decode();
     } catch {
@@ -171,23 +187,29 @@
     }
     // Swiping quickly can finish requests in a different order.
     if (ticket !== request) return;
+    if (gesture && shown?.edition === edition && Math.abs(num - shown.num) === 1 && !contents.open && !volume.hidden) {
+      turn.settle({ from: shown.image, to: image, dir: num - shown.num, tilt: gesture.tilt },
+        gesture.progress || 0);
+    } else turn.stop();
+    shown = { edition, num, image };
     id("fallback").hidden = true;
     page.src = image.src;
     describePage(book, name);
     indexLinks(book);
     volume.setAttribute("aria-busy", "false");
     volume.hidden = false;
-    if (num !== oldNum && edition === oldEdition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      page.getAnimations().forEach(animation => animation.cancel());
-      page.animate([{ opacity: .2, transform: "translateX(" + (num > oldNum ? 6 : -6) + "px)" }, { opacity: 1, transform: "none" }],
-        { duration: 230, easing: "ease-out" });
+    // Keep the two neighboring sheets ready for a drag in either direction.
+    const keep = [image];
+    if (num > 1) keep.push(illustration(edition, num - 1));
+    if (num < book.pages) keep.push(illustration(edition, num + 1));
+    for (const [src, neighbor] of nearby) {
+      if (!keep.includes(neighbor)) nearby.delete(src);
     }
-    if (num < book.pages) new Image().src = pageSource(num + 1);
   }
 
-  function step(d) {
+  function step(d, gesture = { tilt: 1 }) {
     if (!editions || num + d < 1 || num + d > editions[current].pages) return;
-    show(current, num + d);
+    show(current, num + d, gesture);
   }
 
   function fromLocation() {
@@ -232,18 +254,59 @@
     return x < box.left + .4 * box.width ? -1 : 1;
   }
 
-  volume.onpointermove = event => {
-    if (event.pointerType === "mouse") volume.style.cursor = direction(event.clientX) > 0 ? "e-resize" : "w-resize";
-  };
-  volume.onpointerdown = event => { down = event.isPrimary ? [event.clientX, event.clientY] : null; };
-  volume.onpointercancel = () => { down = null; };
-  volume.onpointerup = event => {
-    if (!down) return;
-    const dx = event.clientX - down[0], dy = event.clientY - down[1];
+  function corner(y, box) {
+    return y < box.top + box.height * .4 ? -1 : 1;
+  }
+
+  function cancelDrag() {
+    if (down?.dir) turn.stop();
     down = null;
-    if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  }
+
+  volume.onpointermove = event => {
+    if (event.pointerType === "mouse") {
+      volume.style.cursor = direction(event.clientX) > 0 ? "e-resize" : "w-resize";
+      // The button may have been released outside the page before capture.
+      if (down && !(event.buttons & 1)) return cancelDrag();
+    }
+    if (!down || event.pointerId !== down.id || !shown || shown.num !== num || shown.edition !== current) return;
+    const dx = event.clientX - down.x;
+    if (!down.dir) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < 1.4 * Math.abs(event.clientY - down.y)) return;
+      const dir = dx < 0 ? 1 : -1;
+      if (num + dir < 1 || num + dir > editions[current].pages) return;
+      down.dir = dir;
+      down.from = shown.image;
+      down.to = illustration(current, num + dir);
+      volume.setPointerCapture(event.pointerId);
+      turn.stop();
+    }
+    if (down.to.complete && down.to.naturalWidth) {
+      down.progress = Math.max(0, Math.min(.99, -down.dir * dx / down.width));
+      turn.paint(down, down.progress);
+    }
+  };
+  volume.onpointercancel = cancelDrag;
+  volume.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return cancelDrag();
+    lastSwipe = 0;
+    const box = volume.getBoundingClientRect();
+    down = { id: event.pointerId, x: event.clientX, y: event.clientY, width: box.width,
+      tilt: corner(event.clientY, box) };
+  };
+  volume.onpointerup = event => {
+    if (!down || down.id !== event.pointerId) return;
+    const drag = down;
+    down = null;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    const dir = dx < 0 ? 1 : -1;
+    if (!drag.dir && Math.abs(dx) < 38) return;
     lastSwipe = performance.now();
-    step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) >= 38 && Math.abs(dx) >= Math.abs(dy) * 1.4 && (!drag.dir || drag.dir === dir)) {
+      step(dir, drag);
+    } else if (drag.progress) {
+      turn.settle(drag, drag.progress, 0);
+    } else if (drag.dir) turn.stop();
   };
   volume.addEventListener("click", event => {
     if (lastSwipe && performance.now() - lastSwipe < 330 && event.detail) {
@@ -251,7 +314,9 @@
       event.preventDefault();
       return;
     }
-    if (!event.target.closest("button")) step(direction(event.clientX));
+    if (!event.target.closest("button")) {
+      step(direction(event.clientX), { tilt: corner(event.clientY, volume.getBoundingClientRect()) });
+    }
   }, true);
   document.addEventListener("keydown", event => {
     if (!editions || contents.open || event.metaKey || event.altKey || event.ctrlKey) return;

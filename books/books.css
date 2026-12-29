@@ -59,12 +59,15 @@ figure::after {
 }
 #paper { position:relative; width:100%; height:100%; border-radius:2px 1px 1px 2px; background:var(--paper); overflow:hidden }
 #paper::after {
-  content:""; position:absolute; inset:0; pointer-events:none;
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:3;
   background:linear-gradient(90deg,#58452d40, #604f3421 .48%, #faf9ef96 1.55%, #fffbee15 3.15%, #6556381b 3.95%, #fffefa70 4.4%,transparent 5.75%,transparent 99%, #67401c0e);
   box-shadow:inset 0 0 0 1px #49381811;
 }
 #page { display:block; width:100%; height:100%; object-fit:contain }
 #page:not([src]) { visibility:hidden }
+/* A raised corner can reach a little beyond the top or bottom of the book. */
+#turn { position:absolute; left:0; top:-6%; width:100%; height:112%; pointer-events:none; z-index:2 }
+#turn:not([hidden]) + #links { visibility:hidden }
 #links button { position:absolute; min-height:0; outline-offset:-2px; border-radius:2px }
 .fallback nav,.fallback .save,.fallback footer,.fallback #volume,body:not(.fallback) #downloads { display:none }
 #fallback { text-align:center; overflow:auto; max-height:100% }
