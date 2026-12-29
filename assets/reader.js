@@ -15,6 +15,27 @@ if (japanese) {
   bookLink.search = "?lang=ja";
 }
 
+if (location.protocol !== "file:") {
+  const defaultTitle = bookLink.title;
+  function syncBookLink() {
+    const mark = readBookmark();
+    bookLink.classList.toggle("bookmarked", !!mark);
+    if (mark) {
+      bookLink.title = t("Book · Continue from page " + mark.page, "公案集 · " + mark.page + "ページから再開");
+      bookLink.setAttribute("aria-label", bookLink.title);
+    } else {
+      bookLink.title = defaultTitle;
+      bookLink.removeAttribute("aria-label");
+    }
+  }
+  syncBookLink();
+  // Back can restore a cached page, and the book can open in another tab.
+  window.addEventListener("pageshow", syncBookLink);
+  window.addEventListener("storage", event => {
+    if (event.key === bookmarkKey || event.key === null) syncBookLink();
+  });
+}
+
 const EASTER_KOANS = japanese ? JA.easter : {
   longPress: [
     "The hold itself became the invocation.\n\nThe invocation became the answer.",

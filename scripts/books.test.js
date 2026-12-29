@@ -24,6 +24,20 @@ test("the home pages and every deep link lead to the book in the reader's langua
   }
 });
 
+test("the footer recognizes the same bookmark pages as the book without loading its page map", () => {
+  let saved;
+  const localStorage = { getItem: key => key === "claudflore-bookmark" ? JSON.stringify(saved) : null };
+  const read = runInNewContext(readFileSync("dist/assets/koans.js", "utf8") + "\nreadBookmark", { localStorage });
+  for (const edition of editions) {
+    const { pages } = books[edition];
+    for (const page of [0, 1, pages, pages + 1]) {
+      saved = { edition, page };
+      assert.deepEqual(read(), read(books));
+      assert.equal(!!read(), page === 1 || page === pages);
+    }
+  }
+});
+
 test("the book offers three editions with the bilingual PDF selected by default", () => {
   const html = readFileSync("dist/books/index.html", "utf8");
   const buttons = html.match(/<button\s[^>]*>/g);

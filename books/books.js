@@ -100,21 +100,9 @@
   }
 
   // One ribbon for all three editions. Turning a page never moves it.
-  const bookmarkKey = "claudflore-bookmark";
   const bookmark = id("bookmark"), ribbon = id("ribbon");
   const card = id("bookmarkCard"), note = id("bookmarkNote");
   let mark, noteTimer;
-
-  function readBookmark() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(bookmarkKey));
-      if (typeof saved?.edition === "string" && Object.hasOwn(labels, saved.edition) &&
-          Number.isInteger(saved.page) && saved.page >= 1 && saved.page <= editions[saved.edition].pages) {
-        return saved;
-      }
-    } catch { /* Storage can be unavailable, or the saved value corrupt. */ }
-    return null;
-  }
 
   function markedHere() {
     return mark && mark.edition === current && reading.sides.includes(mark.page);
@@ -194,7 +182,7 @@
   window.addEventListener("storage", event => {
     if (!reading || (event.key !== bookmarkKey && event.key !== null)) return;
     closeBookmark();
-    mark = readBookmark();
+    mark = readBookmark(editions);
     updateRibbon();
     if (contents.open) markCurrentPages();
   });
@@ -428,7 +416,7 @@
       const response = await fetch("editions.json");
       if (!response.ok) throw Error("Unavailable");
       editions = await response.json();
-      mark = readBookmark();
+      mark = readBookmark(editions);
       document.body.classList.remove("fallback");
       fromLocation();
     } catch {

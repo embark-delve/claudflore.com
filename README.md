@@ -27,7 +27,7 @@ On desktop the book opens into two-page spreads. The Japanese edition reads from
 
 Tap the red ribbon or press **B** to bookmark your page. A white flower appears on the ribbon, and a smaller ribbon marks the koan in the index. Tap the flower to remove the bookmark. From another page, tap the ribbon to return to your place, move the bookmark, or remove it.
 
-Your browser remembers one bookmark across all three editions. Opening **Book** returns to the saved page and edition. A direct link opens its own page and leaves the bookmark in place. If browser storage is unavailable, the ribbon works for the current visit.
+Your browser remembers one bookmark across all three editions. When you have a saved place, a tiny red ribbon appears on the **Book** icon in the footer. Hover over the icon to see the page number or open **Book** to resume in the saved edition. A direct link opens its own page and leaves the bookmark in place. If browser storage is unavailable, the ribbon works for the current visit.
 
 Tap either side of the book, use the arrow keys, or drag a corner to turn a page. Flick the page or pull it about a fifth of the way across and let go to finish the turn. Pull it back to the starting edge to cancel. The reader skips the animation when reduced motion is enabled, when switching editions and when jumping through the index.
 
