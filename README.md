@@ -12,7 +12,7 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 - On desktop and on phones in portrait mode, the verse overlaps the illustration in both languages. In English, the drawing sits between the opening and the italic reply. In Japanese, the columns descend into the open space in the drawing. Very short desktop windows keep the compact side-by-side layout.
 - **日本語** in the footer opens the same koan in Japanese. The Japanese reader, postcards and link previews use vertical type (縦書き). Read each column from top to bottom, starting on the right. A solid red seal marks the current koan (第二十三則 for koan 23). The reader shows the total (全四十二則) beneath it. **English** switches back.
 - The illustrated grid in **Index** (**目次**) pairs each opening with its drawing. Follow each row from left to right in English or right to left in Japanese. Swipe up or down anywhere on a card to scroll. The heading and close button stay in view.
-- A red seal marks the koan you’re reading. A small red ribbon marks the koan you bookmarked in any of the three book editions. If you bookmarked a page such as the cover, the ribbon appears only on the **Book** icon.
+- Tap the **red seal** to bookmark a koan. Tap it again to remove the bookmark, or tap another koan’s seal to move it. A tiny ribbon marks your place on the seal, in the index and on the **Book** icon.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
 - **Book** (**公案集**) opens [the illustrated book](https://www.claudflore.com/books/) at your bookmark or, on your first visit, at the bilingual cover. Switch to English or Japanese without losing your place. **Download PDF** saves the selected edition.
@@ -28,7 +28,7 @@ On desktop the book opens into two-page spreads. The Japanese edition reads from
 
 Tap the red ribbon or press **B** to bookmark your page. A white flower appears on the ribbon, and a smaller ribbon marks the koan in the index. Tap the flower to remove the bookmark. From another page, tap the ribbon to return to your place, move the bookmark, or remove it.
 
-Your browser remembers one bookmark across all three editions. When you have a saved place, a tiny red ribbon appears on the **Book** icon in the footer. Hover over the icon to see the page number or open **Book** to resume in the saved edition. A direct link opens its own page and leaves the bookmark in place. If browser storage is unavailable, the ribbon works for the current visit.
+Your browser remembers one bookmark across all three editions. The reader’s red seal starts a new bookmark in the bilingual edition and keeps the saved edition when you move it. Hover over **Book** to see the page number or open it to resume. For pages such as the cover, only the **Book** icon shows a ribbon in the main reader. A direct link opens its own page and leaves the bookmark in place. If browser storage is unavailable, the ribbon works for the current visit.
 
 Tap either side of the book, use the arrow keys, or drag a corner to turn a page. Flick the page or pull it about a fifth of the way across and let go to finish the turn. Pull it back to the starting edge to cancel. The reader skips the animation when reduced motion is enabled, when switching editions and when jumping through the index.
 

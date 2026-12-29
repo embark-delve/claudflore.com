@@ -140,10 +140,7 @@
     closeBookmark();
     let message = !next ? t("Bookmark removed", "しおりを外しました")
       : mark ? t("Bookmark moved", "しおりを移しました") : t("Place saved", "しおりを挟みました");
-    try {
-      if (next) localStorage.setItem(bookmarkKey, JSON.stringify(next));
-      else localStorage.removeItem(bookmarkKey);
-    } catch {
+    if (!writeBookmark(next)) {
       message = next ? t("Saved for this visit", "今回のみ保存しました")
         : t("Removed for this visit", "今回のみ外しました");
     }

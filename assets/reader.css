@@ -227,11 +227,25 @@ article { width: 100%; min-width: 0; }
   width: 38px;
   background: var(--line);
 }
-.ripples button {
+#bookmarkNotice {
+  position: fixed;
+  z-index: 2;
+  bottom: 1.5rem;
+  justify-self: center;
+  border-radius: 2rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: .85rem;
+  pointer-events: none;
+}
+#bookmarkNotice:not(:empty) { padding: .55rem 1rem; }
+.number-seal, .wake {
+  min-width: 0;
   min-height: 0;
+  writing-mode: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
-  transform: none;
+  pointer-events: auto;
 }
 /* Match the active number in the illustrated index and leave print labels plain. */
 @media screen {
@@ -258,16 +272,44 @@ article { width: 100%; min-width: 0; }
   }
   /* Center the taller seal on the existing line without shifting the poem. */
   .folio-count:lang(en) { height: 1lh; }
-  .folio.ripples { position: relative; width: fit-content; margin-inline: auto; }
-  /* Include the dots in the tap target without moving the verse. */
-  .ripples button::before {
+  .folio-count:lang(ja) { gap: max(.85em, 15px); }
+  .number-seal { position: relative; }
+  .number-seal:active { transform: none; filter: brightness(.88); }
+  /* Leave the printed number small, but make the tap target at least 44px. */
+  .number-seal::before {
     content: "";
     position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  .number-seal::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 8px;
+    height: clamp(9px, 1.5svh, 11px);
+    transform: translateX(-50%) scaleY(0);
+    transform-origin: top;
+    background: linear-gradient(#0003, transparent 4px), var(--accent);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+  }
+  [data-view="text"] .number-seal::after, .number-seal:lang(ja)::after { height: 9px; }
+  .number-seal[aria-pressed="true"]::after { transform: translateX(-50%); }
+
+  .folio.ripples { position: relative; width: fit-content; margin-inline: auto; }
+  /* The hint and the bookmark are independent buttons, including on touch. */
+  .ripples .folio-count { position: relative; pointer-events: none; }
+  .folio .wake {
+    position: absolute;
     inset: 50% 0 auto;
+    width: 100%;
     height: 44px;
     transform: translateY(-50%);
   }
-  .ripples button::after {
+  .wake::after {
     content: attr(aria-description) / "";
     position: absolute;
     left: 50%;
@@ -284,6 +326,7 @@ article { width: 100%; min-width: 0; }
   .folio.ripples::before, .folio.ripples::after {
     width: auto;
     height: auto;
+    pointer-events: none;
     background: none;
     color: var(--muted);
     font-size: .8em;
@@ -293,14 +336,15 @@ article { width: 100%; min-width: 0; }
   .folio.ripples::after { content: "•• ••••" / "Two dots, then four."; }
   .folio.show-hint::before, .folio.show-hint::after,
   .show-hint .folio-count { opacity: 0; }
-  .show-hint button { color: transparent; }
-  .show-hint button::after { opacity: 1; }
+  .show-hint .number-seal { pointer-events: none; }
+  .show-hint .wake::after { opacity: 1; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
+  body:not(.touch-stillness) .number-seal::after { transition: transform .2s ease-out; }
   body:not(.touch-stillness) .ripples::before,
   body:not(.touch-stillness) .ripples::after,
   body:not(.touch-stillness) .ripples .folio-count,
-  body:not(.touch-stillness) .ripples button::after { transition: opacity .18s; }
+  body:not(.touch-stillness) .wake::after { transition: opacity .18s; }
 }
 
 .koan {
@@ -609,6 +653,7 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
 .touch-stillness * { transition: none; }
 
 @media (hover: hover) {
+  .number-seal:hover { background-color: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
   nav button:hover, footer button:hover, li button:hover { color: var(--accent); }
   .arrow:hover, #close:hover, #guideClose:hover { border-color: var(--muted); background: var(--hover); }
   #next:hover { background: var(--accent); }
@@ -804,7 +849,6 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
 h1:lang(ja) { font-family: Newsreader, Georgia, serif; }
 #view:lang(ja) { padding: 0; font-size: 1.12rem; }
 .folio:lang(ja) { font-family: var(--serif); }
-.ripples:lang(ja) button::after { font: .94rem/1.5 var(--serif); }
 .folio.ripples:lang(ja)::before { content: "•••• ••" / "四つの点、次に二つ。"; }
 .folio.ripples:lang(ja)::after { content: "•• ••••" / "二つの点、次に四つ。"; }
 .koan:lang(ja), li button:lang(ja), h2:lang(ja), #guide dt:lang(ja) {
@@ -980,12 +1024,6 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
 }
 #koanPosition:lang(ja):not(.ripples)::before,
 #koanPosition:lang(ja):not(.ripples)::after { display: none; }
-.ripples:lang(ja) button {
-  writing-mode: inherit;
-  min-width: 0;
-  font: inherit;
-  gap: inherit;
-}
 .folio .total {
   font-size: .9em;
   letter-spacing: .13em;
@@ -1020,13 +1058,13 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
     width: min(48cqw, 155cqh, 40rem);
     margin: 0;
   }
-  .ripples:lang(ja) button::before {
+  .wake:lang(ja) {
     inset: 0 auto 0 50%;
     transform: translateX(-50%);
     width: 44px;
-    height: auto;
+    height: 100%;
   }
-  .ripples:lang(ja) button::after { font-size: .8rem; }
+  .wake:lang(ja)::after { font: .8rem/1.5 var(--serif); }
   @supports (width: 1cqw) and selector(&) {
     @media (min-width: 701px) and (min-height: 521px) {
       /* The poem starts on bare paper and descends into the open side of
@@ -1102,7 +1140,7 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
       text-shadow: 0 0 .05em var(--paper), 0 0 .1em var(--paper),
         0 0 .16em var(--paper), 0 0 .23em var(--paper), 0 0 .32em var(--paper);
     }
-    #koan:lang(ja), .ripples:lang(ja) button { pointer-events: auto; }
+    #koan:lang(ja) { pointer-events: auto; }
   }
   @media (max-width: 700px) and (orientation: portrait), (max-width: 480px) {
     /* Match the English print size. Let the verse descend into the sky,
@@ -1147,7 +1185,7 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
       --overlap: calc(var(--print-width) * .11);
     }
     #koanPosition:lang(ja) { font-size: .72rem; --seal-padding: .58rem .24rem; }
-    .ripples:lang(ja) button::after { font-size: .69rem; }
+    .wake:lang(ja)::after { font-size: .69rem; }
   }
   @media (max-height: 660px) and ((orientation: portrait) or (max-width: 480px)) {
     article:lang(ja) {
@@ -1199,7 +1237,8 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
   body::after, nav, #repoCorner, #repoLink, .actions, footer, #library[open], #postcard[open], #guide[open], #scene, #ink { display: none; }
   dialog::backdrop { display: none; }
   header { grid-row: 2; justify-content: center; padding: 0 0 .08in; }
-  .project-caption, .folio .total { display: none; }
+  .project-caption, .folio .total, .wake, #bookmarkNotice { display: none; }
+  .number-seal { display: contents; }
   h1 { font-size: 15pt; gap: .25rem; }
   h1 img { width: 17pt; height: 17pt; }
   main { padding: 0; }

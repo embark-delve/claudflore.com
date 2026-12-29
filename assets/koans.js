@@ -129,6 +129,21 @@ function bookmarkedKoan(mark) {
   return n >= 1 && n <= KOANS.length ? n : null;
 }
 
+function toggleKoanBookmark(n, mark) {
+  if (bookmarkedKoan(mark) === n) return null;
+  return { edition: mark?.edition ?? "bilingual", page: bookFrontPages + n };
+}
+
+function writeBookmark(mark) {
+  try {
+    if (mark) localStorage.setItem(bookmarkKey, JSON.stringify(mark));
+    else localStorage.removeItem(bookmarkKey);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function edition(translation) {
   const lang = translation ? "ja" : "en";
   const descriptions = translation ? translation.illustrations : illustrations;

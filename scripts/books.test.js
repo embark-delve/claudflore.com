@@ -50,6 +50,25 @@ test("the main index marks only the koan on the saved book page in every edition
   }
 });
 
+test("the reader seal saves a bilingual page, keeps the edition on moves and clears on a second tap", () => {
+  const { toggleKoanBookmark, bookmarkedKoan } = runInNewContext(
+    readFileSync("dist/assets/koans.js", "utf8") + "\n({ toggleKoanBookmark, bookmarkedKoan })"
+  );
+  const first = toggleKoanBookmark(1, null);
+  assert.equal(first.edition, "bilingual");
+  assert.equal(first.page, books.bilingual.first);
+  for (const edition of editions) {
+    let mark = { edition, page: 1 };
+    for (const { n } of books[edition].index) {
+      mark = toggleKoanBookmark(n, mark);
+      assert.equal(mark.edition, edition);
+      assert.equal(mark.page, books[edition].first + n - 1);
+      assert.equal(bookmarkedKoan(mark), n);
+      assert.equal(toggleKoanBookmark(n, mark), null);
+    }
+  }
+});
+
 test("the book offers three editions with the bilingual PDF selected by default", () => {
   const html = readFileSync("dist/books/index.html", "utf8");
   const buttons = html.match(/<button\s[^>]*>/g);
