@@ -365,7 +365,8 @@ footer {
   color: inherit;
   transition: color .18s;
 }
-#book .ribbon { fill: var(--accent); stroke: none; }
+#book .ribbon { display: none; fill: var(--accent); stroke: none; }
+#book.bookmarked .ribbon { display: inline; }
 #book:hover, #book:focus-visible { color: var(--accent); }
 #language {
   display: grid;
