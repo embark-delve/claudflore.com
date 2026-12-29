@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eeeae1">
+  <title data-ja="Claudflore · 四十二の公案">Claudflore · Forty-two koans</title>
+  <link rel="icon" href="../assets/flower.svg">
+  <link rel="stylesheet" href="books.css">
+</head>
+<body class="fallback">
+  <header>
+    <a class="wordmark" href="../index.html" title="Back to the reader" data-ja-title="公案に戻る"
+       aria-label="Claudflore, back to the reader" data-ja-label="Claudflore の公案に戻る">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      <img src="../assets/flower.svg" width="32" height="32" alt="">claudflore
+    </a>
+    <nav aria-label="Book edition" data-ja-label="本の言語">
+      <button data-edition="bilingual" aria-pressed="true" data-ja="日英対訳">Bilingual</button>
+      <button data-edition="en" aria-pressed="false" data-ja="英語">English</button>
+      <button data-edition="ja" aria-pressed="false" lang="ja">日本語</button>
+    </nav>
+    <div class="save">
+      <span id="size"></span>
+      <a id="download" href="files/claudflore-bilingual.pdf" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <span data-ja="PDFを保存">Download PDF</span>
+      </a>
+    </div>
+  </header>
+  <main>
+    <figure id="volume" aria-busy="true">
+      <div id="paper"><img id="page" width="800" height="1200" draggable="false" alt=""></div>
+      <div id="links"></div>
+    </figure>
+    <div id="fallback">
+      <p id="failure" role="alert" hidden>
+        <span data-ja="本を表示できませんでした。">The preview couldn’t load.</span>
+        <button id="retry" data-ja="もう一度試す">Try again</button>
+      </p>
+      <section id="downloads">
+        <h2 data-ja="PDFを保存">Download PDF</h2>
+        <a href="files/claudflore-bilingual.pdf" download data-ja="日英対訳">Bilingual · 日英対訳</a>
+        <a href="files/claudflore-en.pdf" download data-ja="英語">English</a>
+        <a href="files/claudflore-ja.pdf" download lang="ja">日本語</a>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <button class="round" id="prev" aria-label="Previous page" data-ja-label="前のページ"
+            aria-keyshortcuts="ArrowLeft PageUp" title="Previous page (←)" data-ja-title="前のページ（←）" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    </button>
+    <button id="index" title="Jump to a page (I)" data-ja-title="ページを選ぶ（I）"
+            aria-label="Open page index" data-ja-label="目次を開く" aria-keyshortcuts="i" aria-haspopup="dialog" aria-controls="contents">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span id="status" aria-live="polite" aria-atomic="true"><span id="caption" data-ja="表紙">Cover</span><span id="folio">01 / 48</span></span>
+    </button>
+    <button class="round" id="next" aria-label="Next page" data-ja-label="次のページ"
+            aria-keyshortcuts="ArrowRight PageDown" title="Next page (→)" data-ja-title="次のページ（→）">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    </button>
+  </footer>
+  <dialog id="contents" aria-labelledby="contentsTitle">
+    <div class="heading">
+      <h2 id="contentsTitle" data-ja="目次">Contents</h2>
+      <button class="round" id="close" aria-label="Close index" data-ja-label="目次を閉じる" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <div id="jump"></div>
+    <ol id="plates"></ol>
+  </dialog>
+  <script src="../assets/koans.js"></script>
+  <script src="../assets/ja.js"></script>
+  <script src="books.js"></script>
+</body>
+</html>

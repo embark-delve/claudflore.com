@@ -14,9 +14,18 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 - The illustrated grid in **Index** (**目次**) pairs each opening with its drawing. Follow each row from left to right in English or right to left in Japanese, then scroll down for more. The English reader, index, postcards and link previews all use the same red seal for the koan number.
 - **Aa** switches between illustrated and text-only reading. The browser remembers this choice and the light or dark theme.
 - **Autoplay** shuffles every 22 seconds. It pauses while a dialog is open or the tab is hidden.
+- **Book** (**公案集**) opens [the illustrated book](https://www.claudflore.com/books/) in the bilingual edition. Switch to English or Japanese without losing your place. **Download PDF** saves the selected edition.
 - **Share** opens an illustrated 1200 × 1800 PNG postcard. Share or copy the image where supported, save it, or copy the public link. Hidden koans without a permalink offer **Copy text**. The browser's Print command still makes a 4 × 6 inch art card.
 - Postcards are rendered in your browser. For local image sharing, use a local web server because browsers can block image export when opening a file directly.
 - Selected illustrations respond to a tap or click with a short animation. Keyboard readers can focus those prints and press Enter or Space. Reduced motion and stillness mode keep all prints still.
+
+## The book
+
+Each 48-page, 4 × 6 inch edition includes all 42 illustrated koans. Tap a drawing in the index to open its verse, or tap a red seal to return. The flower below each verse in the PDF opens its page on the website.
+
+The site serves the files in `books/` directly. The interactive preview loads individual WebP pages, so the PDFs are only requested when someone downloads a book. When opening the site from local files, the book link offers all three downloads.
+
+To publish revised editions, install Poppler (for `pdftoppm`) and the Python packages `reportlab`, `Pillow`, `fonttools` and `brotli`. Run `python3 scripts/books.py` from the repository root, then `npm test`. Review the regenerated PDFs, page previews and index positions together before committing `books/`. Regular site builds only require Node.
 
 ## Link previews
 
