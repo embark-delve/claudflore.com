@@ -24,6 +24,8 @@
 
   const choices = document.querySelectorAll("[data-edition]");
   const volume = id("volume"), page = id("page"), links = id("links");
+  const facing = id("facing"), endpaper = id("endpaper");
+  const desktop = matchMedia("(min-width: 860px) and (min-height: 540px)");
   // Page navigation remains usable if the optional drawing script fails to load.
   const turn = window.createPageTurn?.(id("turn")) ?? { paint() {}, settle() {}, stop() {} };
   const contents = id("contents"), plates = id("plates"), save = id("download");
@@ -36,8 +38,47 @@
   const two = n => String(n).padStart(2, "0");
   const koanNumber = n => t("Koan " + two(n), JA.caseNumber(n));
   let editions, current = "bilingual", num = 1, request = 0;
-  let down, shown, lastSwipe = 0;
+  let down, reading, shown, suppressClick = false;
   const nearby = new Map();
+
+  // Keep the PDF's exact page number for links and resizing. A blank endpaper
+  // (0) pairs the two index pages and all 21 pairs of koans. Null is off-book.
+  function layout(edition, n) {
+    const { pages } = editions[edition];
+    const wide = desktop.matches;
+    let sides = [n];
+    if (wide) {
+      if (n === 1) sides = [null, 1];
+      else if (n === 2) sides = [0, 2];
+      else if (n === pages - 1) sides = [n, 0];
+      else if (n === pages) sides = [n, null];
+      else sides = n % 2 ? [n, n + 1] : [n - 1, n];
+    }
+    const numbers = sides.filter(Boolean);
+    return { edition, wide, sides, first: numbers[0], last: numbers.at(-1),
+      spread: wide && !sides.includes(null), rtl: wide && edition === "ja" };
+  }
+
+  function adjacent(view, dir) {
+    const n = dir > 0 ? view.last + 1 : view.first - 1;
+    if (n >= 1 && n <= editions[view.edition].pages) return layout(view.edition, n);
+  }
+
+  function load(view) {
+    return view.sides.map(n => {
+      if (n === null) return null;
+      if (n === 0) return endpaper;
+      return illustration(view.edition, n);
+    });
+  }
+
+  function sheet(from, to, tilt) {
+    return {
+      from: illustration(from.edition, from.first), to: illustration(to.edition, to.first),
+      before: from.images, after: to.images, pair: from.wide, rtl: from.rtl,
+      dir: Math.sign(to.first - from.first), tilt
+    };
+  }
 
   function illustration(edition, n) {
     const src = "pages/" + edition + "/" + n + ".webp";
@@ -68,7 +109,6 @@
   function navigationButton(n, label) {
     const button = document.createElement("button");
     button.setAttribute("aria-label", label);
-    if (num === n) button.setAttribute("aria-current", "page");
     button.onclick = () => {
       if (contents.open) contents.close();
       show(current, n);
@@ -85,7 +125,7 @@
       const label = caption(n, book);
       const button = navigationButton(n, label);
       button.textContent = label;
-      if (n === 3 && num === 4) button.setAttribute("aria-current", "page");
+      if (reading.sides.includes(n) || (n === 3 && num === 4)) button.setAttribute("aria-current", "page");
       id("jump").append(button);
     }
     plates.replaceChildren();
@@ -102,43 +142,58 @@
       item.append(button);
       plates.append(item);
     });
+    markCurrentPages();
     contents.showModal();
-    const active = plates.querySelector("[aria-current]");
+    const active = plates.children[num - book.first]?.firstElementChild;
     plates.scrollTop = active ? active.offsetTop - plates.offsetTop - (plates.clientHeight - active.offsetHeight) / 2 : 0;
   }
 
+  function markCurrentPages() {
+    for (const button of plates.querySelectorAll("[aria-current]")) button.removeAttribute("aria-current");
+    for (const n of reading.sides) {
+      const item = plates.children[n - editions[current].first];
+      item?.firstElementChild.setAttribute("aria-current", "page");
+    }
+  }
+
   // Hit areas are measured from the same plates and seals as the PDF links.
-  function indexLinks(book) {
+  function indexLinks(book, view) {
     function hotspot(cell, target, label) {
       const link = navigationButton(target, label);
       link.title = label;
       const pct = n => n * 100 + "%";
-      Object.assign(link.style, { top: pct(cell.y), left: pct(cell.x), width: pct(cell.w), height: pct(cell.h) });
+      const count = view.spread ? 2 : 1;
+      const rightPage = view.rtl ? view.first : view.last;
+      const side = view.spread && cell.page === rightPage ? 1 : 0;
+      Object.assign(link.style, { top: pct(cell.y), left: pct((side + cell.x) / count),
+        width: pct(cell.w / count), height: pct(cell.h) });
       links.append(link);
     }
     for (const cell of book.index) {
-      if (cell.page === num) hotspot(cell, book.first + cell.n - 1, title(cell.n - 1));
+      if (view.sides.includes(cell.page)) hotspot(cell, book.first + cell.n - 1, title(cell.n - 1));
     }
-    const seal = book.seals.find(cell => cell.page === num);
-    if (seal) {
+    for (const seal of book.seals) {
+      if (!view.sides.includes(seal.page)) continue;
       const target = book.index.find(cell => cell.n === seal.n);
-      hotspot(seal, target.page, t("Back to the illustrated index", "絵入りの目次に戻る"));
+      const prefix = view.spread ? koanNumber(seal.n) + " · " : "";
+      hotspot(seal, target.page, prefix + t("Back to the illustrated index", "絵入りの目次に戻る"));
     }
   }
 
-  function describePage(book, name) {
-    const k = KOANS[num - book.first];
-    page.lang = (k || num === 1) && current !== "bilingual" ? current : document.documentElement.lang;
+  function displayPage(node, image, book, n) {
+    node.src = image.src;
+    const k = KOANS[n - book.first];
+    node.lang = (k || n === 1) && current !== "bilingual" ? current : document.documentElement.lang;
     if (!k) {
-      page.alt = num === 1 ? covers[current] : labels[current] + t(" edition · ", "版 · ") + name;
+      node.alt = n === 1 ? covers[current] : labels[current] + t(" edition · ", "版 · ") + caption(n, book);
       return;
     }
-    const en = ["Koan " + two(num - book.first + 1) + ".", k.text, illustrations[k.art]];
-    const ja = [JA.caseNumber(num - book.first + 1), JA.verses[k.art], JA.illustrations[k.art]];
+    const en = ["Koan " + two(n - book.first + 1) + ".", k.text, illustrations[k.art]];
+    const ja = [JA.caseNumber(n - book.first + 1), JA.verses[k.art], JA.illustrations[k.art]];
     const useJapanese = current === "ja" || (japanese && current === "bilingual");
     const lines = useJapanese ? ja : en;
     if (current === "bilingual") lines.push(useJapanese ? k.text : JA.verses[k.art]);
-    page.alt = lines.join(" ");
+    node.alt = lines.join(" ");
   }
 
   function error() {
@@ -149,6 +204,33 @@
     id("failure").hidden = false;
   }
 
+  function updateNavigation(view, book) {
+    const { first, last, rtl } = view;
+    const range = first !== last;
+    const start = first - book.first + 1, end = last - book.first + 1;
+    const name = range && start > 0
+      ? t("Koans " + two(start) + "–" + two(end), JA.caseNumber(start) + "・" + JA.caseNumber(end))
+      : caption(first, book);
+    const folio = range ? two(first) + "–" + two(last) : two(first);
+    document.title = "Claudflore · " + labels[current] + " · " + name;
+    const footer = document.querySelector("footer");
+    footer.classList.toggle("wide", view.wide);
+    footer.classList.toggle("rtl", rtl);
+    const prev = id("prev"), next = id("next");
+    prev.disabled = first === 1;
+    next.disabled = last === book.pages;
+    prev.setAttribute("aria-keyshortcuts", rtl ? "ArrowRight PageUp" : "ArrowLeft PageUp");
+    next.setAttribute("aria-keyshortcuts", rtl ? "ArrowLeft PageDown" : "ArrowRight PageDown");
+    prev.title = prev.getAttribute("aria-label") + (rtl ? " (→)" : " (←)");
+    next.title = next.getAttribute("aria-label") + (rtl ? " (←)" : " (→)");
+    id("caption").textContent = name;
+    id("folio").textContent = folio + " / " + book.pages;
+    id("index").setAttribute("aria-label", t(
+      name + (range ? ", pages " : ", page ") + folio + " of " + book.pages + ". Open index",
+      name + "、全" + book.pages + "ページ中" + folio + "ページ。目次を開く"
+    ));
+  }
+
   async function show(edition, n, gesture) {
     if (!editions) return;
     down = null;
@@ -157,59 +239,62 @@
     const ticket = ++request;
     current = edition;
     num = Math.max(1, Math.min(book.pages, n));
-    const name = caption(num, book);
+    const view = layout(edition, num);
+    reading = view;
+    if (contents.open) markCurrentPages();
     const hash = "#" + edition + "/" + num;
     if (location.hash !== hash) history.replaceState(null, "", hash);
-    document.title = "Claudflore · " + labels[current] + " · " + name;
     for (const button of choices) button.setAttribute("aria-pressed", String(button.dataset.edition === edition));
-    id("prev").disabled = num === 1;
-    id("next").disabled = num === book.pages;
-    id("caption").textContent = name;
-    id("folio").textContent = two(num) + " / " + book.pages;
-    id("index").setAttribute("aria-label", t(
-      name + ", page " + num + " of " + book.pages + ". Open index",
-      name + "、全" + book.pages + "ページ中" + num + "ページ。目次を開く"
-    ));
+    updateNavigation(view, book);
     save.download = "claudflore-" + edition + ".pdf";
     save.href = "files/" + save.download;
     const size = (book.bytes / 1000000).toFixed(1) + " MB";
     id("size").textContent = size;
     save.title = t("Download " + labels[edition] + " PDF", labels[edition] + "版のPDFを保存") + " (" + size + ")";
 
-    const image = illustration(edition, num);
+    view.images = load(view);
     links.replaceChildren();
     volume.setAttribute("aria-busy", "true");
     try {
-      await image.decode();
+      await Promise.all(view.images.filter(Boolean).map(image => image.decode()));
     } catch {
       if (ticket === request) error();
       return;
     }
     // Swiping quickly can finish requests in a different order.
     if (ticket !== request) return;
-    if (gesture && shown?.edition === edition && Math.abs(num - shown.num) === 1 && !contents.open && !volume.hidden) {
-      turn.settle({ from: shown.image, to: image, dir: num - shown.num, tilt: gesture.tilt },
-        gesture.progress || 0);
+    volume.classList.toggle("wide", view.wide);
+    volume.classList.toggle("spread", view.spread);
+    volume.classList.toggle("liner-first", view.sides[0] === 0);
+    volume.classList.toggle("rtl", view.rtl);
+    endpaper.hidden = !view.sides.includes(0);
+    facing.hidden = view.first === view.last;
+    displayPage(page, illustration(edition, view.first), book, view.first);
+    if (!facing.hidden) displayPage(facing, view.images[1], book, view.last);
+    if (gesture && shown?.edition === edition && shown.wide === view.wide && !contents.open && !volume.hidden &&
+        (shown.last + 1 === view.first || shown.first - 1 === view.last)) {
+      turn.settle(sheet(shown, view, gesture.tilt), gesture.progress || 0, 1, gesture.velocity);
     } else turn.stop();
-    shown = { edition, num, image };
+    shown = view;
     id("fallback").hidden = true;
-    page.src = image.src;
-    describePage(book, name);
-    indexLinks(book);
+    indexLinks(book, view);
     volume.setAttribute("aria-busy", "false");
     volume.hidden = false;
     // Keep the two neighboring sheets ready for a drag in either direction.
-    const keep = [image];
-    if (num > 1) keep.push(illustration(edition, num - 1));
-    if (num < book.pages) keep.push(illustration(edition, num + 1));
+    const keep = [...view.images];
+    for (const dir of [-1, 1]) {
+      const neighbor = adjacent(view, dir);
+      if (neighbor) keep.push(...load(neighbor));
+    }
     for (const [src, neighbor] of nearby) {
       if (!keep.includes(neighbor)) nearby.delete(src);
     }
   }
 
   function step(d, gesture = { tilt: 1 }) {
-    if (!editions || num + d < 1 || num + d > editions[current].pages) return;
-    show(current, num + d, gesture);
+    if (!reading) return;
+    const next = adjacent(reading, d);
+    if (next) show(current, next.first, gesture);
   }
 
   function fromLocation() {
@@ -247,82 +332,131 @@
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) contents.close();
   };
 
+  function binding() {
+    return reading?.rtl ? -1 : 1;
+  }
+
   function direction(x) {
     const box = volume.getBoundingClientRect();
     if (num === 1) return 1;
     if (num === editions[current].pages) return -1;
-    return x < box.left + .4 * box.width ? -1 : 1;
+    return binding() * (x < box.left + (reading.spread ? .5 : .4) * box.width ? -1 : 1);
   }
 
   function corner(y, box) {
     return y < box.top + box.height * .4 ? -1 : 1;
   }
 
-  function cancelDrag() {
-    if (down?.dir) turn.stop();
+  const grip = 8;
+  function startsDrag(dx, dy) {
+    // Short moves should be mostly horizontal. Give a deliberate pull
+    // from a corner more room to travel diagonally across the book.
+    const x = Math.abs(dx), y = Math.abs(dy);
+    return x >= grip && (x >= 1.4 * y || (x >= 32 && x >= .5 * y));
+  }
+
+  function release(event) {
+    if (!down || event.pointerId !== down.id) return;
+    // Touch capture can move from a child image to the volume mid-drag.
+    if (event.type === "lostpointercapture" && event.target !== volume) return;
+    const drag = down;
     down = null;
+    // Lost capture and some mouse-up events report the original position
+    // or no coordinates. Never rewind the page we just drew from that data.
+    const up = event.type === "pointerup";
+    const dx = up ? event.clientX - drag.x : 0;
+    const dy = up ? event.clientY - drag.y : 0;
+    if (!drag.dir) {
+      if (!up || Math.max(Math.abs(dx), Math.abs(dy)) < grip) return;
+      suppressClick = true;
+      if (!startsDrag(dx, dy)) return;
+      drag.dir = dx < 0 ? binding() : -binding();
+    }
+    suppressClick = true;
+    const distance = Math.max(drag.distance, -binding() * drag.dir * dx);
+    const elapsed = Math.max(0, event.timeStamp - drag.time);
+    const speed = drag.after ? drag.speed * Math.exp(-elapsed / 60) : distance / Math.max(40, elapsed);
+    // Let a flick coast for another 50 ms. Limit the contribution of speed
+    // so a few pixels of movement during a tap cannot turn a page.
+    const coast = Math.min(.25 * drag.threshold, Math.max(0, speed) * 50);
+    drag.velocity = speed / drag.travel;
+    if (drag.committed || distance + coast >= drag.threshold) {
+      step(drag.dir, drag);
+    } else if (drag.progress) {
+      turn.settle(drag, drag.progress, 0, drag.velocity);
+    } else if (drag.after) turn.stop();
   }
 
   volume.onpointermove = event => {
     if (event.pointerType === "mouse") {
-      volume.style.cursor = direction(event.clientX) > 0 ? "e-resize" : "w-resize";
-      // The button may have been released outside the page before capture.
-      if (down && !(event.buttons & 1)) return cancelDrag();
+      volume.style.cursor = binding() * direction(event.clientX) > 0 ? "e-resize" : "w-resize";
+      if (down && !(event.buttons & 1)) return release(event);
     }
-    if (!down || event.pointerId !== down.id || !shown || shown.num !== num || shown.edition !== current) return;
+    if (!down || event.pointerId !== down.id || !shown || shown !== reading) return;
     const dx = event.clientX - down.x;
-    if (!down.dir) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) < 1.4 * Math.abs(event.clientY - down.y)) return;
-      const dir = dx < 0 ? 1 : -1;
-      if (num + dir < 1 || num + dir > editions[current].pages) return;
-      down.dir = dir;
-      down.from = shown.image;
-      down.to = illustration(current, num + dir);
-      volume.setPointerCapture(event.pointerId);
+    const dir = dx < 0 ? binding() : -binding();
+    if (!down.dir && !startsDrag(dx, event.clientY - down.y)) return;
+    // A small initial wobble must not lock the rest of a swipe backwards.
+    if (!down.dir || (dir !== down.dir && Math.abs(dx) >= grip)) {
+      suppressClick = true;
+      const target = adjacent(shown, dir);
       turn.stop();
+      down.progress = down.distance = down.speed = 0;
+      down.committed = false;
+      if (!target) {
+        down.dir = 0;
+        return;
+      }
+      target.images = load(target);
+      if (!down.dir) volume.setPointerCapture(event.pointerId);
+      Object.assign(down, sheet(shown, target, down.tilt));
+      // Covers move between the center and the opposite outer edge.
+      if (shown.wide) down.travel = down.leaf * (shown.spread && target.spread ? 2 : 1.5);
     }
-    if (down.to.complete && down.to.naturalWidth) {
-      down.progress = Math.max(0, Math.min(.99, -down.dir * dx / down.width));
+    const distance = Math.max(0, -binding() * down.dir * dx);
+    const dt = event.timeStamp - down.time;
+    if (dt > 0) {
+      const speed = (distance - down.distance) / dt;
+      down.speed += (speed - down.speed) * (1 - Math.exp(-dt / 40));
+    }
+    down.time = event.timeStamp;
+    down.distance = distance;
+    // After a committed pull, a small drift back should not cancel it.
+    down.committed = distance >= down.threshold * (down.committed ? .5 : 1);
+    if (down.after.every(img => !img || (img.complete && img.naturalWidth))) {
+      down.progress = Math.min(1, distance / down.travel);
       turn.paint(down, down.progress);
     }
   };
-  volume.onpointercancel = cancelDrag;
+  volume.onpointercancel = volume.onlostpointercapture = volume.onpointerup = release;
   volume.onpointerdown = event => {
-    if (!event.isPrimary || event.button !== 0) return cancelDrag();
-    lastSwipe = 0;
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
     const box = volume.getBoundingClientRect();
-    down = { id: event.pointerId, x: event.clientX, y: event.clientY, width: box.width,
-      tilt: corner(event.clientY, box) };
-  };
-  volume.onpointerup = event => {
-    if (!down || down.id !== event.pointerId) return;
-    const drag = down;
-    down = null;
-    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-    const dir = dx < 0 ? 1 : -1;
-    if (!drag.dir && Math.abs(dx) < 38) return;
-    lastSwipe = performance.now();
-    if (Math.abs(dx) >= 38 && Math.abs(dx) >= Math.abs(dy) * 1.4 && (!drag.dir || drag.dir === dir)) {
-      step(dir, drag);
-    } else if (drag.progress) {
-      turn.settle(drag, drag.progress, 0);
-    } else if (drag.dir) turn.stop();
+    const leaf = reading?.spread ? box.width / 2 : box.width;
+    down = { id: event.pointerId, x: event.clientX, y: event.clientY, tilt: corner(event.clientY, box),
+      time: event.timeStamp, speed: 0, distance: 0, leaf, travel: box.width, threshold: Math.min(34, .14 * leaf) };
   };
   volume.addEventListener("click", event => {
-    if (lastSwipe && performance.now() - lastSwipe < 330 && event.detail) {
+    const button = event.target.closest("button");
+    // A swipe can generate a late click on the opposite page. Wait for
+    // a fresh press, but keep keyboard activation of the index available.
+    if (suppressClick && !(button && event.detail === 0)) {
       event.stopPropagation();
       event.preventDefault();
       return;
     }
-    if (!event.target.closest("button")) {
+    if (!button) {
       step(direction(event.clientX), { tilt: corner(event.clientY, volume.getBoundingClientRect()) });
     }
   }, true);
   document.addEventListener("keydown", event => {
     if (!editions || contents.open || event.metaKey || event.altKey || event.ctrlKey) return;
     switch (event.key) {
-      case "ArrowLeft": case "PageUp": step(-1); break;
-      case "ArrowRight": case "PageDown": step(1); break;
+      case "ArrowLeft": step(-binding()); break;
+      case "ArrowRight": step(binding()); break;
+      case "PageUp": step(-1); break;
+      case "PageDown": step(1); break;
       case "Home": show(current, 1); break;
       case "End": show(current, editions[current].pages); break;
       case "i": openIndex(); break;
@@ -331,5 +465,6 @@
     event.preventDefault();
   });
   window.addEventListener("hashchange", fromLocation);
+  desktop.addEventListener("change", () => show(current, num));
   start();
 })();

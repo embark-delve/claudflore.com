@@ -30,7 +30,11 @@
   </header>
   <main>
     <figure id="volume" aria-busy="true">
-      <div id="paper"><img id="page" width="800" height="1200" draggable="false" alt=""></div>
+      <div id="paper">
+        <img id="page" width="800" height="1200" draggable="false" alt="">
+        <img id="facing" width="800" height="1200" draggable="false" alt="" hidden>
+        <img id="endpaper" src="endpaper.svg" width="800" height="1200" draggable="false" alt="" hidden>
+      </div>
       <canvas id="turn" aria-hidden="true" hidden></canvas>
       <div id="links"></div>
     </figure>

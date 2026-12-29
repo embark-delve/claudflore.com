@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1440" viewBox="0 0 960 1440">
+  <defs>
+    <radialGradient id="paper" cx=".4" cy=".36" r=".8">
+      <stop stop-color="#f7f3e9"/>
+      <stop offset="1" stop-color="#eee8db"/>
+    </radialGradient>
+    <path id="petal" d="M0-4C-2-6-4.4-11.8-4.4-14.3a4.4 4.4 0 1 1 8.8 0C4.4-11.8 2-6 0-4Z"/>
+    <g id="flower">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(36)"/>
+      <use href="#petal" transform="rotate(72)"/>
+      <use href="#petal" transform="rotate(108)"/>
+      <use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(180)"/>
+      <use href="#petal" transform="rotate(216)"/>
+      <use href="#petal" transform="rotate(252)"/>
+      <use href="#petal" transform="rotate(288)"/>
+      <use href="#petal" transform="rotate(324)"/>
+    </g>
+  </defs>
+  <rect width="960" height="1440" fill="url(#paper)"/>
+  <g transform="translate(480 720) scale(5)">
+    <use href="#flower" y=".65" fill="#fffdf5"/>
+    <use href="#flower" fill="#eae4d6" stroke="#dcd5c4" stroke-width=".24"/>
+    <circle r="1.2" fill="#ba4027"/>
+  </g>
+</svg>
