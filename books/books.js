@@ -99,6 +99,106 @@
     return koanNumber(n - book.first + 1);
   }
 
+  // One ribbon for all three editions. Turning a page never moves it.
+  const bookmarkKey = "claudflore-bookmark";
+  const bookmark = id("bookmark"), ribbon = id("ribbon");
+  const card = id("bookmarkCard"), note = id("bookmarkNote");
+  let mark, noteTimer;
+
+  function readBookmark() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(bookmarkKey));
+      if (typeof saved?.edition === "string" && Object.hasOwn(labels, saved.edition) &&
+          Number.isInteger(saved.page) && saved.page >= 1 && saved.page <= editions[saved.edition].pages) {
+        return saved;
+      }
+    } catch { /* Storage can be unavailable, or the saved value corrupt. */ }
+    return null;
+  }
+
+  function markedHere() {
+    return mark && mark.edition === current && reading.sides.includes(mark.page);
+  }
+
+  function updateRibbon() {
+    const here = markedHere();
+    ribbon.classList.toggle("here", !!here);
+    ribbon.classList.toggle("away", !!mark && !here);
+    ribbon.removeAttribute("aria-expanded");
+    ribbon.removeAttribute("aria-controls");
+    let label = t("Save my place", "ここにしおりを挟む");
+    if (here) label = t("Remove bookmark", "しおりを外す");
+    else if (mark) {
+      const name = caption(mark.page, editions[mark.edition]);
+      label = t("Bookmark", "しおり") + " · " + name + " · " + labels[mark.edition];
+      ribbon.setAttribute("aria-expanded", "false");
+      ribbon.setAttribute("aria-controls", "bookmarkCard");
+    }
+    ribbon.setAttribute("aria-label", label);
+    ribbon.title = label + " (B)";
+  }
+
+  function closeBookmark() {
+    if (!card.hidden) {
+      if (card.contains(document.activeElement)) ribbon.focus({ preventScroll: true });
+      card.hidden = true;
+      ribbon.setAttribute("aria-expanded", "false");
+    }
+    clearTimeout(noteTimer);
+    note.textContent = "";
+  }
+
+  function setBookmark(next) {
+    closeBookmark();
+    let message = !next ? t("Bookmark removed", "しおりを外しました")
+      : mark ? t("Bookmark moved", "しおりを移しました") : t("Place saved", "しおりを挟みました");
+    try {
+      if (next) localStorage.setItem(bookmarkKey, JSON.stringify(next));
+      else localStorage.removeItem(bookmarkKey);
+    } catch {
+      message = next ? t("Saved for this visit", "今回のみ保存しました")
+        : t("Removed for this visit", "今回のみ外しました");
+    }
+    mark = next;
+    updateRibbon();
+    note.textContent = message + (next ? " · " + caption(next.page, editions[next.edition]) : "");
+    noteTimer = setTimeout(() => { note.textContent = ""; }, 2400);
+  }
+
+  function savePlace() {
+    setBookmark({ edition: current, page: num });
+  }
+
+  bookmark.onpointerdown = event => event.stopPropagation();
+  ribbon.onclick = () => {
+    if (!mark) return savePlace();
+    if (markedHere()) return setBookmark(null);
+    if (!card.hidden) return closeBookmark();
+    const book = editions[mark.edition];
+    const art = KOANS[mark.page - book.first]?.art || "bloom";
+    id("bookmarkPrint").src = "../assets/thumbs/" + art + ".webp";
+    id("bookmarkName").textContent = caption(mark.page, book);
+    id("bookmarkEdition").textContent = labels[mark.edition] + " · " + t("p. " + mark.page, mark.page + "頁");
+    card.hidden = false;
+    ribbon.setAttribute("aria-expanded", "true");
+    id("bookmarkGo").focus({ preventScroll: true });
+  };
+  id("bookmarkGo").onclick = () => show(mark.edition, mark.page);
+  id("bookmarkMove").onclick = savePlace;
+  id("bookmarkRemove").onclick = () => setBookmark(null);
+  for (const type of ["click", "focusin"]) {
+    document.addEventListener(type, event => {
+      if (!card.hidden && !bookmark.contains(event.target)) closeBookmark();
+    });
+  }
+  window.addEventListener("storage", event => {
+    if (!reading || (event.key !== bookmarkKey && event.key !== null)) return;
+    closeBookmark();
+    mark = readBookmark();
+    updateRibbon();
+    if (contents.open) markCurrentPages();
+  });
+
   function title(i) {
     const koan = KOANS[i];
     const useJapanese = current === "ja" || (japanese && current === "bilingual");
@@ -117,6 +217,7 @@
   }
 
   function openIndex() {
+    closeBookmark();
     turn.stop();
     down = null;
     const book = editions[current];
@@ -149,6 +250,15 @@
   }
 
   function markCurrentPages() {
+    for (const button of plates.querySelectorAll(".bookmarked")) {
+      button.classList.remove("bookmarked");
+      button.removeAttribute("aria-description");
+    }
+    if (mark?.edition === current) {
+      const button = plates.children[mark.page - editions[current].first]?.firstElementChild;
+      button?.classList.add("bookmarked");
+      button?.setAttribute("aria-description", t("Bookmarked", "しおりのあるページ"));
+    }
     for (const button of plates.querySelectorAll("[aria-current]")) button.removeAttribute("aria-current");
     for (const n of reading.sides) {
       const item = plates.children[n - editions[current].first];
@@ -233,6 +343,8 @@
 
   async function show(edition, n, gesture) {
     if (!editions) return;
+    closeBookmark();
+    ribbon.disabled = true;
     down = null;
     if (!gesture) turn.stop();
     const book = editions[edition];
@@ -280,6 +392,8 @@
     indexLinks(book, view);
     volume.setAttribute("aria-busy", "false");
     volume.hidden = false;
+    updateRibbon();
+    ribbon.disabled = false;
     // Keep the two neighboring sheets ready for a drag in either direction.
     const keep = [...view.images];
     for (const dir of [-1, 1]) {
@@ -299,6 +413,7 @@
 
   function fromLocation() {
     if (!editions) return;
+    if (!location.hash && mark) return show(mark.edition, mark.page);
     const [key, leaf] = location.hash.slice(1).split("/");
     const edition = Object.hasOwn(labels, key) ? key : "bilingual";
     const n = Number(key);
@@ -313,6 +428,7 @@
       const response = await fetch("editions.json");
       if (!response.ok) throw Error("Unavailable");
       editions = await response.json();
+      mark = readBookmark();
       document.body.classList.remove("fallback");
       fromLocation();
     } catch {
@@ -438,6 +554,7 @@
       time: event.timeStamp, speed: 0, distance: 0, leaf, travel: box.width, threshold: Math.min(34, .14 * leaf) };
   };
   volume.addEventListener("click", event => {
+    if (event.target.closest("#bookmark")) return;
     const button = event.target.closest("button");
     // A swipe can generate a late click on the opposite page. Wait for
     // a fresh press, but keep keyboard activation of the index available.
@@ -447,6 +564,7 @@
       return;
     }
     if (!button) {
+      if (!card.hidden) return closeBookmark();
       step(direction(event.clientX), { tilt: corner(event.clientY, volume.getBoundingClientRect()) });
     }
   }, true);
@@ -460,6 +578,11 @@
       case "Home": show(current, 1); break;
       case "End": show(current, editions[current].pages); break;
       case "i": openIndex(); break;
+      case "b": if (!event.repeat) ribbon.click(); break;
+      case "Escape":
+        if (card.hidden && !note.textContent) return;
+        closeBookmark();
+        break;
       default: return;
     }
     event.preventDefault();

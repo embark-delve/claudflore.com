@@ -53,11 +53,6 @@ figure::before {
   background:repeating-linear-gradient(90deg,#d0cabe,#d0cabe 1px,#f1ecdf 1px,#f1ecdf 2px);
   box-shadow:inset 0 -1px #ada695,inset 0 -2px #f7f1e2,inset 0 -3px #d6cfc0,inset 0 -4px #fff9ee;
 }
-figure::after {
-  content:""; position:absolute; z-index:1; right:10%; top:100%; width:3.4%; aspect-ratio:.7;
-  background:linear-gradient(#882207,#cb371a 45%,#c53920); clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);
-  pointer-events:none;
-}
 #paper { display:flex; position:relative; width:100%; height:100%; border-radius:2px 1px 1px 2px; background:var(--paper); overflow:hidden }
 #paper::after {
   content:""; position:absolute; inset:0; pointer-events:none; z-index:3;
@@ -73,7 +68,6 @@ figure.spread {
   box-shadow:0 3px 6px #34220922,2px 12px 18px -6px #38270c30,5px 28px 50px -15px #38270c34;
 }
 .spread::before { inset:2px -4px -4px }
-.spread::after { width:1.7%; right:5% }
 .spread #paper img { width:50% }
 .liner-first #endpaper { order:-1 }
 .spread #paper::after {
@@ -86,8 +80,44 @@ figure.spread {
 }
 .rtl #paper,footer.rtl { flex-direction:row-reverse }
 .rtl #paper::after,footer.rtl .round svg { transform:scaleX(-1) }
-figure.rtl::after { right:auto; left:10% }
-figure.spread.rtl::after { left:5% }
+/* A small length of silk with a full fingertip's worth of space to pull it. */
+#bookmark {
+  --inset:11.7%; --rise:14px; --length:22px;
+  position:absolute; top:100%; width:100%; height:0; z-index:4; cursor:auto;
+}
+.spread #bookmark { --inset:5.85% }
+#ribbon { position:absolute; right:calc(var(--inset) - 22px); top:calc(-1 * var(--rise)); width:44px; height:44px; border-radius:5px }
+.rtl #ribbon { right:auto; left:calc(var(--inset) - 22px) }
+.silk {
+  position:absolute; top:var(--rise); width:clamp(14px,1.9svh,18px); height:var(--length);
+  display:flex; align-items:center; justify-content:center; padding-bottom:3px;
+  background:linear-gradient(#64190399,transparent 8px),
+    repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 2px),
+    linear-gradient(90deg,#a12811,#c83718 16%,#b1290d 84%,#a12811);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%); pointer-events:none;
+}
+.silk img { width:68%; opacity:0; filter:brightness(0) invert(1) }
+.here .silk { height:calc(var(--length) + 6px) }
+.here .silk img { opacity:.92 }
+.away .silk::after { content:""; position:absolute; width:62%; border-top:1px dashed #fff5dcbf }
+#bookmarkNote,#bookmarkCard {
+  position:absolute; bottom:11px; right:calc(var(--inset) - 20px); border:1px solid #d9d1c2;
+  background:#fffdf7; border-radius:4px; box-shadow:0 5px 22px #3b241523,0 1px 4px #3b241510;
+}
+.rtl :is(#bookmarkNote,#bookmarkCard) { right:auto; left:calc(var(--inset) - 20px) }
+#bookmarkNote { white-space:nowrap; padding:8px 13px; font-size:12px; color:var(--red); pointer-events:none }
+#bookmarkNote:empty { visibility:hidden }
+#bookmarkCard { width:min(264px,82vw) }
+#bookmarkGo { width:100%; padding:17px 15px; text-align:left; justify-content:space-between }
+#bookmarkGo strong { display:block; margin:6px 0 2px; font:490 25px/1.08 Newsreader,Georgia,serif; letter-spacing:-.035em }
+#bookmarkGo strong:lang(ja) { margin:5px 0; font:400 20px/1.3 Mincho,serif; letter-spacing:.04em }
+.return-label { color:var(--red); font-size:12px }
+#bookmarkEdition { color:var(--muted); font-size:12px }
+#bookmarkPrint { width:47%; height:auto; mix-blend-mode:multiply }
+.bookmark-actions { display:flex; margin:0 15px; border-top:1px solid #e3ded2; font-size:13px }
+.bookmark-actions button { flex:1; color:var(--muted) }
+#bookmarkMove { color:var(--red) }
+#bookmarkCard button { outline-offset:-3px }
 /* A raised corner can reach a little beyond the top or bottom of the book. */
 #turn { position:absolute; left:0; top:-6%; width:100%; height:112%; pointer-events:none; z-index:2 }
 .wide:not(.spread) #turn { width:200%; left:-50% }
@@ -95,7 +125,7 @@ figure.spread.rtl::after { left:5% }
 figure:has(#turn.cover:not([hidden])) { box-shadow:none; background:none }
 figure:has(#turn.cover:not([hidden])) #paper,
 figure:has(#turn.cover:not([hidden]))::before,
-figure:has(#turn.cover:not([hidden]))::after { visibility:hidden }
+figure:has(#turn.cover:not([hidden])) #bookmark { visibility:hidden }
 #turn.cover { filter:drop-shadow(2px 9px 10px #38270c32) }
 #turn:not([hidden]) + #links { visibility:hidden }
 #links button { position:absolute; min-height:0; outline-offset:-2px; border-radius:2px }
@@ -103,7 +133,8 @@ figure:has(#turn.cover:not([hidden]))::after { visibility:hidden }
 #fallback { text-align:center; overflow:auto; max-height:100% }
 #downloads h2 { margin:10px 0 12px }
 #retry, #downloads a { color:var(--red); margin:auto; text-decoration:underline; text-underline-offset:.2em }
-footer { gap:20px; padding:clamp(20px,3.9svh,48px) 3vw clamp(14px,3.2svh,40px); position:relative }
+footer { gap:20px; padding:clamp(20px,3.9svh,48px) 3vw clamp(14px,3.2svh,40px); position:relative; pointer-events:none }
+footer button { pointer-events:auto }
 .round { width:46px; height:46px; border:1px solid var(--line); border-radius:50% }
 #index { gap:9px; min-width:155px }
 /* Keep the arrows in place as short labels give way to pairs of titles. */
@@ -115,11 +146,18 @@ footer.wide #index:lang(ja) { min-width:310px }
   .round:enabled:hover { background:var(--paper); border-color:#aba594 }
   #download:hover { background:var(--red) }
   #links button:hover { outline:1px solid #b5351a99; background:#b5351a08 }
+  #ribbon:enabled:hover .silk { padding-top:3px; height:calc(var(--length) + 4px) }
+  #ribbon.here:enabled:hover .silk { height:calc(var(--length) + 9px) }
+  #bookmarkCard button:hover { background:#b5351a09 }
 }
 @media (prefers-reduced-motion:no-preference) {
   button,a { transition:background .18s,color .18s,border-color .18s }
   button:enabled:active,#download:active { transform:scale(.965) }
+  .silk { transition:height .24s ease-out,padding .24s ease-out }
+  .silk img { transition:opacity .2s }
+  #bookmarkCard:not([hidden]),#bookmarkNote:not(:empty) { animation:unfold .18s ease-out }
 }
+@keyframes unfold { from { opacity:0; transform:translateY(5px) } }
 dialog {
   width:min(43rem,100vw - 22px); max-width:none; background:var(--paper); color:var(--ink);
   border:none; padding:0; max-height:83vh; max-height:min(83dvh,54rem); box-shadow:0 12px 58px #30231025;
@@ -136,6 +174,11 @@ li { min-width:0; border-bottom:1px solid #e3ded2 }
 li button { width:100%; flex-direction:column; padding:15px 8px 5px; gap:8px; outline-offset:-3px!important; touch-action:pan-y pinch-zoom }
 li img { display:block; width:100%; height:auto; mix-blend-mode:multiply }
 li span { font:11px/1.1 var(--mono); padding:4px 6px; border-radius:2px }
+li .bookmarked { position:relative }
+li .bookmarked::before {
+  content:""; position:absolute; top:0; inset-inline-end:12%; width:10px; height:16px;
+  background:var(--red); clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);
+}
 [aria-current] span { color:var(--paper); background:var(--red) }
 @media (max-width:960px) { #size { display:none } }
 @media (max-width:740px) {
@@ -158,6 +201,7 @@ li span { font:11px/1.1 var(--mono); padding:4px 6px; border-radius:2px }
   #jump { gap:9px; font-size:11.5px }
 }
 @media (max-height:650px) {
+  #bookmark { --rise:21px; --length:16px }
   header { padding-block:6px 0 }
   footer { padding-block:14px 8px }
   figure { height:min(100cqh - 18px,130cqw) }
@@ -171,5 +215,5 @@ li span { font:11px/1.1 var(--mono); padding:4px 6px; border-radius:2px }
   nav { grid-row:1; grid-column:2; gap:15px; font-size:13px }
   .wordmark { font-size:21px }
   #download { font-size:12px; padding:0 11px }
-  footer { padding-block:6px; font-size:13px }
+  footer { padding-block:14px 6px; font-size:13px }
 }
