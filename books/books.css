@@ -41,7 +41,8 @@ nav [aria-pressed=true]::after { content:""; width:100%; height:1px; position:ab
 main { display:grid; place-items:center; position:relative; container-type:size }
 figure {
   margin:0; position:relative; height:min(100vh - 200px,129vw); height:min(100cqh - 28px,129cqw);
-  aspect-ratio:2/3; user-select:none; -webkit-user-select:none; touch-action:pan-y pinch-zoom;
+  /* The book fits the viewport. Keep diagonal corner pulls on the page. */
+  aspect-ratio:2/3; user-select:none; -webkit-user-select:none; touch-action:pinch-zoom;
   background:var(--paper); border-radius:2px;
   box-shadow:0 2px 4px #34220925, 3px 9px 13px -4px #38270c30, 8px 21px 41px -11px #38270c30;
   cursor:e-resize;
@@ -57,16 +58,45 @@ figure::after {
   background:linear-gradient(#882207,#cb371a 45%,#c53920); clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);
   pointer-events:none;
 }
-#paper { position:relative; width:100%; height:100%; border-radius:2px 1px 1px 2px; background:var(--paper); overflow:hidden }
+#paper { display:flex; position:relative; width:100%; height:100%; border-radius:2px 1px 1px 2px; background:var(--paper); overflow:hidden }
 #paper::after {
   content:""; position:absolute; inset:0; pointer-events:none; z-index:3;
   background:linear-gradient(90deg,#58452d40, #604f3421 .48%, #faf9ef96 1.55%, #fffbee15 3.15%, #6556381b 3.95%, #fffefa70 4.4%,transparent 5.75%,transparent 99%, #67401c0e);
   box-shadow:inset 0 0 0 1px #49381811;
 }
-#page { display:block; width:100%; height:100%; object-fit:contain }
+#paper img { flex:none; width:100%; height:100%; object-fit:contain }
 #page:not([src]) { visibility:hidden }
+/* Keep the same leaf size as the cover opens. */
+figure.wide { height:min(100cqh - 28px,67cqw) }
+figure.spread {
+  aspect-ratio:4/3;
+  box-shadow:0 3px 6px #34220922,2px 12px 18px -6px #38270c30,5px 28px 50px -15px #38270c34;
+}
+.spread::before { inset:2px -4px -4px }
+.spread::after { width:1.7%; right:5% }
+.spread #paper img { width:50% }
+.liner-first #endpaper { order:-1 }
+.spread #paper::after {
+  z-index:1;
+  background:linear-gradient(90deg,
+    #65442619,transparent .7%,transparent 40%,#fffdf710 44%,#6f4b2106 46.5%,
+    #7049201c 48.9%,#69452238 49.75%,#4c311668 49.97%,#41290f73 50%,
+    #59361642 50.18%,#623d1820 50.85%,#66451908 53%,#fffef915 56%,transparent 61%,
+    transparent 99.3%,#65442619);
+}
+.rtl #paper,footer.rtl { flex-direction:row-reverse }
+.rtl #paper::after,footer.rtl .round svg { transform:scaleX(-1) }
+figure.rtl::after { right:auto; left:10% }
+figure.spread.rtl::after { left:5% }
 /* A raised corner can reach a little beyond the top or bottom of the book. */
 #turn { position:absolute; left:0; top:-6%; width:100%; height:112%; pointer-events:none; z-index:2 }
+.wide:not(.spread) #turn { width:200%; left:-50% }
+/* While opening or closing, the moving canvas supplies the entire silhouette. */
+figure:has(#turn.cover:not([hidden])) { box-shadow:none; background:none }
+figure:has(#turn.cover:not([hidden])) #paper,
+figure:has(#turn.cover:not([hidden]))::before,
+figure:has(#turn.cover:not([hidden]))::after { visibility:hidden }
+#turn.cover { filter:drop-shadow(2px 9px 10px #38270c32) }
 #turn:not([hidden]) + #links { visibility:hidden }
 #links button { position:absolute; min-height:0; outline-offset:-2px; border-radius:2px }
 .fallback nav,.fallback .save,.fallback footer,.fallback #volume,body:not(.fallback) #downloads { display:none }
@@ -76,6 +106,9 @@ figure::after {
 footer { gap:20px; padding:clamp(20px,3.9svh,48px) 3vw clamp(14px,3.2svh,40px); position:relative }
 .round { width:46px; height:46px; border:1px solid var(--line); border-radius:50% }
 #index { gap:9px; min-width:155px }
+/* Keep the arrows in place as short labels give way to pairs of titles. */
+footer.wide #index { min-width:215px }
+footer.wide #index:lang(ja) { min-width:310px }
 #folio { padding-left:12px; margin-left:12px; border-left:1px solid var(--line); font:12px/1.2 var(--mono); color:var(--muted) }
 @media (hover:hover) {
   button:enabled:hover,.wordmark:hover svg { color:var(--red) }

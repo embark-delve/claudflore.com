@@ -20,16 +20,115 @@ function createPageTurn(canvas) {
     ctx.fillRect(Math.min(from, to), -2, Math.abs(to - from), 4);
   }
 
+  function edge(angle, bend) {
+    return Math.cos(angle) * (bend ? Math.sin(bend) / bend : 1);
+  }
+
+  // The projected edge of a curling sheet travels slowly near the covers
+  // and quickly over the spine. Invert that projection so it tracks a finger.
+  function angleAt(progress, flex) {
+    if (progress <= 0 || progress >= 1) return progress * Math.PI;
+    const target = 1 - 2 * progress;
+    let lo = 0, hi = Math.PI;
+    for (let i = 0; i < 13; i++) {
+      const angle = (lo + hi) / 2;
+      if (edge(angle, flex * Math.sin(angle)) > target) lo = angle;
+      else hi = angle;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function paintSpread(sheet, progress) {
+    // Always model the same physical leaf. Going back retraces its path.
+    const forward = sheet.dir > 0;
+    const [left, front] = forward ? sheet.before : sheet.after;
+    const [back, right] = forward ? sheet.after : sheet.before;
+    const flex = left && right ? 1.06 : .08;
+    const angle = angleAt(forward ? progress : 1 - progress, flex);
+    const lift = Math.sin(angle), reach = Math.cos(angle);
+    const bend = lift * flex;
+    const width = canvas.width / 2, yScale = canvas.height / (height + 2 * margin);
+    const sign = sheet.rtl ? -1 : 1;
+    ctx.setTransform(width * sign, 0, 0, yScale, width, margin * yScale);
+    ctx.clearRect(-1, -margin, 2, height + 2 * margin);
+    // Follow the spine as the closed book moves to or from the center.
+    const spine = !left ? -(1 + reach) / 4 : !right ? (1 - reach) / 4 : 0;
+    ctx.translate(spine, 0);
+    function stationary(image, x) {
+      if (!image) return;
+      ctx.save();
+      ctx.translate(x + (sheet.rtl ? 1 : 0), 0);
+      ctx.scale(sign, 1);
+      ctx.drawImage(image, 0, 0, 1, height);
+      ctx.restore();
+    }
+    stationary(left, -1);
+    stationary(right, 0);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left ? -1 : 0, 0, left && right ? 2 : 1, height);
+    ctx.clip();
+    gradient(-.105, .105, [
+      [0, "#69442200"], [.35, "#69442216"], [.5, "#422a125e"], [.65, "#69442216"], [1, "#69442200"]
+    ]);
+    ctx.globalAlpha = Math.min(1, lift * 4);
+    const shadow = .07 + .26 * lift;
+    const tip = edge(angle, bend);
+    gradient(tip - shadow, tip + shadow, [
+      [0, "#4c351400"], [.44, "#442b0d2c"], [.64, "#4c35141b"], [1, "#4c351400"]
+    ]);
+    ctx.restore();
+
+    // Project an arc of constant length onto the open book. Each strip
+    // shows the front or the reverse according to which way it faces.
+    const base = angle - bend;
+    const slices = left && right ? 64 : 32;
+    let x = 0, z = 0;
+    for (let i = 0; i < slices; i++) {
+      const a = base + 2 * bend * (i + .5) / slices;
+      const dx = Math.cos(a) / slices, dz = Math.sin(a) / slices;
+      const rise = Math.max(0, z + dz / 2);
+      const skew = sheet.tilt * .145 * rise ** 1.4;
+      const texture = dx > 0 ? front : back;
+      const strip = (dx < 0) !== sheet.rtl ? slices - 1 - i : i;
+      const sw = texture.naturalWidth / slices;
+      // Overlap subpixel edges, sampling the extra paper on both sides.
+      const bleed = 1.3 / width + .1 * Math.abs(dz);
+      const extra = sw * Math.min(.5, bleed / (2 * Math.abs(dx)));
+      ctx.save();
+      ctx.transform(Math.abs(dx) + bleed, 0, -skew, height + .15 * rise,
+        x + Math.min(dx, 0) + (skew - bleed) / 2, -.075 * rise);
+      // The binding reverses the order of the strips, never their artwork.
+      if (sheet.rtl) ctx.transform(-1, 0, 0, 1, 1, 0);
+      ctx.drawImage(texture, strip * sw - extra, 0, sw + 2 * extra, texture.naturalHeight, 0, 0, 1, 1);
+      ctx.fillStyle = "#5b3d1c";
+      ctx.globalAlpha = .24 * (1 - Math.abs(Math.cos(a))) + .09 * (1 - i / slices) ** 20;
+      ctx.fillRect(0, 0, 1, 1);
+      ctx.restore();
+      x += dx;
+      z += dz;
+    }
+  }
+
   function paint(sheet, progress) {
     if (!ctx || reduced.matches) return;
     if (canvas.hidden) {
-      const width = Math.min(960, canvas.parentElement.clientWidth * 2);
-      if (canvas.width !== width) {
-        canvas.width = width;
-        canvas.height = Math.round(width * (height + 2 * margin));
+      const book = canvas.parentElement;
+      // Only the moving spread needs to repaint two pages on every frame.
+      // Limit that canvas to 1440px across. The resting images stay full size.
+      const width = sheet.pair
+        ? Math.min(720, Math.round(book.clientHeight * devicePixelRatio / height))
+        : Math.min(960, book.clientWidth * 2);
+      const total = sheet.pair ? width * 2 : width;
+      const rows = Math.round(width * (height + 2 * margin));
+      if (canvas.width !== total || canvas.height !== rows) {
+        canvas.width = total;
+        canvas.height = rows;
       }
+      canvas.classList?.toggle("cover", !!sheet.pair && (sheet.before.includes(null) || sheet.after.includes(null)));
       canvas.hidden = false;
     }
+    if (sheet.pair) return paintSpread(sheet, progress);
     const forward = sheet.dir > 0;
     const leaf = forward ? sheet.from : sheet.to;
     const under = forward ? sheet.to : sheet.from;
@@ -118,22 +217,27 @@ function createPageTurn(canvas) {
     section(tangent + 2 / slope, -2, -slope, 2, true);
   }
 
-  function settle(sheet, start = 0, end = 1) {
+  function settle(sheet, start = 0, end = 1, velocity = 0) {
     // When a reader immediately goes back, reverse the bend in place.
     if (moving && moving.from === sheet.to && moving.to === sheet.from) {
       start = 1 - position;
       sheet.tilt = moving.tilt;
     }
-    stop();
-    if (!ctx || reduced.matches || document.hidden || Math.abs(end - start) < .005) return;
+    const distance = end - start;
+    if (!ctx || reduced.matches || document.hidden || Math.abs(distance) < .005) return stop();
+    // Keep a held page on screen while its momentum takes over.
+    if (moving) stop();
     moving = sheet;
-    const duration = end ? 515 * (1 - start) ** .72 : 180;
+    const duration = end ? (sheet.pair ? 610 : 515) * distance ** .72 : 260;
+    // A cubic with the measured release speed and a stationary landing.
+    // Limit its starting slope so even a fast flick cannot overshoot.
+    const slope = Math.max(0, Math.min(2.5, velocity * duration / distance));
     const begin = performance.now();
     function tick(now) {
       const t = Math.max(0, (now - begin) / duration);
       if (t >= 1) return stop();
-      const ease = start ? 1 - (1 - t) ** 2.4 : t * t * (3 - 2 * t);
-      position = start + (end - start) * ease;
+      const ease = t * t * (3 - 2 * t) + slope * t * (1 - t) ** 2;
+      position = start + distance * ease;
       paint(sheet, position);
       frame = requestAnimationFrame(tick);
     }

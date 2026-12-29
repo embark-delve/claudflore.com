@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const test = require("node:test");
 const { runInNewContext } = require("node:vm");
-const { createCanvas } = require("@napi-rs/canvas");
+const { createCanvas, loadImage } = require("@napi-rs/canvas");
 const { edition } = require("../assets/koans.js");
 
 const editions = ["bilingual", "en", "ja"];
@@ -69,6 +69,158 @@ test("the reader turns pages by default and respects changes to reduced motion",
   turn.settle(sheet);
   assert.equal(canvas.hidden, true);
   assert.equal(nextFrame, null);
+});
+
+async function pointerReader(hash = "#bilingual/11") {
+  const nodes = new Map();
+  function element() {
+    return {
+      style: {}, classList: { remove() {}, toggle() {} },
+      addEventListener(name, fn) { this["on" + name] = fn; },
+      append() {}, replaceChildren() {}, setAttribute() {}, getAttribute() {}, setPointerCapture() {},
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 })
+    };
+  }
+  function get(id) {
+    if (!nodes.has(id)) nodes.set(id, element());
+    return nodes.get(id);
+  }
+  const location = { hash };
+  const desktop = { ...element(), matches: true };
+  const changes = [];
+  const releases = [];
+  const turn = {
+    paint() {}, stop() {},
+    settle(sheet, start, end = 1, velocity = 0) { releases.push({ start, end, velocity }); }
+  };
+  const code = ["assets/koans.js", "assets/ja.js", "books/books.js"]
+    .map(file => readFileSync("dist/" + file, "utf8")).join("\n");
+  runInNewContext(code, {
+    document: { ...element(), body: element(), documentElement: { lang: "en" },
+      getElementById: get, createElement: element, querySelector: get, querySelectorAll: () => [] },
+    window: { ...element(), createPageTurn: () => turn }, location, URLSearchParams, performance,
+    history: { replaceState(_, title, hash) { changes.push(hash); location.hash = hash; } },
+    fetch: async () => ({ ok: true, json: async () => books }),
+    matchMedia: () => desktop,
+    Image: class { complete = true; naturalWidth = 960; async decode() {} }
+  });
+  const ready = () => new Promise(resolve => setImmediate(resolve));
+  await ready();
+  const volume = get("volume");
+  const point = (clientX, clientY, timeStamp = 0, type = "pointermove") =>
+    ({ clientX, clientY, pointerId: 1, button: 0, isPrimary: true, type, timeStamp, target: volume });
+  return { volume, point, ready, changes, releases, desktop, get };
+}
+
+test("a desktop spread keeps the selected page when switching to a single page", async () => {
+  for (const lang of editions) {
+    const { desktop, get, ready, changes } = await pointerReader("#" + lang + "/12");
+    assert.equal(get("page").src, "pages/" + lang + "/11.webp");
+    assert.equal(get("facing").hidden, false);
+    assert.equal(get("facing").src, "pages/" + lang + "/12.webp");
+    desktop.matches = false;
+    desktop.onchange();
+    await ready();
+    assert.equal(get("page").src, "pages/" + lang + "/12.webp");
+    assert.equal(get("facing").hidden, true);
+    assert.deepEqual(changes, []);
+    get("next").onclick();
+    await ready();
+    assert.deepEqual(changes, ["#" + lang + "/13"]);
+  }
+});
+
+test("a diagonal pull across the spine turns exactly once, even with a trailing click", async () => {
+  const { volume, point, ready, changes } = await pointerReader();
+  const click = { ...point(300, 80), detail: 0, target: { closest: () => null },
+    preventDefault() {}, stopPropagation() {} };
+  volume.onpointerdown(point(720, 550));
+  volume.onpointermove(point(560, 530));
+  volume.onpointermove(point(300, 80));
+  volume.onpointerup(point(300, 80, 100, "pointerup"));
+  await ready();
+  volume.onclick(click);
+  assert.deepEqual(changes, ["#bilingual/13"]);
+  // The very next intentional click on the same spot can turn back.
+  volume.onpointerdown(click);
+  volume.onpointerup(click);
+  volume.onclick({ ...click, detail: 1 });
+  await ready();
+  assert.deepEqual(changes, ["#bilingual/13", "#bilingual/11"]);
+});
+
+test("a fifth of one leaf is enough to finish, even if the pointer is lost or resets", async () => {
+  for (const event of ["pointerup", "lostpointercapture", "pointercancel", "pointermove"]) {
+    const { volume, point, ready, changes, releases } = await pointerReader();
+    volume.onpointerdown(point(760, 450));
+    volume.onpointermove(point(680, 450, 200));
+    volume["on" + event]({ ...point(760, 450, 400, event), pointerType: "mouse", buttons: 0 });
+    volume.onpointerup(point(760, 450, 410, "pointerup"));
+    await ready();
+    assert.deepEqual(changes, ["#bilingual/13"], event);
+    assert.equal(releases.length, 1);
+    assert.equal(releases[0].start, .1);
+    assert.equal(releases[0].end, 1);
+  }
+});
+
+test("a quick flick carries momentum while a deliberate pullback cancels", async () => {
+  const { volume, point, ready, changes, releases } = await pointerReader();
+  volume.onpointerdown(point(760, 450));
+  volume.onpointermove(point(660, 450, 100));
+  volume.onpointermove(point(748, 450, 230));
+  volume.onpointerup(point(748, 450, 240, "pointerup"));
+  await ready();
+  assert.deepEqual(changes, []);
+  assert.equal(releases[0].end, 0);
+  volume.onpointerdown(point(760, 450, 500));
+  volume.onpointermove(point(732, 450, 520));
+  volume.onpointerup(point(732, 450, 522, "pointerup"));
+  await ready();
+  assert.deepEqual(changes, ["#bilingual/13"]);
+  assert.equal(releases[1].end, 1);
+  assert.ok(releases[1].velocity > 0);
+});
+
+test("a tiny drag eases home even if released quickly", async () => {
+  const { volume, point, ready, changes, releases } = await pointerReader();
+  volume.onpointerdown(point(760, 450));
+  volume.onpointermove(point(736, 450, 12));
+  volume.onpointerup(point(736, 450, 14, "pointerup"));
+  await ready();
+  assert.deepEqual(changes, []);
+  assert.equal(releases[0].end, 0);
+});
+
+test("a spread turns the printed leaf over without mirroring fine strokes in either binding", async () => {
+  const canvas = createCanvas(1280, 1075);
+  canvas.parentElement = { clientHeight: 480 };
+  canvas.hidden = true;
+  const turn = runInNewContext(readFileSync("dist/books/turn.js", "utf8") + "\ncreatePageTurn(canvas)", {
+    canvas, devicePixelRatio: 2, document: { addEventListener() {} }, matchMedia: () => ({ addEventListener() {} })
+  });
+  // A fine rule on a different part of each page makes reversed strips visible.
+  const pages = await Promise.all([102, 202, 302, 402].map(x => {
+    const face = createCanvas(640, 960);
+    const ctx = face.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 640, 960);
+    ctx.fillStyle = "black";
+    ctx.fillRect(x - 1, 0, 3, 960);
+    return loadImage(face.toBuffer("image/png"));
+  }));
+  const ctx = canvas.getContext("2d");
+  for (const rtl of [false, true]) {
+    const sheet = { pair: true, before: pages.slice(0, 2), after: pages.slice(2), dir: 1, tilt: 1, rtl };
+    for (const progress of [0, 1]) {
+      turn.paint(sheet, progress);
+      for (const side of [0, 1]) {
+        const page = progress * 2 + side;
+        const x = (rtl ? 1 - side : side) * 640 + 102 + page * 100;
+        assert.ok(ctx.getImageData(x, 500, 1, 1).data[0] < 64, "page " + page + ", rtl " + rtl);
+      }
+    }
+  }
 });
 
 for (const lang of editions) {

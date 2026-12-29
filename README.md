@@ -23,7 +23,9 @@ Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare
 
 Each 48-page, 4 × 6 inch edition includes all 42 illustrated koans. Tap a drawing in the index to open its verse, or tap a red seal to return. The flower below each verse in the PDF opens its page on the website.
 
-Tap either side of the book, use the arrow keys, or drag a corner to turn a page. A short drag lets the page settle back. The reader skips the animation when reduced motion is enabled, when switching editions and when jumping through the index.
+On desktop the book opens into two-page spreads. The Japanese edition reads from right to left. On iPhone the reader shows one page at a time in both portrait and landscape. Resizing the window keeps your place.
+
+Tap either side of the book, use the arrow keys, or drag a corner to turn a page. Flick the page or pull it about a fifth of the way across and let go to finish the turn. Pull it back to the starting edge to cancel. The reader skips the animation when reduced motion is enabled, when switching editions and when jumping through the index.
 
 The site serves the files in `books/` directly. The interactive preview loads individual WebP pages, so the PDFs are only requested when someone downloads a book. When opening the site from local files, the book link offers all three downloads.
 
