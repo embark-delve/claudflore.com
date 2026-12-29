@@ -38,6 +38,18 @@ test("the footer recognizes the same bookmark pages as the book without loading 
   }
 });
 
+test("the main index marks only the koan on the saved book page in every edition", () => {
+  const koan = runInNewContext(readFileSync("dist/assets/koans.js", "utf8") + "\nbookmarkedKoan");
+  assert.equal(koan(null), null);
+  for (const edition of editions) {
+    const { pages, first, index } = books[edition];
+    for (let page = 1; page <= pages; page++) {
+      const entry = index.find(cell => first + cell.n - 1 === page);
+      assert.equal(koan({ edition, page }), entry?.n ?? null, edition + " page " + page);
+    }
+  }
+});
+
 test("the book offers three editions with the bilingual PDF selected by default", () => {
   const html = readFileSync("dist/books/index.html", "utf8");
   const buttons = html.match(/<button\s[^>]*>/g);
