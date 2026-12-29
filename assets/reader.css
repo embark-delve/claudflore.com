@@ -239,6 +239,11 @@ article { width: 100%; min-width: 0; }
   pointer-events: none;
 }
 #bookmarkNotice:not(:empty) { padding: .55rem 1rem; }
+#library #bookmarkNotice {
+  right: min(50vw, 18rem);
+  transform: translateX(50%);
+  white-space: nowrap;
+}
 .number-seal, .wake {
   min-width: 0;
   min-height: 0;
@@ -250,12 +255,12 @@ article { width: 100%; min-width: 0; }
 /* Match the active number in the illustrated index and leave print labels plain. */
 @media screen {
   @supports selector(&) {
-    .number-seal:lang(en), #entries:lang(en) span:first-child {
+    .number-seal:lang(en), #entries:lang(en) .index-number {
       font: .75rem var(--mono);
       letter-spacing: .12em;
       padding: .24em .48em .24em .6em;
     }
-    .number-seal, #entries button[aria-current] span:first-child {
+    .number-seal, #entries [aria-current] + .index-number {
       border: 1px solid var(--accent);
       border-radius: 2px;
       background: var(--accent);
@@ -274,9 +279,9 @@ article { width: 100%; min-width: 0; }
   .folio-count:lang(en) { height: 1lh; }
   .folio-count:lang(ja) { gap: max(.85em, 15px); }
   .number-seal { position: relative; }
-  .number-seal:active { transform: none; filter: brightness(.88); }
+  .number-seal:active, .index-number:active { transform: none; filter: brightness(.88); }
   /* Leave the printed number small, but make the tap target at least 44px. */
-  .number-seal::before {
+  .number-seal::before, .index-number::before {
     content: "";
     position: absolute;
     inset: 50% auto auto 50%;
@@ -495,12 +500,15 @@ ol {
   padding: 0 1.75rem;
   list-style: none;
 }
+#entries li { display: flex; flex-direction: row-reverse; align-items: center; gap: 1rem; }
 li + li { border-top: 1px solid var(--line); }
 li button {
   position: relative;
   /* Allow for the sticky heading on entries only. In WebKit, padding the
      scroller would also scroll the focused close button into the middle. */
   scroll-margin-top: 5rem;
+}
+.index-open {
   width: 100%;
   justify-content: start;
   gap: 1.25rem;
@@ -509,6 +517,17 @@ li button {
   letter-spacing: -.025em;
   padding: 1.15rem .25rem;
 }
+.index-number {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  font: .75rem var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  letter-spacing: .12em;
+}
+.index-number[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 /* A swipe over a print, seal or verse belongs to the same scroll surface. */
 #entries button:active { transform: none; }
 #entries button > * { pointer-events: none; }
@@ -524,11 +543,17 @@ li button {
   pointer-events: none;
 }
 #entries:lang(ja) button.bookmarked::after { right: auto; left: 12%; }
-li button:focus-visible { outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.touch-stillness) .index-open.bookmarked::after {
+    transform-origin: top;
+    animation: unroll .2s ease-out;
+  }
+}
+@keyframes unroll { from { transform: scaleY(0); } }
+.index-open:focus-visible { outline-offset: -2px; }
 li img { width: 4.5rem; aspect-ratio: 2; }
-li span:first-child { font: .75rem var(--mono); color: var(--muted); }
 li span:last-child { padding-top: .19em; }
-li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
+li [aria-current] { color: var(--accent); }
 
 #guide {
   width: min(100%, 40rem);
@@ -654,6 +679,7 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
 
 @media (hover: hover) {
   .number-seal:hover { background-color: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+  .index-number:hover { border-color: var(--accent); background-color: var(--hover); }
   nav button:hover, footer button:hover, li button:hover { color: var(--accent); }
   .arrow:hover, #close:hover, #guideClose:hover { border-color: var(--muted); background: var(--hover); }
   #next:hover { background: var(--accent); }
@@ -685,7 +711,7 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
   .folio::before, .folio::after { width: 30px; }
   .index-heading { padding: 1.25rem; }
   ol { padding-inline: 1rem; }
-  li button { font-size: 1.1rem; gap: .8rem; }
+  .index-open { font-size: 1.1rem; gap: .8rem; }
   li img { width: 3.5rem; }
 }
 
@@ -851,45 +877,52 @@ h1:lang(ja) { font-family: Newsreader, Georgia, serif; }
 .folio:lang(ja) { font-family: var(--serif); }
 .folio.ripples:lang(ja)::before { content: "•••• ••" / "四つの点、次に二つ。"; }
 .folio.ripples:lang(ja)::after { content: "•• ••••" / "二つの点、次に四つ。"; }
-.koan:lang(ja), li button:lang(ja), h2:lang(ja), #guide dt:lang(ja) {
+.koan:lang(ja), .index-open:lang(ja), h2:lang(ja), #guide dt:lang(ja) {
   line-height: 1.6;
   letter-spacing: .035em;
 }
 .koan:lang(ja) em { font-style: normal; opacity: .84; }
-li button:lang(ja) { font-size: 1rem; }
+.index-open:lang(ja) { font-size: 1rem; }
 h2:lang(ja) { font-size: 1.55rem; padding: 0; }
 #guide dt:lang(ja) { font-size: 1.05rem; }
 .guide-intro:lang(ja) { font: .95rem/1.6 var(--serif); }
 
 /* The index scrolls down in both editions. Each row starts on the
    left in English and on the right in Japanese. */
-@supports selector(&) {
+@supports selector(&) and (grid-template-rows: subgrid) {
   #library { width: min(100%, 36rem); }
   .index-heading { padding-block: 1.05rem; }
   #entries {
+    --card-top: 1.1rem;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding-inline: 1.25rem;
     & li {
+      display: grid;
+      gap: 0;
       border-top: 0;
       border-bottom: 1px solid var(--line);
     }
-    & button::before {
+    & .index-open::before {
       content: "";
       position: absolute;
       inset: 1.25rem auto 1.25rem 0;
       border-left: 1px solid var(--line);
     }
-    & button {
+    /* The open button spans the card. The number sits above it in its
+       own cell, so both actions have native keyboard and touch behavior. */
+    & .index-open {
       display: grid;
+      grid-area: 1 / 1 / -1 / -1;
+      grid-template: subgrid / subgrid;
       height: 100%;
       gap: 0;
-      padding: 1.1rem .25rem .75rem;
+      padding: var(--card-top) .25rem .75rem;
     }
-    & span:first-child {
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      letter-spacing: .12em;
+    & .index-number {
+      grid-area: 1 / 1;
+      place-self: start center;
+      margin-top: var(--card-top);
     }
     & img {
       grid-area: -2 / 1 / -1 / -1;
@@ -899,62 +932,65 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
         linear-gradient(to right, transparent, #000 4% 96%, transparent);
       mask-composite: intersect;
     }
-    @media (hover: hover) {
-      & button:hover span:first-child { border-color: var(--accent); }
-    }
     @media (min-width: 33rem) {
-      & li:nth-child(3n+1) button::before { display: none; }
+      & li:nth-child(3n+1) .index-open::before { display: none; }
     }
     @media (width < 33rem) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       padding-inline: .75rem;
-      & li:nth-child(odd) button::before { display: none; }
+      & li:nth-child(odd) .index-open::before { display: none; }
     }
-    @media (width < 18rem) {
+    @media (width < 20rem) {
       grid-template-columns: minmax(0, 1fr);
-      & button::before { display: none; }
+      & .index-open::before { display: none; }
     }
   }
   #entries:where(:lang(en)) {
-    & button {
+    & li {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto 1fr auto;
+    }
+    & .index-open {
       justify-items: center;
       font-size: 1.1rem;
       line-height: 1.18;
       text-align: center;
     }
-    & span:last-child {
-      padding: .65em .35em .4em;
+    & span {
+      grid-area: 2 / 1;
+      padding: .75rem .35em .4em;
       white-space: pre-line;
       text-wrap: balance;
     }
     @media (max-width: 22rem) {
-      & button { font-size: 1rem; }
+      & .index-open { font-size: 1rem; }
     }
   }
   #entries:where(:lang(ja)) {
     direction: rtl;
-    & li { direction: ltr; }
-    & button::before { left: auto; right: 0; }
-    & button {
-      grid-template-columns: 1fr max-content max-content 1fr;
+    & li {
+      direction: ltr;
+      /* Keep the expanded tap target clear of the verse and the next card. */
+      grid-template-columns: 1fr max-content max-content minmax(18px, 1fr);
       grid-template-rows: 1fr auto;
+    }
+    & .index-open::before { left: auto; right: 0; }
+    & .index-open {
       align-items: start;
       font-size: .975rem;
       text-align: start;
     }
-    & span {
+    & span, & .index-number {
       writing-mode: vertical-rl;
       text-orientation: upright;
     }
-    & span:first-child {
+    & .index-number {
       grid-area: 1 / 3;
-      margin: .15rem 0 0 .6rem;
+      margin: calc(var(--card-top) + .15rem) 0 0 .75rem;
       padding: .55em .22em;
       font: .75rem/1.3 var(--serif);
     }
-    & span:last-child {
+    & span {
       grid-area: 1 / 2;
       height: max-content;
       min-height: 7em;
@@ -964,13 +1000,14 @@ h2:lang(ja) { font-size: 1.55rem; padding: 0; }
     }
     & img { margin-top: -.45rem; }
     @media (max-width: 22rem) {
-      & button { line-height: 1.45; }
-      & span:first-child { margin-left: .35rem; font-size: .7rem; }
+      & .index-open { line-height: 1.45; }
+      & .index-number { font-size: .7rem; }
     }
   }
   @media (max-height: 30rem) {
     .index-heading { padding-block: .45rem; }
-    #entries button { padding-block: .75rem; font-size: .9rem; }
+    #entries { --card-top: .75rem; }
+    #entries .index-open { font-size: .9rem; }
     #entries img { width: 7rem; }
   }
 }
