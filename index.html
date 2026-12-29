@@ -94,12 +94,21 @@
       <span data-ja="自動再生">Autoplay</span>
     </button>
     <a id="language" href="?lang=ja" lang="ja" hreflang="ja">日本語</a>
-    <button id="share" aria-haspopup="dialog" aria-controls="postcard" title="Share postcard" data-ja-title="絵はがきを共有">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 14V3m-4.5 4.5L12 3l4.5 4.5M7 10H5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 19 10h-2"/>
-      </svg>
-      <span data-ja="共有">Share</span>
-    </button>
+    <div class="editions">
+      <a id="book" href="/books/" title="Read or download the book (PDF)" data-ja-title="公案集を読む・PDFをダウンロード">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6Q8 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16 3 12 6v14"/>
+          <path class="ribbon" d="M16 4h3v8l-1.5-1.6L16 12Z"/>
+        </svg>
+        <span data-ja="公案集">Book</span>
+      </a>
+      <button id="share" aria-haspopup="dialog" aria-controls="postcard" title="Share postcard" data-ja-title="絵はがきを共有">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 14V3m-4.5 4.5L12 3l4.5 4.5M7 10H5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 19 10h-2"/>
+        </svg>
+        <span data-ja="共有">Share</span>
+      </button>
+    </div>
     <small class="fine-print">
       <span data-ja="Claude は Anthropic, PBC の商標、Cloudflare は Cloudflare, Inc. の商標です。">Claude is a trademark of Anthropic, PBC. Cloudflare is a trademark of Cloudflare, Inc.</span>
       <span data-ja="Claudflore は両社とは無関係です。">Claudflore is independent of both companies.</span>

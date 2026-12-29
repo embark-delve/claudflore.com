@@ -394,4 +394,7 @@ function drawJapaneseVerse(ctx, ja, wide, print, label, text) {
   ctx.restore();
 }
 
-if (typeof module !== "undefined") module.exports = drawPostcard;
+if (typeof module !== "undefined") {
+  module.exports = drawPostcard;
+  module.exports.englishPlacement = englishPlacement;
+}

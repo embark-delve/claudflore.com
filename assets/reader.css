@@ -89,9 +89,9 @@ button {
   -webkit-tap-highlight-color: transparent;
   transition: color .18s, background-color .18s, border-color .18s, transform .18s;
 }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:focus-visible, #book:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 button:active { transform: scale(.96); }
-button svg, #save svg {
+button svg, #save svg, #book svg {
   width: 20px;
   height: 20px;
   stroke: currentColor;
@@ -355,7 +355,18 @@ footer {
   color: var(--muted);
 }
 #autoplay { justify-self: start; }
-#share { grid-column: 3; justify-self: end; }
+.editions { display: flex; align-items: center; justify-self: end; gap: 1.65rem; }
+#book {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  text-decoration: none;
+  color: inherit;
+  transition: color .18s;
+}
+#book .ribbon { fill: var(--accent); stroke: none; }
+#book:hover, #book:focus-visible { color: var(--accent); }
 #language {
   display: grid;
   place-items: center;
@@ -611,6 +622,13 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
   li img { width: 3.5rem; }
 }
 
+@media (max-width: 460px) {
+  footer { display: flex; flex-wrap: wrap; }
+  .editions { display: contents; }
+  #book, #share, #autoplay { gap: .35rem; }
+  .fine-print { flex-basis: 100%; }
+}
+
 @media (max-width: 374px) {
   :root { --gutter: 1rem; }
   .project-caption { font-size: .78rem; }
@@ -620,6 +638,7 @@ li [aria-current], li [aria-current] span:first-child { color: var(--accent); }
   h1 img { width: 24px; height: 24px; }
   .divider { display: none; }
   #browse svg { display: none; }
+  footer { font-size: .8rem; }
   .actions { gap: .65rem; }
   #next { padding: 0 1.5rem; }
 }

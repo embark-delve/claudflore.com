@@ -2,14 +2,17 @@ const japanese = document.documentElement.lang === "ja";
 const { lang, pages, descriptions, previewFor } = edition(japanese ? JA : null);
 const otherLang = japanese ? "en" : "ja";
 const languageLink = document.getElementById("language");
+const bookLink = document.getElementById("book");
 const t = (english, translation) => japanese ? translation : english;
 
+if (location.protocol === "file:") bookLink.href = "books/index.html";
 if (japanese) {
   for (const node of document.querySelectorAll("[data-ja]")) node.textContent = node.dataset.ja;
   for (const node of document.querySelectorAll("[data-ja-label]")) node.setAttribute("aria-label", node.dataset.jaLabel);
   for (const node of document.querySelectorAll("[data-ja-title]")) node.title = node.dataset.jaTitle;
   languageLink.lang = languageLink.hreflang = "en";
   languageLink.textContent = "English";
+  bookLink.search = "?lang=ja";
 }
 
 const EASTER_KOANS = japanese ? JA.easter : {

@@ -45,6 +45,7 @@ function html(preview, lang, key) {
     field("name", "twitter:image:alt", "alt")
   ];
   return template.replace('<html lang="en">', `<html lang="${lang}">`)
+    .replace('href="/books/"', lang === "ja" ? 'href="/books/?lang=ja"' : 'href="/books/"')
     .replace(placeholder, () => tags.join("\n  "));
 }
 
@@ -82,6 +83,7 @@ async function build() {
   }
   const flower = await loadImage("assets/flower.svg");
   cpSync("assets", "dist/assets", { recursive: true });
+  cpSync("books", "dist/books", { recursive: true });
   await buildEdition(edition(), flower);
   await buildEdition(edition(JA), flower);
 }
