@@ -12,14 +12,16 @@ function anchor(html, id) {
   return html.match(/<a\s[^>]*>/g)?.find(tag => tag.includes(`id="${id}"`)) || "";
 }
 
-test("the home pages and every deep link lead to the book in the reader's language", () => {
+test("each reader page links to the localized book and starts with the index ribbon hidden", () => {
   const paths = ["", ...Array.from(edition().pages.keys(), key => "koan/" + key + "/")];
   for (const prefix of ["", "ja/"]) {
     const target = prefix ? "/books/?lang=ja" : "/books/";
     for (const path of paths) {
       const file = "dist/" + prefix + path + "index.html";
-      const link = anchor(readFileSync(file, "utf8"), "book");
+      const html = readFileSync(file, "utf8");
+      const link = anchor(html, "book");
       assert.ok(link.includes(`href="${target}"`), file);
+      assert.match(html, /<button\s[^>]*id="indexRibbon"[^>]*\shidden\b/, file);
     }
   }
 });

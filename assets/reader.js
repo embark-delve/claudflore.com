@@ -53,6 +53,14 @@ function syncBookmark() {
   const n = bookmarkedKoan(bookmark);
   syncBookmarkButton(seal, currentKey === String(n));
   if (!library.open) return;
+  if (n) {
+    indexRibbon.title = japanese ? "しおりのある" + JA.caseNumber(n) + "を開く" : "Go to bookmarked Koan " + number(n);
+    indexRibbon.setAttribute("aria-label", indexRibbon.title);
+  } else if (document.activeElement === indexRibbon) {
+    // The bookmark can disappear in another tab while this button has focus.
+    byId("close").focus({ preventScroll: true });
+  }
+  indexRibbon.hidden = !n;
   Array.from(entries.children).forEach((item, index) => {
     const [open, ordinal] = item.children;
     const saved = n === index + 1;
@@ -214,6 +222,7 @@ const again = byId("next");
 const theme = byId("themeToggle");
 const view = byId("view");
 const library = byId("library");
+const indexRibbon = byId("indexRibbon");
 const guide = byId("guide");
 const postcard = byId("postcard");
 const cardImage = byId("cardImage");
@@ -510,6 +519,11 @@ function indexOpening(art, text) {
   }
 }
 
+function readFromIndex(n) {
+  read(n);
+  library.close();
+}
+
 function openIndex() {
   motion?.stop();
   if (!entries.children.length) {
@@ -535,10 +549,7 @@ function openIndex() {
       const label = japanese ? ordinal.textContent : "Koan " + ordinal.textContent;
       button.setAttribute("aria-label", label + " · " + text.split("\n\n")[0]);
       button.append(thumb, preview);
-      button.addEventListener("click", () => {
-        read(n);
-        library.close();
-      });
+      button.addEventListener("click", () => readFromIndex(n));
       item.append(button, ordinal);
       entries.append(item);
     });
@@ -747,6 +758,10 @@ byId("repoCorner").addEventListener("click", () => {
 });
 
 byId("browse").addEventListener("click", openIndex);
+indexRibbon.addEventListener("click", () => {
+  const n = bookmarkedKoan(bookmark);
+  if (n) readFromIndex(n);
+});
 byId("close").addEventListener("click", () => library.close());
 library.addEventListener("click", event => {
   if (event.target === library && event.clientX < library.getBoundingClientRect().left) library.close();
