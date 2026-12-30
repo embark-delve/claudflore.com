@@ -51,6 +51,9 @@ function syncBookmark() {
 
   // A saved place and the koan currently on screen can be different.
   const n = bookmarkedKoan(bookmark);
+  browse.classList.toggle("bookmarked", !!n);
+  if (n) browse.title = japanese ? JA.caseNumber(n) + "にしおりがあります" : "Koan " + number(n) + " is bookmarked";
+  else browse.removeAttribute("title");
   syncBookmarkButton(seal, currentKey === String(n));
   if (!library.open) return;
   if (n) {
@@ -221,6 +224,7 @@ rippleButton.title = rippleButton.getAttribute("aria-description");
 const again = byId("next");
 const theme = byId("themeToggle");
 const view = byId("view");
+const browse = byId("browse");
 const library = byId("library");
 const indexRibbon = byId("indexRibbon");
 const guide = byId("guide");
@@ -559,10 +563,7 @@ function openIndex() {
   if (currentKey === String(current)) selected.setAttribute("aria-current", "true");
   library.showModal();
   syncBookmark();
-  // The heading stays visible while the whole drawer scrolls. Entry offsets
-  // are relative to the top of the list, just below the heading.
-  const visibleHeight = library.clientHeight - entries.offsetTop;
-  library.scrollTop = selected.offsetTop - (visibleHeight - selected.offsetHeight) / 2;
+  library.scrollTop = 0;
   resetAutoplay();
 }
 
@@ -757,7 +758,7 @@ byId("repoCorner").addEventListener("click", () => {
   repoTimer = setTimeout(() => repoLink.classList.remove("revealed"), 5000);
 });
 
-byId("browse").addEventListener("click", openIndex);
+browse.addEventListener("click", openIndex);
 indexRibbon.addEventListener("click", () => {
   const n = bookmarkedKoan(bookmark);
   if (n) readFromIndex(n);
