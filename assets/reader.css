@@ -482,12 +482,14 @@ dialog::backdrop { background: rgb(28 24 16 / 28%); backdrop-filter: blur(5px); 
   background: var(--paper);
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 1.6rem 1.4rem 1.35rem 2rem;
   border-bottom: 1px solid var(--line);
 }
 h2 { font: 490 2.1rem/1 var(--serif); letter-spacing: -.045em; padding-top: .17em; }
 #indexTitle { display: flex; align-items: baseline; }
+#indexRibbon[hidden] { display: none; }
+#indexRibbon { border-radius: 50%; outline-offset: -4px; }
+#close { margin-left: auto; }
 .volume:lang(ja) {
   padding-inline-start: 1rem;
   font: .8rem/1.4 Mincho, serif;
@@ -531,23 +533,24 @@ li button {
 /* A swipe over a print, seal or verse belongs to the same scroll surface. */
 #entries button:active { transform: none; }
 #entries button > * { pointer-events: none; }
-#entries button.bookmarked::after {
+#indexRibbon::before, #entries button.bookmarked::after {
   content: "";
-  position: absolute;
-  top: 0;
-  right: 12%;
   width: 9px;
   height: 18px;
   background: var(--accent);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
   pointer-events: none;
 }
+#indexRibbon::before { width: 10px; height: 19px; }
+#entries button.bookmarked::after { position: absolute; top: 0; right: 12%; }
 #entries:lang(ja) button.bookmarked::after { right: auto; left: 12%; }
 @media (prefers-reduced-motion: no-preference) {
+  body:not(.touch-stillness) #indexRibbon::before,
   body:not(.touch-stillness) .index-open.bookmarked::after {
     transform-origin: top;
     animation: unroll .2s ease-out;
   }
+  body:not(.touch-stillness) #indexRibbon::before { transition: height .18s ease-out; }
 }
 @keyframes unroll { from { transform: scaleY(0); } }
 .index-open:focus-visible { outline-offset: -2px; }
@@ -678,6 +681,7 @@ li [aria-current] { color: var(--accent); }
 .touch-stillness * { transition: none; }
 
 @media (hover: hover) {
+  #indexRibbon:hover::before { height: 23px; }
   .number-seal:hover { background-color: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
   .index-number:hover { border-color: var(--accent); background-color: var(--hover); }
   nav button:hover, footer button:hover, li button:hover { color: var(--accent); }
@@ -884,6 +888,11 @@ h1:lang(ja) { font-family: Newsreader, Georgia, serif; }
 .koan:lang(ja) em { font-style: normal; opacity: .84; }
 .index-open:lang(ja) { font-size: 1rem; }
 h2:lang(ja) { font-size: 1.55rem; padding: 0; }
+@media (max-width: 22rem) {
+  .index-heading:lang(ja) { padding-inline: .875rem; }
+  #indexTitle:lang(ja) { font-size: 6.9vw; }
+  .volume:lang(ja) { padding-inline-start: .5rem; font-size: min(.72rem, 3.6vw); }
+}
 #guide dt:lang(ja) { font-size: 1.05rem; }
 .guide-intro:lang(ja) { font: .95rem/1.6 var(--serif); }
 
