@@ -12,7 +12,7 @@ function anchor(html, id) {
   return html.match(/<a\s[^>]*>/g)?.find(tag => tag.includes(`id="${id}"`)) || "";
 }
 
-test("each reader page links to the localized book and starts with the index ribbon hidden", () => {
+test("each reader page links to the localized book and includes both index ribbons", () => {
   const paths = ["", ...Array.from(edition().pages.keys(), key => "koan/" + key + "/")];
   for (const prefix of ["", "ja/"]) {
     const target = prefix ? "/books/?lang=ja" : "/books/";
@@ -21,6 +21,8 @@ test("each reader page links to the localized book and starts with the index rib
       const html = readFileSync(file, "utf8");
       const link = anchor(html, "book");
       assert.ok(link.includes(`href="${target}"`), file);
+      const browse = html.match(/<button\s[^>]*id="browse"[^>]*>[\s\S]*?<\/button>/)?.[0] || "";
+      assert.match(browse, /<path\s[^>]*class="ribbon"/, file);
       assert.match(html, /<button\s[^>]*id="indexRibbon"[^>]*\shidden\b/, file);
     }
   }

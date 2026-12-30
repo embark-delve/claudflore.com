@@ -167,6 +167,7 @@ nav {
   font-weight: 500;
 }
 #browse svg { width: 17px; height: 17px; stroke-width: 1.8; }
+#browse.bookmarked .top-right { display: none; }
 .divider { background: var(--line); width: 1px; height: 20px; margin: 0 .9rem 0 1.55rem; }
 #view {
   font: 470 1.34rem/1 var(--serif);
@@ -414,8 +415,8 @@ footer {
   color: inherit;
   transition: color .18s;
 }
-#book .ribbon { display: none; fill: var(--accent); stroke: none; }
-#book.bookmarked .ribbon { display: inline; }
+.ribbon { display: none; fill: var(--accent); stroke: none; }
+.bookmarked .ribbon { display: inline; }
 #book:hover, #book:focus-visible { color: var(--accent); }
 #language {
   display: grid;
@@ -734,10 +735,16 @@ li [aria-current] { color: var(--accent); }
   h1 { font-size: 1.45rem; }
   h1 img { width: 24px; height: 24px; }
   .divider { display: none; }
-  #browse svg { display: none; }
+  nav { flex: none; margin-left: .5rem; }
+  #browse { gap: .25rem; }
   footer { font-size: .8rem; }
   .actions { gap: .65rem; }
   #next { padding: 0 1.5rem; }
+}
+
+@media (max-width: 19rem) {
+  header { padding-inline: .75rem; }
+  .project-caption { text-wrap: balance; }
 }
 
 @media (max-height: 740px) {
