@@ -12,7 +12,7 @@ function anchor(html, id) {
   return html.match(/<a\s[^>]*>/g)?.find(tag => tag.includes(`id="${id}"`)) || "";
 }
 
-test("each reader page links to the localized book and includes both index ribbons", () => {
+test("each reader page links to the localized book and includes the bookmark shortcuts", () => {
   const paths = ["", ...Array.from(edition().pages.keys(), key => "koan/" + key + "/")];
   for (const prefix of ["", "ja/"]) {
     const target = prefix ? "/books/?lang=ja" : "/books/";
@@ -21,7 +21,7 @@ test("each reader page links to the localized book and includes both index ribbo
       const html = readFileSync(file, "utf8");
       const link = anchor(html, "book");
       assert.ok(link.includes(`href="${target}"`), file);
-      for (const id of ["browseRibbon", "indexRibbon"]) {
+      for (const id of ["browseRibbon", "indexRibbon", "bookRibbon"]) {
         assert.match(html, new RegExp(`<button\\s[^>]*id="${id}"[^>]*\\shidden\\b`), file);
       }
     }
