@@ -21,8 +21,11 @@ test("each reader page links to the localized book and includes the bookmark sho
       const html = readFileSync(file, "utf8");
       const link = anchor(html, "book");
       assert.ok(link.includes(`href="${target}"`), file);
+      assert.match(html, /<div id="bookmarkPreview" role="tooltip" hidden\b/, file);
       for (const id of ["browseRibbon", "indexRibbon", "bookRibbon"]) {
-        assert.match(html, new RegExp(`<button\\s[^>]*id="${id}"[^>]*\\shidden\\b`), file);
+        const ribbon = html.match(new RegExp(`<button\\s[^>]*id="${id}"[^>]*>`))?.[0] || "";
+        assert.match(ribbon, /\shidden\b/, file);
+        assert.equal(ribbon.includes('aria-describedby="bookmarkPreview"'), id !== "indexRibbon", file);
       }
     }
   }

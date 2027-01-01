@@ -54,10 +54,8 @@ function syncBookmark() {
   browse.classList.toggle("bookmarked", !!n);
   if (n) {
     const label = japanese ? "しおりのある" + JA.caseNumber(n) + "を開く" : "Go to bookmarked Koan " + number(n);
-    for (const button of bookmarkShortcuts) {
-      button.title = label;
-      button.setAttribute("aria-label", label);
-    }
+    for (const button of bookmarkShortcuts) button.setAttribute("aria-label", label);
+    indexRibbon.title = label;
   } else {
     // A different tab can remove a focused bookmark shortcut.
     if (document.activeElement === browseRibbon) browse.focus({ preventScroll: true });
@@ -66,6 +64,7 @@ function syncBookmark() {
   }
   browseRibbon.hidden = indexRibbon.hidden = !n;
   bookRibbon.hidden = !mark || !n;
+  syncBookmarkPreview(n);
   syncBookmarkButton(seal, currentKey === String(n));
   if (!library.open) return;
   Array.from(entries.children).forEach((item, index) => {
@@ -234,6 +233,7 @@ const library = byId("library");
 const indexRibbon = byId("indexRibbon");
 const bookRibbon = byId("bookRibbon");
 const bookmarkShortcuts = [browseRibbon, indexRibbon, bookRibbon];
+const bookmarkPreview = byId("bookmarkPreview");
 const guide = byId("guide");
 const postcard = byId("postcard");
 const cardImage = byId("cardImage");
@@ -258,6 +258,8 @@ let progress;
 let playing = false;
 let guideTrail = null;
 let rippleTimer;
+let previewTimer;
+let previewAnchor;
 
 function hideRippleHint() {
   clearTimeout(rippleTimer);
@@ -517,7 +519,7 @@ function toggleOption(option, on, off) {
   syncOptions();
 }
 
-// Keep the repeated phrases and quoted lines together in the narrow index.
+// Keep repeated phrases and quoted lines together on the small prints.
 function indexOpening(art, text) {
   const opening = text.split("\n\n")[0];
   if (japanese) return JA.indexColumns(opening).join("\n");
@@ -535,7 +537,74 @@ function readFromIndex(n) {
   if (library.open) library.close();
 }
 
+// Both shortcuts describe the same saved verse, even when the book is in another language.
+function syncBookmarkPreview(n) {
+  if (!n) return hideBookmarkPreview();
+  if (bookmarkPreview.dataset.koan === String(n)) return;
+  const { art, text } = pages.get(String(n));
+  const reply = text.split("\n\n")[1] || "";
+  bookmarkPreview.dataset.koan = n;
+  bookmarkPreview.querySelector(".preview-seal").textContent = japanese ? JA.caseNumber(n) : number(n);
+  bookmarkPreview.querySelector(".preview-opening").textContent = indexOpening(art, text);
+  bookmarkPreview.querySelector("em").textContent = japanese ? JA.indexColumns(reply).join("\n") : reply;
+  bookmarkPreview.querySelector("img").src = "assets/" + art + ".webp";
+}
+
+function hideBookmarkPreview() {
+  clearTimeout(previewTimer);
+  bookmarkPreview.hidden = true;
+  previewAnchor = null;
+}
+
+function placeBookmarkPreview() {
+  if (!previewAnchor) return;
+  const rect = previewAnchor.getBoundingClientRect();
+  if (rect.bottom <= 0 || rect.top >= root.clientHeight) return hideBookmarkPreview();
+  const above = previewAnchor === bookRibbon;
+  const control = (above ? bookLink : browse).getBoundingClientRect();
+  const edge = above ? root.clientHeight - control.top : control.bottom;
+  bookmarkPreview.classList.toggle("above", above);
+  bookmarkPreview.style.setProperty("--edge", edge + 4 + "px");
+  bookmarkPreview.style.setProperty("--center", rect.left + rect.width / 2 + "px");
+}
+
+function showBookmarkPreview(button) {
+  clearTimeout(previewTimer);
+  if (button.hidden || dialogOpen()) return;
+  previewAnchor = button;
+  bookmarkPreview.hidden = false;
+  placeBookmarkPreview();
+}
+
+// Leave a little time to cross the gap between the ribbon and the paper.
+function leaveBookmarkPreview() {
+  clearTimeout(previewTimer);
+  if (previewAnchor && !previewAnchor.matches(":focus-visible")) {
+    previewTimer = setTimeout(hideBookmarkPreview, 220);
+  }
+}
+
+for (const button of [browseRibbon, bookRibbon]) {
+  button.addEventListener("pointerenter", event => {
+    if (event.pointerType === "touch" || event.buttons) return;
+    if (previewAnchor && previewAnchor !== button) hideBookmarkPreview();
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => showBookmarkPreview(button), 190);
+  });
+  button.addEventListener("pointerleave", leaveBookmarkPreview);
+  button.addEventListener("focus", () => {
+    if (button.matches(":focus-visible")) showBookmarkPreview(button);
+  });
+  button.addEventListener("blur", hideBookmarkPreview);
+}
+bookmarkPreview.addEventListener("pointerenter", () => clearTimeout(previewTimer));
+bookmarkPreview.addEventListener("pointerleave", leaveBookmarkPreview);
+window.addEventListener("blur", hideBookmarkPreview);
+window.addEventListener("resize", placeBookmarkPreview);
+window.addEventListener("scroll", placeBookmarkPreview);
+
 function readBookmarkedKoan(event) {
+  hideBookmarkPreview();
   const n = bookmarkedKoan(bookmark);
   if (!n) return;
   readFromIndex(n);
@@ -840,6 +909,7 @@ again.addEventListener("pointerleave", onAgainPressEnd);
 again.addEventListener("click", onAgainClick);
 
 document.addEventListener("keydown", event => {
+  if (event.key === "Escape") hideBookmarkPreview();
   if (event.key === "Enter" && event.repeat && event.target.matches(".number-seal, .index-number")) event.preventDefault();
   if (dialogOpen() || event.altKey || event.metaKey || event.ctrlKey) return;
   konamiBuffer.push(event.key.length === 1 ? event.key.toLowerCase() : event.key);
