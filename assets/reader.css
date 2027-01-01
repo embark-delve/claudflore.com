@@ -429,6 +429,7 @@ footer {
 }
 #autoplay { justify-self: start; }
 .editions { display: flex; align-items: center; justify-self: end; gap: 1.65rem; }
+.book-control { display: inline-flex; position: relative; }
 #book {
   display: inline-flex;
   align-items: center;
@@ -440,6 +441,25 @@ footer {
 }
 .ribbon { display: none; fill: var(--accent); stroke: none; }
 .bookmarked .ribbon { display: inline; }
+/* Align with the ribbon on the right page, leaving the spine and page edges linked. */
+#bookRibbon {
+  position: absolute;
+  left: 11px;
+  bottom: calc(50% - 2px);
+  min-width: 7px;
+  min-height: 14px;
+  outline-offset: -1px;
+}
+@media (pointer: coarse) {
+  #bookRibbon::after {
+    content: "";
+    position: absolute;
+    right: -6px;
+    bottom: 12px;
+    width: 24px;
+    height: 22px;
+  }
+}
 #book:hover, #book:focus-visible { color: var(--accent); }
 #language {
   display: grid;
@@ -511,7 +531,7 @@ dialog::backdrop { background: rgb(28 24 16 / 28%); backdrop-filter: blur(5px); 
 }
 h2 { font: 490 2.1rem/1 var(--serif); letter-spacing: -.045em; padding-top: .17em; }
 #indexTitle { display: flex; align-items: baseline; }
-#browseRibbon[hidden], #indexRibbon[hidden] { display: none; }
+#bookRibbon[hidden], #browseRibbon[hidden], #indexRibbon[hidden] { display: none; }
 #indexRibbon { border-radius: 50%; outline-offset: -4px; }
 #close { margin-left: auto; }
 .volume:lang(ja) {
@@ -573,6 +593,7 @@ li button {
     animation: unroll .2s ease-out;
   }
   body:not(.touch-stillness) :is(#browseRibbon, #indexRibbon)::before { transition: height .18s ease-out; }
+  body:not(.touch-stillness) #book .ribbon { transition: transform .18s ease-out; }
 }
 @keyframes unroll { from { transform: scaleY(0); } }
 .index-open:focus-visible { outline-offset: -2px; }
@@ -703,6 +724,7 @@ li [aria-current] { color: var(--accent); }
 .touch-stillness * { transition: none; }
 
 @media (hover: hover) {
+  #book:has(+ #bookRibbon:hover) .ribbon { transform: translateY(-2.5px); }
   #browseRibbon:hover::before { height: 12px; }
   #indexRibbon:hover::before { height: 23px; }
   .number-seal:hover { background-color: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
