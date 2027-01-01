@@ -21,9 +21,9 @@ test("each reader page links to the localized book and includes both index ribbo
       const html = readFileSync(file, "utf8");
       const link = anchor(html, "book");
       assert.ok(link.includes(`href="${target}"`), file);
-      const browse = html.match(/<button\s[^>]*id="browse"[^>]*>[\s\S]*?<\/button>/)?.[0] || "";
-      assert.match(browse, /<path\s[^>]*class="ribbon"/, file);
-      assert.match(html, /<button\s[^>]*id="indexRibbon"[^>]*\shidden\b/, file);
+      for (const id of ["browseRibbon", "indexRibbon"]) {
+        assert.match(html, new RegExp(`<button\\s[^>]*id="${id}"[^>]*\\shidden\\b`), file);
+      }
     }
   }
 });

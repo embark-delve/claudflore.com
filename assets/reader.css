@@ -168,6 +168,29 @@ nav {
 }
 #browse svg { width: 17px; height: 17px; stroke-width: 1.8; }
 #browse.bookmarked .top-right { display: none; }
+/* Fit the shortcut into the upper-right cell of the 17px grid. */
+#browseRibbon {
+  position: absolute;
+  left: 8.5px;
+  bottom: 50%;
+  min-width: 12px;
+  min-height: 16px;
+  padding-right: 4px;
+  align-items: flex-end;
+  outline-offset: -1px;
+}
+#browseRibbon::before { width: 4.5px; height: 8px; }
+@media (pointer: coarse) {
+  /* Expand into the space above the grid, leaving the three squares for Index. */
+  #browseRibbon::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 8.5px;
+    width: 28px;
+    height: 22px;
+  }
+}
 .divider { background: var(--line); width: 1px; height: 20px; margin: 0 .9rem 0 1.55rem; }
 #view {
   font: 470 1.34rem/1 var(--serif);
@@ -488,7 +511,7 @@ dialog::backdrop { background: rgb(28 24 16 / 28%); backdrop-filter: blur(5px); 
 }
 h2 { font: 490 2.1rem/1 var(--serif); letter-spacing: -.045em; padding-top: .17em; }
 #indexTitle { display: flex; align-items: baseline; }
-#indexRibbon[hidden] { display: none; }
+#browseRibbon[hidden], #indexRibbon[hidden] { display: none; }
 #indexRibbon { border-radius: 50%; outline-offset: -4px; }
 #close { margin-left: auto; }
 .volume:lang(ja) {
@@ -534,16 +557,14 @@ li button {
 /* A swipe over a print, seal or verse belongs to the same scroll surface. */
 #entries button:active { transform: none; }
 #entries button > * { pointer-events: none; }
-#indexRibbon::before, #entries button.bookmarked::after {
+#browseRibbon::before, #indexRibbon::before, #entries button.bookmarked::after {
   content: "";
-  width: 9px;
-  height: 18px;
   background: var(--accent);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
   pointer-events: none;
 }
 #indexRibbon::before { width: 10px; height: 19px; }
-#entries button.bookmarked::after { position: absolute; top: 0; right: 12%; }
+#entries button.bookmarked::after { position: absolute; top: 0; right: 12%; width: 9px; height: 18px; }
 #entries:lang(ja) button.bookmarked::after { right: auto; left: 12%; }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.touch-stillness) #indexRibbon::before,
@@ -551,7 +572,7 @@ li button {
     transform-origin: top;
     animation: unroll .2s ease-out;
   }
-  body:not(.touch-stillness) #indexRibbon::before { transition: height .18s ease-out; }
+  body:not(.touch-stillness) :is(#browseRibbon, #indexRibbon)::before { transition: height .18s ease-out; }
 }
 @keyframes unroll { from { transform: scaleY(0); } }
 .index-open:focus-visible { outline-offset: -2px; }
@@ -682,6 +703,7 @@ li [aria-current] { color: var(--accent); }
 .touch-stillness * { transition: none; }
 
 @media (hover: hover) {
+  #browseRibbon:hover::before { height: 12px; }
   #indexRibbon:hover::before { height: 23px; }
   .number-seal:hover { background-color: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
   .index-number:hover { border-color: var(--accent); background-color: var(--hover); }

@@ -52,18 +52,20 @@ function syncBookmark() {
   // A saved place and the koan currently on screen can be different.
   const n = bookmarkedKoan(bookmark);
   browse.classList.toggle("bookmarked", !!n);
-  if (n) browse.title = japanese ? JA.caseNumber(n) + "にしおりがあります" : "Koan " + number(n) + " is bookmarked";
-  else browse.removeAttribute("title");
+  if (n) {
+    const label = japanese ? "しおりのある" + JA.caseNumber(n) + "を開く" : "Go to bookmarked Koan " + number(n);
+    for (const button of [browseRibbon, indexRibbon]) {
+      button.title = label;
+      button.setAttribute("aria-label", label);
+    }
+  } else {
+    // A different tab can remove a focused bookmark shortcut.
+    if (document.activeElement === browseRibbon) browse.focus({ preventScroll: true });
+    if (document.activeElement === indexRibbon) byId("close").focus({ preventScroll: true });
+  }
+  browseRibbon.hidden = indexRibbon.hidden = !n;
   syncBookmarkButton(seal, currentKey === String(n));
   if (!library.open) return;
-  if (n) {
-    indexRibbon.title = japanese ? "しおりのある" + JA.caseNumber(n) + "を開く" : "Go to bookmarked Koan " + number(n);
-    indexRibbon.setAttribute("aria-label", indexRibbon.title);
-  } else if (document.activeElement === indexRibbon) {
-    // The bookmark can disappear in another tab while this button has focus.
-    byId("close").focus({ preventScroll: true });
-  }
-  indexRibbon.hidden = !n;
   Array.from(entries.children).forEach((item, index) => {
     const [open, ordinal] = item.children;
     const saved = n === index + 1;
@@ -225,6 +227,7 @@ const again = byId("next");
 const theme = byId("themeToggle");
 const view = byId("view");
 const browse = byId("browse");
+const browseRibbon = byId("browseRibbon");
 const library = byId("library");
 const indexRibbon = byId("indexRibbon");
 const guide = byId("guide");
@@ -525,7 +528,12 @@ function indexOpening(art, text) {
 
 function readFromIndex(n) {
   read(n);
-  library.close();
+  if (library.open) library.close();
+}
+
+function readBookmarkedKoan() {
+  const n = bookmarkedKoan(bookmark);
+  if (n) readFromIndex(n);
 }
 
 function openIndex() {
@@ -759,10 +767,8 @@ byId("repoCorner").addEventListener("click", () => {
 });
 
 browse.addEventListener("click", openIndex);
-indexRibbon.addEventListener("click", () => {
-  const n = bookmarkedKoan(bookmark);
-  if (n) readFromIndex(n);
-});
+browseRibbon.addEventListener("click", readBookmarkedKoan);
+indexRibbon.addEventListener("click", readBookmarkedKoan);
 byId("close").addEventListener("click", () => library.close());
 library.addEventListener("click", event => {
   if (event.target === library && event.clientX < library.getBoundingClientRect().left) library.close();
