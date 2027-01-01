@@ -92,17 +92,20 @@ test("Japanese cards and previews use a solid vertical seal only for numbered ca
   }
 });
 
-test("Japanese index breaks preserve the opening and stay out of the reader", () => {
+test("narrow columns in the Japanese index and ribbon preview preserve the full verse", () => {
   for (const { n, text } of japanese.pages.values()) {
     if (!n) continue;
-    const opening = text.split("\n\n")[0];
     assert.doesNotMatch(text, /[|~]/);
-    assert.equal(JA.indexColumns(opening).join(""), opening);
-    assert.equal(JA.columns(opening).join(""), opening);
+    for (const paragraph of text.split("\n\n")) {
+      assert.equal(JA.indexColumns(paragraph).join(""), paragraph);
+      assert.equal(JA.columns(paragraph).join(""), paragraph);
+    }
   }
-  const opening = JA.verses.letter.split("\n\n")[0];
+  const [opening, reply] = JA.verses.letter.split("\n\n");
   assert.deepEqual(JA.indexColumns(opening), ["二つの母音が", "席を入れ替えた。"]);
   assert.deepEqual(JA.columns(opening), [opening]);
+  assert.deepEqual(JA.indexColumns(reply), ["あなたはここに", "降り立った。"]);
+  assert.deepEqual(JA.columns(reply), [reply]);
 });
 
 test("Japanese cards and previews set Claude upright in a single column", () => {
