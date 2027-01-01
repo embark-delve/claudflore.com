@@ -180,6 +180,11 @@ nav {
   outline-offset: -1px;
 }
 #browseRibbon::before { width: 4.5px; height: 8px; }
+#browseRibbon, #bookRibbon {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 @media (pointer: coarse) {
   /* Expand into the space above the grid, leaving the three squares for Index. */
   #browseRibbon::after {
@@ -489,6 +494,29 @@ footer {
   align-items: center;
 }
 #bookmarkPreview.above { top: auto; bottom: var(--edge); }
+@media screen and (max-width: 48rem), screen and (max-height: 30rem) {
+  /* Paper over the current verse so tapping it only dismisses the print. */
+  main { position: relative; }
+  main::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--paper);
+    opacity: 0;
+    pointer-events: none;
+  }
+  body:has(#bookmarkPreview.held) main::after {
+    opacity: .74;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  body:has(#bookmarkPreview.held)::after { z-index: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    body:not(.touch-stillness) main::after { transition: opacity .2s ease-out; }
+  }
+}
+#bookmarkPreview.held { cursor: pointer; }
 #bookmarkPreview img {
   width: 100%;
   min-height: 0;
