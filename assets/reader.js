@@ -232,7 +232,8 @@ const browseRibbon = byId("browseRibbon");
 const library = byId("library");
 const indexRibbon = byId("indexRibbon");
 const bookRibbon = byId("bookRibbon");
-const bookmarkShortcuts = [browseRibbon, indexRibbon, bookRibbon];
+const previewRibbons = [browseRibbon, bookRibbon];
+const bookmarkShortcuts = [...previewRibbons, indexRibbon];
 const bookmarkPreview = byId("bookmarkPreview");
 const guide = byId("guide");
 const postcard = byId("postcard");
@@ -260,6 +261,8 @@ let guideTrail = null;
 let rippleTimer;
 let previewTimer;
 let previewAnchor;
+let ribbonPress;
+let skipRibbonClick;
 
 function hideRippleHint() {
   clearTimeout(rippleTimer);
@@ -552,7 +555,12 @@ function syncBookmarkPreview(n) {
 
 function hideBookmarkPreview() {
   clearTimeout(previewTimer);
+  if (ribbonPress) {
+    skipRibbonClick = ribbonPress.button;
+    ribbonPress = null;
+  }
   bookmarkPreview.hidden = true;
+  bookmarkPreview.classList.remove("held");
   previewAnchor = null;
 }
 
@@ -564,7 +572,9 @@ function placeBookmarkPreview() {
   const control = (above ? bookLink : browse).getBoundingClientRect();
   const edge = above ? root.clientHeight - control.top : control.bottom;
   bookmarkPreview.classList.toggle("above", above);
-  bookmarkPreview.style.setProperty("--edge", edge + 4 + "px");
+  // Give a thumb room above Book and below Index.
+  const gap = bookmarkPreview.classList.contains("held") ? 18 : 4;
+  bookmarkPreview.style.setProperty("--edge", edge + gap + "px");
   bookmarkPreview.style.setProperty("--center", rect.left + rect.width / 2 + "px");
 }
 
@@ -572,19 +582,70 @@ function showBookmarkPreview(button) {
   clearTimeout(previewTimer);
   if (button.hidden || dialogOpen()) return;
   previewAnchor = button;
+  bookmarkPreview.classList.toggle("held", !!ribbonPress);
   bookmarkPreview.hidden = false;
   placeBookmarkPreview();
 }
 
 // Leave a little time to cross the gap between the ribbon and the paper.
-function leaveBookmarkPreview() {
+function leaveBookmarkPreview(event) {
+  if (event.pointerType === "touch") return;
   clearTimeout(previewTimer);
   if (previewAnchor && !previewAnchor.matches(":focus-visible")) {
     previewTimer = setTimeout(hideBookmarkPreview, 220);
   }
 }
 
-for (const button of [browseRibbon, bookRibbon]) {
+// A tap keeps its native click. Only a hold or an interrupted press consumes it.
+function startRibbonPress(event) {
+  if (ribbonPress) hideBookmarkPreview();
+  if (!event.isPrimary) return;
+  skipRibbonClick = null;
+  if (event.pointerType !== "touch") return;
+  // Don't let the print time out halfway through a tap on it.
+  if (bookmarkPreview.classList.contains("held")) clearTimeout(previewTimer);
+  const button = event.target;
+  if (!previewRibbons.includes(button)) return;
+  hideBookmarkPreview();
+  ribbonPress = { button, id: event.pointerId, x: event.clientX, y: event.clientY };
+  previewTimer = setTimeout(() => {
+    skipRibbonClick = button;
+    showBookmarkPreview(button);
+  }, 450);
+}
+
+function trackRibbonPress(event) {
+  if (!ribbonPress && bookmarkPreview.classList.contains("held") && event.pointerType === "touch") {
+    // Let the browser dispatch the tap before removing its target.
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(hideBookmarkPreview, 350);
+    return;
+  }
+  if (ribbonPress?.id !== event.pointerId) return;
+  const distance = Math.hypot(event.clientX - ribbonPress.x, event.clientY - ribbonPress.y);
+  if (event.type === "pointercancel" || distance > 12) return hideBookmarkPreview();
+  if (event.type !== "pointerup") return;
+  ribbonPress = null;
+  clearTimeout(previewTimer);
+  // Leave the print in view briefly after the reader lifts their thumb.
+  if (previewAnchor) previewTimer = setTimeout(hideBookmarkPreview, 3000);
+}
+
+document.addEventListener("pointerdown", startRibbonPress, { passive: true });
+document.addEventListener("pointerup", trackRibbonPress);
+document.addEventListener("pointercancel", trackRibbonPress);
+document.addEventListener("click", event => {
+  if (bookmarkPreview.classList.contains("held") && event.target !== skipRibbonClick) hideBookmarkPreview();
+});
+for (const button of previewRibbons) {
+  button.addEventListener("pointermove", trackRibbonPress);
+  // Safari can send a tap to the control underneath a lifted finger.
+  button.addEventListener("touchend", event => {
+    if (skipRibbonClick === button && event.cancelable) event.preventDefault();
+  }, { passive: false });
+  button.addEventListener("contextmenu", event => {
+    if (event.pointerType === "touch" || ribbonPress?.button === button) event.preventDefault();
+  });
   button.addEventListener("pointerenter", event => {
     if (event.pointerType === "touch" || event.buttons) return;
     if (previewAnchor && previewAnchor !== button) hideBookmarkPreview();
@@ -595,15 +656,23 @@ for (const button of [browseRibbon, bookRibbon]) {
   button.addEventListener("focus", () => {
     if (button.matches(":focus-visible")) showBookmarkPreview(button);
   });
-  button.addEventListener("blur", hideBookmarkPreview);
+  button.addEventListener("blur", () => {
+    if (previewAnchor === button) hideBookmarkPreview();
+  });
 }
-bookmarkPreview.addEventListener("pointerenter", () => clearTimeout(previewTimer));
+bookmarkPreview.addEventListener("pointerenter", event => {
+  if (event.pointerType !== "touch") clearTimeout(previewTimer);
+});
 bookmarkPreview.addEventListener("pointerleave", leaveBookmarkPreview);
 window.addEventListener("blur", hideBookmarkPreview);
 window.addEventListener("resize", placeBookmarkPreview);
-window.addEventListener("scroll", placeBookmarkPreview);
+window.addEventListener("scroll", () => {
+  if (ribbonPress || bookmarkPreview.classList.contains("held")) hideBookmarkPreview();
+  else placeBookmarkPreview();
+});
 
 function readBookmarkedKoan(event) {
+  if (event.currentTarget === skipRibbonClick && event.detail) return;
   hideBookmarkPreview();
   const n = bookmarkedKoan(bookmark);
   if (!n) return;
@@ -931,7 +1000,10 @@ document.addEventListener("touchmove", onTwoFingerMove, { passive: true });
 document.addEventListener("touchend", onTwoFingerEnd);
 document.addEventListener("touchcancel", () => { twoFingerStart = null; });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) motion?.stop();
+  if (document.hidden) {
+    motion?.stop();
+    hideBookmarkPreview();
+  }
   resetAutoplay();
 });
 reducedMotion.addEventListener("change", () => {
